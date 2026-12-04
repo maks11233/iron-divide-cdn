@@ -1,0 +1,18 @@
+Copyright (c) 2026 Iron Divide: New Era. All rights reserved.
+
+All files in this repository (images, icons, 3D models, textures, music and sounds,
+except the Three.js library in lib/three, which is under its own MIT license)
+are the property of Iron Divide: New Era.
+
+They are published here only so that the game can load them.
+Copying, modifying, redistributing or using them in any other project,
+commercial or not, is prohibited without written permission of the owner.
+
+---
+
+© 2026 Iron Divide: New Era. Все права защищены.
+
+Все файлы этого репозитория (картинки, иконки, 3D-модели, текстуры, музыка и звуки,
+кроме библиотеки Three.js в lib/three — у неё своя лицензия MIT) принадлежат Iron Divide: New Era.
+Они размещены здесь только для загрузки игрой. Копирование, изменение, распространение
+и использование в других проектах (коммерческих и нет) запрещено без письменного разрешения владельца.

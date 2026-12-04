@@ -1,0 +1,96 @@
+{
+ "name": "cmd-scarlet_m",
+ "fps": 24,
+ "anims": {
+  "rifle_idle": {
+   "start": 0,
+   "frames": 8,
+   "fps": 6,
+   "loop": true
+  },
+  "rifle_walk": {
+   "start": 20,
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "rifle_shoot": {
+   "start": 40,
+   "frames": 6,
+   "fps": 12,
+   "loop": false
+  },
+  "rifle_hit": {
+   "start": 60,
+   "frames": 4,
+   "fps": 10,
+   "loop": false
+  },
+  "rifle_death": {
+   "start": 80,
+   "frames": 8,
+   "fps": 8,
+   "loop": false
+  },
+  "shield_idle": {
+   "start": 100,
+   "frames": 8,
+   "fps": 6,
+   "loop": true
+  },
+  "shield_walk": {
+   "start": 120,
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "shield_shoot": {
+   "start": 140,
+   "frames": 6,
+   "fps": 12,
+   "loop": false
+  },
+  "shield_hit": {
+   "start": 160,
+   "frames": 4,
+   "fps": 10,
+   "loop": false
+  },
+  "shield_death": {
+   "start": 180,
+   "frames": 8,
+   "fps": 8,
+   "loop": false
+  },
+  "rpg_idle": {
+   "start": 200,
+   "frames": 8,
+   "fps": 6,
+   "loop": true
+  },
+  "rpg_walk": {
+   "start": 220,
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "rpg_shoot": {
+   "start": 240,
+   "frames": 6,
+   "fps": 12,
+   "loop": false
+  },
+  "rpg_hit": {
+   "start": 260,
+   "frames": 4,
+   "fps": 10,
+   "loop": false
+  },
+  "rpg_death": {
+   "start": 280,
+   "frames": 8,
+   "fps": 8,
+   "loop": false
+  }
+ }
+}

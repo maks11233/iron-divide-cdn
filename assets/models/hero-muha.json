@@ -1,0 +1,36 @@
+{
+ "name": "hero-muha",
+ "fps": 24,
+ "anims": {
+  "idle": {
+   "start": 0,
+   "frames": 8,
+   "fps": 6,
+   "loop": true
+  },
+  "walk": {
+   "start": 20,
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "shoot": {
+   "start": 40,
+   "frames": 6,
+   "fps": 12,
+   "loop": false
+  },
+  "hit": {
+   "start": 60,
+   "frames": 4,
+   "fps": 10,
+   "loop": false
+  },
+  "death": {
+   "start": 80,
+   "frames": 8,
+   "fps": 8,
+   "loop": false
+  }
+ }
+}

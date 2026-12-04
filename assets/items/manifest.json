@@ -1,0 +1,1989 @@
+{
+ "wp_ak": {
+  "iconId": "wp_ak",
+  "items": [
+   "ak"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_ak.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_ak.png",
+  "status": "auto-ok"
+ },
+ "wp_pm9": {
+  "iconId": "wp_pm9",
+  "items": [
+   "pm9"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_pm9.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_pm9.png",
+  "status": "auto-ok"
+ },
+ "wp_sk7": {
+  "iconId": "wp_sk7",
+  "items": [
+   "sk7"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_sk7.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_sk7.png",
+  "status": "auto-ok"
+ },
+ "wp_sv": {
+  "iconId": "wp_sv",
+  "items": [
+   "sv"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_sv.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_sv.png",
+  "status": "auto-ok"
+ },
+ "us_medkit": {
+  "iconId": "us_medkit",
+  "items": [
+   "medkit"
+  ],
+  "category": "medkit",
+  "path": "assets/items/us_medkit.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_medkit",
+  "direction": "three-quarter front, right side face visible, camera 15° above",
+  "source": "tools/ai2d/raw/us_medkit.png",
+  "status": "auto-ok"
+ },
+ "us_grenade": {
+  "iconId": "us_grenade",
+  "items": [
+   "grenade"
+  ],
+  "category": "grenade",
+  "path": "assets/items/us_grenade.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_grenade",
+  "direction": "upright, tilted 12° clockwise, fuse on top, lever right",
+  "source": "tools/ai2d/raw/us_grenade.png",
+  "status": "auto-ok"
+ },
+ "us_stim": {
+  "iconId": "us_stim",
+  "items": [
+   "stim"
+  ],
+  "category": "syringe",
+  "path": "assets/items/us_stim.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_stim",
+  "direction": "side view, needle upper-right at 45°",
+  "source": "tools/ai2d/raw/us_stim.png",
+  "status": "auto-ok"
+ },
+ "us_ammo": {
+  "iconId": "us_ammo",
+  "items": [
+   "ammo"
+  ],
+  "category": "ammo",
+  "path": "assets/items/us_ammo.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ammo",
+  "direction": "box three-quarter (front + right face), three cartridges in front left of center",
+  "source": "tools/ai2d/raw/us_ammo.png",
+  "status": "auto-ok"
+ },
+ "us_airstrike": {
+  "iconId": "us_airstrike",
+  "items": [
+   "airstrike"
+  ],
+  "category": "rocket",
+  "path": "assets/items/us_airstrike.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_airstrike",
+  "direction": "single rocket, nose upper-right at 45°",
+  "source": "tools/ai2d/raw/us_airstrike.png",
+  "status": "auto-ok"
+ },
+ "wp_vz": {
+  "iconId": "wp_vz",
+  "items": [
+   "vz"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_vz.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_vz.png",
+  "status": "auto-ok"
+ },
+ "wp_pp2": {
+  "iconId": "wp_pp2",
+  "items": [
+   "pp2"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_pp2.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_pp2.png",
+  "status": "auto-ok"
+ },
+ "wp_pp3": {
+  "iconId": "wp_pp3",
+  "items": [
+   "pp3"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_pp3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_pp3.png",
+  "status": "auto-ok"
+ },
+ "wp_pt2": {
+  "iconId": "wp_pt2",
+  "items": [
+   "pt2"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_pt2.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_pt2.png",
+  "status": "auto-ok"
+ },
+ "wp_pt3": {
+  "iconId": "wp_pt3",
+  "items": [
+   "pt3"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_pt3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_pt3.png",
+  "status": "auto-ok"
+ },
+ "wp_bs": {
+  "iconId": "wp_bs",
+  "items": [
+   "bs",
+   "bs15",
+   "bs20",
+   "bs26"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_bs.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_bs.png",
+  "status": "auto-ok"
+ },
+ "wp_sh": {
+  "iconId": "wp_sh",
+  "items": [
+   "sh"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_sh.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_sh.png",
+  "status": "auto-ok"
+ },
+ "wp_gh": {
+  "iconId": "wp_gh",
+  "items": [
+   "gh",
+   "gh15",
+   "gh20",
+   "gh26"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_gh.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_gh.png",
+  "status": "auto-ok"
+ },
+ "wp_rpg": {
+  "iconId": "wp_rpg",
+  "items": [
+   "rpg7"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_rpg.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_rpg.png",
+  "status": "auto-ok"
+ },
+ "wp_gh_t4": {
+  "iconId": "wp_gh_t4",
+  "items": [
+   "gh32",
+   "gh38",
+   "gh44"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_gh_t4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_gh_t4.png",
+  "status": "auto-ok"
+ },
+ "wp_gh_t5": {
+  "iconId": "wp_gh_t5",
+  "items": [
+   "gh50",
+   "gh56",
+   "gh60"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_gh_t5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_gh_t5.png",
+  "status": "auto-ok"
+ },
+ "wp_bs_t4": {
+  "iconId": "wp_bs_t4",
+  "items": [
+   "bs32",
+   "bs38",
+   "bs44"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_bs_t4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_bs_t4.png",
+  "status": "auto-ok"
+ },
+ "wp_bs_t5": {
+  "iconId": "wp_bs_t5",
+  "items": [
+   "bs50",
+   "bs56",
+   "bs60"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_bs_t5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_bs_t5.png",
+  "status": "auto-ok"
+ },
+ "wp_vh_t3": {
+  "iconId": "wp_vh_t3",
+  "items": [
+   "vh15",
+   "vh20",
+   "vh26"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_vh_t3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_vh_t3.png",
+  "status": "auto-ok"
+ },
+ "wp_vh_t4": {
+  "iconId": "wp_vh_t4",
+  "items": [
+   "vh32",
+   "vh38",
+   "vh44"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_vh_t4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_vh_t4.png",
+  "status": "auto-ok"
+ },
+ "wp_vh_t5": {
+  "iconId": "wp_vh_t5",
+  "items": [
+   "vh50",
+   "vh56",
+   "vh60"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_vh_t5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_vh_t5.png",
+  "status": "auto-ok"
+ },
+ "wp_pt_t3": {
+  "iconId": "wp_pt_t3",
+  "items": [
+   "pt15",
+   "pt20",
+   "pt26"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_pt_t3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_pt_t3.png",
+  "status": "auto-ok"
+ },
+ "wp_pt_t4": {
+  "iconId": "wp_pt_t4",
+  "items": [
+   "pt32",
+   "pt38",
+   "pt44"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_pt_t4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_pt_t4.png",
+  "status": "auto-ok"
+ },
+ "wp_pt_t5": {
+  "iconId": "wp_pt_t5",
+  "items": [
+   "pt50",
+   "pt56",
+   "pt60"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_pt_t5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_pt_t5.png",
+  "status": "auto-ok"
+ },
+ "wp_ur_t3": {
+  "iconId": "wp_ur_t3",
+  "items": [
+   "sh15",
+   "sh20",
+   "sh26"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_ur_t3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_ur_t3.png",
+  "status": "auto-ok"
+ },
+ "wp_ur_t4": {
+  "iconId": "wp_ur_t4",
+  "items": [
+   "sh32",
+   "sh38",
+   "sh44"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_ur_t4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_ur_t4.png",
+  "status": "auto-ok"
+ },
+ "wp_ur_t5": {
+  "iconId": "wp_ur_t5",
+  "items": [
+   "sh50",
+   "sh56",
+   "sh60"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_ur_t5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_ur_t5.png",
+  "status": "auto-ok"
+ },
+ "wp_gor_t3": {
+  "iconId": "wp_gor_t3",
+  "items": [
+   "rp15",
+   "rp20",
+   "rp26"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_gor_t3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_gor_t3.png",
+  "status": "auto-ok"
+ },
+ "wp_gor_t4": {
+  "iconId": "wp_gor_t4",
+  "items": [
+   "rp32",
+   "rp38",
+   "rp44"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_gor_t4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_gor_t4.png",
+  "status": "auto-ok"
+ },
+ "wp_gor_t5": {
+  "iconId": "wp_gor_t5",
+  "items": [
+   "rp50",
+   "rp56",
+   "rp60"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_gor_t5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_gor_t5.png",
+  "status": "auto-ok"
+ },
+ "am_tg0": {
+  "iconId": "am_tg0",
+  "items": [
+   "tg0"
+  ],
+  "category": "amulet",
+  "path": "assets/items/am_tg0.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "am_tg0",
+  "direction": "front view, tilted 10° clockwise, chain loop at top",
+  "source": "tools/ai2d/raw/am_tg0.png",
+  "status": "auto-ok"
+ },
+ "am_tg1": {
+  "iconId": "am_tg1",
+  "items": [
+   "tg1"
+  ],
+  "category": "amulet",
+  "path": "assets/items/am_tg1.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "am_tg0",
+  "direction": "front view, tilted 10° clockwise, chain loop at top",
+  "source": "tools/ai2d/raw/am_tg1.png",
+  "status": "auto-ok"
+ },
+ "am_tg2": {
+  "iconId": "am_tg2",
+  "items": [
+   "tg2"
+  ],
+  "category": "amulet",
+  "path": "assets/items/am_tg2.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "am_tg0",
+  "direction": "front view, tilted 10° clockwise, chain loop at top",
+  "source": "tools/ai2d/raw/am_tg2.png",
+  "status": "auto-ok"
+ },
+ "am_tg_t3": {
+  "iconId": "am_tg_t3",
+  "items": [
+   "tg15",
+   "tg20",
+   "tg26"
+  ],
+  "category": "amulet",
+  "path": "assets/items/am_tg_t3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "am_tg0",
+  "direction": "front view, tilted 10° clockwise, chain loop at top",
+  "source": "tools/ai2d/raw/am_tg_t3.png",
+  "status": "auto-ok"
+ },
+ "am_tg_t4": {
+  "iconId": "am_tg_t4",
+  "items": [
+   "tg32",
+   "tg38",
+   "tg44"
+  ],
+  "category": "amulet",
+  "path": "assets/items/am_tg_t4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "am_tg0",
+  "direction": "front view, tilted 10° clockwise, chain loop at top",
+  "source": "tools/ai2d/raw/am_tg_t4.png",
+  "status": "auto-ok"
+ },
+ "am_tg_t5": {
+  "iconId": "am_tg_t5",
+  "items": [
+   "tg50",
+   "tg56",
+   "tg60"
+  ],
+  "category": "amulet",
+  "path": "assets/items/am_tg_t5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "am_tg0",
+  "direction": "front view, tilted 10° clockwise, chain loop at top",
+  "source": "tools/ai2d/raw/am_tg_t5.png",
+  "status": "auto-ok"
+ },
+ "am_marshal": {
+  "iconId": "am_marshal",
+  "items": [
+   "marshal"
+  ],
+  "category": "amulet",
+  "path": "assets/items/am_marshal.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "am_tg0",
+  "direction": "front view, tilted 10° clockwise, chain loop at top",
+  "source": "tools/ai2d/raw/am_marshal.png",
+  "status": "auto-ok"
+ },
+ "us_gr2": {
+  "iconId": "us_gr2",
+  "items": [
+   "gr2"
+  ],
+  "category": "grenade",
+  "path": "assets/items/us_gr2.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_grenade",
+  "direction": "upright, tilted 12° clockwise, fuse on top, lever right",
+  "source": "tools/ai2d/raw/us_gr2.png",
+  "status": "auto-ok"
+ },
+ "us_gr3": {
+  "iconId": "us_gr3",
+  "items": [
+   "gr3"
+  ],
+  "category": "grenade",
+  "path": "assets/items/us_gr3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_grenade",
+  "direction": "upright, tilted 12° clockwise, fuse on top, lever right",
+  "source": "tools/ai2d/raw/us_gr3.png",
+  "status": "auto-ok"
+ },
+ "us_gr4": {
+  "iconId": "us_gr4",
+  "items": [
+   "gr4"
+  ],
+  "category": "grenade",
+  "path": "assets/items/us_gr4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_grenade",
+  "direction": "upright, tilted 12° clockwise, fuse on top, lever right",
+  "source": "tools/ai2d/raw/us_gr4.png",
+  "status": "auto-ok"
+ },
+ "us_gr5": {
+  "iconId": "us_gr5",
+  "items": [
+   "gr5"
+  ],
+  "category": "grenade",
+  "path": "assets/items/us_gr5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_grenade",
+  "direction": "upright, tilted 12° clockwise, fuse on top, lever right",
+  "source": "tools/ai2d/raw/us_gr5.png",
+  "status": "auto-ok"
+ },
+ "us_fl1": {
+  "iconId": "us_fl1",
+  "items": [
+   "fl1"
+  ],
+  "category": "grenade",
+  "path": "assets/items/us_fl1.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_grenade",
+  "direction": "upright, tilted 12° clockwise, fuse on top, lever right",
+  "source": "tools/ai2d/raw/us_fl1.png",
+  "status": "auto-ok"
+ },
+ "us_fl2": {
+  "iconId": "us_fl2",
+  "items": [
+   "fl2"
+  ],
+  "category": "grenade",
+  "path": "assets/items/us_fl2.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_grenade",
+  "direction": "upright, tilted 12° clockwise, fuse on top, lever right",
+  "source": "tools/ai2d/raw/us_fl2.png",
+  "status": "auto-ok"
+ },
+ "us_fl3": {
+  "iconId": "us_fl3",
+  "items": [
+   "fl3"
+  ],
+  "category": "grenade",
+  "path": "assets/items/us_fl3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_grenade",
+  "direction": "upright, tilted 12° clockwise, fuse on top, lever right",
+  "source": "tools/ai2d/raw/us_fl3.png",
+  "status": "auto-ok"
+ },
+ "us_fl4": {
+  "iconId": "us_fl4",
+  "items": [
+   "fl4"
+  ],
+  "category": "grenade",
+  "path": "assets/items/us_fl4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_grenade",
+  "direction": "upright, tilted 12° clockwise, fuse on top, lever right",
+  "source": "tools/ai2d/raw/us_fl4.png",
+  "status": "auto-ok"
+ },
+ "us_fl5": {
+  "iconId": "us_fl5",
+  "items": [
+   "fl5"
+  ],
+  "category": "grenade",
+  "path": "assets/items/us_fl5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_grenade",
+  "direction": "upright, tilted 12° clockwise, fuse on top, lever right",
+  "source": "tools/ai2d/raw/us_fl5.png",
+  "status": "auto-ok"
+ },
+ "us_as2": {
+  "iconId": "us_as2",
+  "items": [
+   "as2"
+  ],
+  "category": "rocket",
+  "path": "assets/items/us_as2.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_airstrike",
+  "direction": "single rocket, nose upper-right at 45°",
+  "source": "tools/ai2d/raw/us_as2.png",
+  "status": "auto-ok"
+ },
+ "us_as4": {
+  "iconId": "us_as4",
+  "items": [
+   "as4"
+  ],
+  "category": "rocket",
+  "path": "assets/items/us_as4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_airstrike",
+  "direction": "single rocket, nose upper-right at 45°",
+  "source": "tools/ai2d/raw/us_as4.png",
+  "status": "auto-ok"
+ },
+ "us_as5": {
+  "iconId": "us_as5",
+  "items": [
+   "as5"
+  ],
+  "category": "rocket",
+  "path": "assets/items/us_as5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_airstrike",
+  "direction": "single rocket, nose upper-right at 45°",
+  "source": "tools/ai2d/raw/us_as5.png",
+  "status": "auto-ok"
+ },
+ "us_mk2": {
+  "iconId": "us_mk2",
+  "items": [
+   "mk2"
+  ],
+  "category": "medkit",
+  "path": "assets/items/us_mk2.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_medkit",
+  "direction": "three-quarter front, right side face visible, camera 15° above",
+  "source": "tools/ai2d/raw/us_mk2.png",
+  "status": "auto-ok"
+ },
+ "us_mk3": {
+  "iconId": "us_mk3",
+  "items": [
+   "mk3"
+  ],
+  "category": "medkit",
+  "path": "assets/items/us_mk3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_medkit",
+  "direction": "three-quarter front, right side face visible, camera 15° above",
+  "source": "tools/ai2d/raw/us_mk3.png",
+  "status": "auto-ok"
+ },
+ "us_mk4": {
+  "iconId": "us_mk4",
+  "items": [
+   "mk4"
+  ],
+  "category": "medkit",
+  "path": "assets/items/us_mk4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_medkit",
+  "direction": "three-quarter front, right side face visible, camera 15° above",
+  "source": "tools/ai2d/raw/us_mk4.png",
+  "status": "auto-ok"
+ },
+ "us_mk5": {
+  "iconId": "us_mk5",
+  "items": [
+   "mk5"
+  ],
+  "category": "medkit",
+  "path": "assets/items/us_mk5.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_medkit",
+  "direction": "three-quarter front, right side face visible, camera 15° above",
+  "source": "tools/ai2d/raw/us_mk5.png",
+  "status": "auto-ok"
+ },
+ "us_as3": {
+  "iconId": "us_as3",
+  "items": [
+   "as3"
+  ],
+  "category": "rocket",
+  "path": "assets/items/us_as3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_airstrike",
+  "direction": "single rocket, nose upper-right at 45°",
+  "source": "tools/ai2d/raw/us_as3.png",
+  "status": "auto-ok"
+ },
+ "us_ab_acc": {
+  "iconId": "us_ab_acc",
+  "items": [
+   "ab_acc"
+  ],
+  "category": "ammo",
+  "path": "assets/items/us_ab_acc.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ammo",
+  "direction": "box three-quarter (front + right face), three cartridges in front left of center",
+  "source": "tools/ai2d/raw/us_ab_acc.png",
+  "status": "auto-ok"
+ },
+ "us_ab_skl": {
+  "iconId": "us_ab_skl",
+  "items": [
+   "ab_skl"
+  ],
+  "category": "ammo",
+  "path": "assets/items/us_ab_skl.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ammo",
+  "direction": "box three-quarter (front + right face), three cartridges in front left of center",
+  "source": "tools/ai2d/raw/us_ab_skl.png",
+  "status": "auto-ok"
+ },
+ "us_ab_crt": {
+  "iconId": "us_ab_crt",
+  "items": [
+   "ab_crt"
+  ],
+  "category": "ammo",
+  "path": "assets/items/us_ab_crt.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ammo",
+  "direction": "box three-quarter (front + right face), three cartridges in front left of center",
+  "source": "tools/ai2d/raw/us_ab_crt.png",
+  "status": "auto-ok"
+ },
+ "us_ab_prc": {
+  "iconId": "us_ab_prc",
+  "items": [
+   "ab_prc"
+  ],
+  "category": "ammo",
+  "path": "assets/items/us_ab_prc.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ammo",
+  "direction": "box three-quarter (front + right face), three cartridges in front left of center",
+  "source": "tools/ai2d/raw/us_ab_prc.png",
+  "status": "auto-ok"
+ },
+ "us_ab_sup": {
+  "iconId": "us_ab_sup",
+  "items": [
+   "ab_sup"
+  ],
+  "category": "ammo",
+  "path": "assets/items/us_ab_sup.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ammo",
+  "direction": "box three-quarter (front + right face), three cartridges in front left of center",
+  "source": "tools/ai2d/raw/us_ab_sup.png",
+  "status": "auto-ok"
+ },
+ "us_sm_def": {
+  "iconId": "us_sm_def",
+  "items": [
+   "sm_def"
+  ],
+  "category": "syringe",
+  "path": "assets/items/us_sm_def.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_stim",
+  "direction": "side view, needle upper-right at 45°",
+  "source": "tools/ai2d/raw/us_sm_def.png",
+  "status": "auto-ok"
+ },
+ "us_sm_acc": {
+  "iconId": "us_sm_acc",
+  "items": [
+   "sm_acc"
+  ],
+  "category": "syringe",
+  "path": "assets/items/us_sm_acc.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_stim",
+  "direction": "side view, needle upper-right at 45°",
+  "source": "tools/ai2d/raw/us_sm_acc.png",
+  "status": "auto-ok"
+ },
+ "us_sm_dmg": {
+  "iconId": "us_sm_dmg",
+  "items": [
+   "sm_dmg"
+  ],
+  "category": "syringe",
+  "path": "assets/items/us_sm_dmg.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_stim",
+  "direction": "side view, needle upper-right at 45°",
+  "source": "tools/ai2d/raw/us_sm_dmg.png",
+  "status": "auto-ok"
+ },
+ "us_sm_reg": {
+  "iconId": "us_sm_reg",
+  "items": [
+   "sm_reg"
+  ],
+  "category": "syringe",
+  "path": "assets/items/us_sm_reg.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_stim",
+  "direction": "side view, needle upper-right at 45°",
+  "source": "tools/ai2d/raw/us_sm_reg.png",
+  "status": "auto-ok"
+ },
+ "us_sm_crt": {
+  "iconId": "us_sm_crt",
+  "items": [
+   "sm_crt"
+  ],
+  "category": "syringe",
+  "path": "assets/items/us_sm_crt.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_stim",
+  "direction": "side view, needle upper-right at 45°",
+  "source": "tools/ai2d/raw/us_sm_crt.png",
+  "status": "auto-ok"
+ },
+ "us_sm_eva": {
+  "iconId": "us_sm_eva",
+  "items": [
+   "sm_eva"
+  ],
+  "category": "syringe",
+  "path": "assets/items/us_sm_eva.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_stim",
+  "direction": "side view, needle upper-right at 45°",
+  "source": "tools/ai2d/raw/us_sm_eva.png",
+  "status": "auto-ok"
+ },
+ "us_sm_foc": {
+  "iconId": "us_sm_foc",
+  "items": [
+   "sm_foc"
+  ],
+  "category": "syringe",
+  "path": "assets/items/us_sm_foc.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_stim",
+  "direction": "side view, needle upper-right at 45°",
+  "source": "tools/ai2d/raw/us_sm_foc.png",
+  "status": "auto-ok"
+ },
+ "us_sm_end": {
+  "iconId": "us_sm_end",
+  "items": [
+   "sm_end"
+  ],
+  "category": "syringe",
+  "path": "assets/items/us_sm_end.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_stim",
+  "direction": "side view, needle upper-right at 45°",
+  "source": "tools/ai2d/raw/us_sm_end.png",
+  "status": "auto-ok"
+ },
+ "zc_energy": {
+  "iconId": "zc_energy",
+  "items": [
+   "zc_energy"
+  ],
+  "category": "zone",
+  "path": "assets/items/zc_energy.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": null,
+  "direction": null,
+  "source": "tools/ai2d/raw/zc_energy.png",
+  "status": "auto-ok"
+ },
+ "zc_med": {
+  "iconId": "zc_med",
+  "items": [
+   "zc_med"
+  ],
+  "category": "zone",
+  "path": "assets/items/zc_med.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": null,
+  "direction": null,
+  "source": "tools/ai2d/raw/zc_med.png",
+  "status": "auto-ok"
+ },
+ "zc_scan": {
+  "iconId": "zc_scan",
+  "items": [
+   "zc_scan"
+  ],
+  "category": "zone",
+  "path": "assets/items/zc_scan.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": null,
+  "direction": null,
+  "source": "tools/ai2d/raw/zc_scan.png",
+  "status": "auto-ok"
+ },
+ "zc_drone": {
+  "iconId": "zc_drone",
+  "items": [
+   "zc_drone"
+  ],
+  "category": "zone",
+  "path": "assets/items/zc_drone.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": null,
+  "direction": null,
+  "source": "tools/ai2d/raw/zc_drone.png",
+  "status": "auto-ok"
+ },
+ "zc_camo": {
+  "iconId": "zc_camo",
+  "items": [
+   "zc_camo"
+  ],
+  "category": "zone",
+  "path": "assets/items/zc_camo.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": null,
+  "direction": null,
+  "source": "tools/ai2d/raw/zc_camo.png",
+  "status": "auto-ok"
+ },
+ "zc_kit": {
+  "iconId": "zc_kit",
+  "items": [
+   "zc_kit"
+  ],
+  "category": "zone",
+  "path": "assets/items/zc_kit.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": null,
+  "direction": null,
+  "source": "tools/ai2d/raw/zc_kit.png",
+  "status": "auto-ok"
+ },
+ "zc_heat": {
+  "iconId": "zc_heat",
+  "items": [
+   "zc_heat"
+  ],
+  "category": "zone",
+  "path": "assets/items/zc_heat.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": null,
+  "direction": null,
+  "source": "tools/ai2d/raw/zc_heat.png",
+  "status": "auto-ok"
+ },
+ "us_dr_acc": {
+  "iconId": "us_dr_acc",
+  "items": [
+   "dr_acc"
+  ],
+  "category": "can",
+  "path": "assets/items/us_dr_acc.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_dr_acc",
+  "direction": "upright can, three-quarter front, camera 10° above",
+  "source": "tools/ai2d/raw/us_dr_acc.png",
+  "status": "auto-ok"
+ },
+ "us_dr_skl": {
+  "iconId": "us_dr_skl",
+  "items": [
+   "dr_skl"
+  ],
+  "category": "can",
+  "path": "assets/items/us_dr_skl.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_dr_acc",
+  "direction": "upright can, three-quarter front, camera 10° above",
+  "source": "tools/ai2d/raw/us_dr_skl.png",
+  "status": "auto-ok"
+ },
+ "us_dr_spd": {
+  "iconId": "us_dr_spd",
+  "items": [
+   "dr_spd"
+  ],
+  "category": "can",
+  "path": "assets/items/us_dr_spd.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_dr_acc",
+  "direction": "upright can, three-quarter front, camera 10° above",
+  "source": "tools/ai2d/raw/us_dr_spd.png",
+  "status": "auto-ok"
+ },
+ "us_dr_end": {
+  "iconId": "us_dr_end",
+  "items": [
+   "dr_end"
+  ],
+  "category": "can",
+  "path": "assets/items/us_dr_end.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_dr_acc",
+  "direction": "upright can, three-quarter front, camera 10° above",
+  "source": "tools/ai2d/raw/us_dr_end.png",
+  "status": "auto-ok"
+ },
+ "us_dr_lck": {
+  "iconId": "us_dr_lck",
+  "items": [
+   "dr_lck"
+  ],
+  "category": "can",
+  "path": "assets/items/us_dr_lck.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_dr_acc",
+  "direction": "upright can, three-quarter front, camera 10° above",
+  "source": "tools/ai2d/raw/us_dr_lck.png",
+  "status": "auto-ok"
+ },
+ "us_en_dmg": {
+  "iconId": "us_en_dmg",
+  "items": [
+   "en_dmg"
+  ],
+  "category": "energy",
+  "path": "assets/items/us_en_dmg.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_en_dmg",
+  "direction": "tall slim can, upright, tilted 8° clockwise",
+  "source": "tools/ai2d/raw/us_en_dmg.png",
+  "status": "auto-ok"
+ },
+ "us_en_crt": {
+  "iconId": "us_en_crt",
+  "items": [
+   "en_crt"
+  ],
+  "category": "energy",
+  "path": "assets/items/us_en_crt.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_en_dmg",
+  "direction": "tall slim can, upright, tilted 8° clockwise",
+  "source": "tools/ai2d/raw/us_en_crt.png",
+  "status": "auto-ok"
+ },
+ "us_en_spd": {
+  "iconId": "us_en_spd",
+  "items": [
+   "en_spd"
+  ],
+  "category": "energy",
+  "path": "assets/items/us_en_spd.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_en_dmg",
+  "direction": "tall slim can, upright, tilted 8° clockwise",
+  "source": "tools/ai2d/raw/us_en_spd.png",
+  "status": "auto-ok"
+ },
+ "us_en_arm": {
+  "iconId": "us_en_arm",
+  "items": [
+   "en_arm"
+  ],
+  "category": "energy",
+  "path": "assets/items/us_en_arm.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_en_dmg",
+  "direction": "tall slim can, upright, tilted 8° clockwise",
+  "source": "tools/ai2d/raw/us_en_arm.png",
+  "status": "auto-ok"
+ },
+ "us_en_hp": {
+  "iconId": "us_en_hp",
+  "items": [
+   "en_hp"
+  ],
+  "category": "energy",
+  "path": "assets/items/us_en_hp.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_en_dmg",
+  "direction": "tall slim can, upright, tilted 8° clockwise",
+  "source": "tools/ai2d/raw/us_en_hp.png",
+  "status": "auto-ok"
+ },
+ "us_bar_hp": {
+  "iconId": "us_bar_hp",
+  "items": [
+   "bar_hp"
+  ],
+  "category": "bar",
+  "path": "assets/items/us_bar_hp.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_bar_hp",
+  "direction": "wrapped bar, long axis rising 20° to the right",
+  "source": "tools/ai2d/raw/us_bar_hp.png",
+  "status": "auto-ok"
+ },
+ "us_bar_eva": {
+  "iconId": "us_bar_eva",
+  "items": [
+   "bar_eva"
+  ],
+  "category": "bar",
+  "path": "assets/items/us_bar_eva.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_bar_hp",
+  "direction": "wrapped bar, long axis rising 20° to the right",
+  "source": "tools/ai2d/raw/us_bar_eva.png",
+  "status": "auto-ok"
+ },
+ "us_bar_acc": {
+  "iconId": "us_bar_acc",
+  "items": [
+   "bar_acc"
+  ],
+  "category": "bar",
+  "path": "assets/items/us_bar_acc.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_bar_hp",
+  "direction": "wrapped bar, long axis rising 20° to the right",
+  "source": "tools/ai2d/raw/us_bar_acc.png",
+  "status": "auto-ok"
+ },
+ "us_bar_ab": {
+  "iconId": "us_bar_ab",
+  "items": [
+   "bar_ab"
+  ],
+  "category": "bar",
+  "path": "assets/items/us_bar_ab.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_bar_hp",
+  "direction": "wrapped bar, long axis rising 20° to the right",
+  "source": "tools/ai2d/raw/us_bar_ab.png",
+  "status": "auto-ok"
+ },
+ "us_bar_prc": {
+  "iconId": "us_bar_prc",
+  "items": [
+   "bar_prc"
+  ],
+  "category": "bar",
+  "path": "assets/items/us_bar_prc.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_bar_hp",
+  "direction": "wrapped bar, long axis rising 20° to the right",
+  "source": "tools/ai2d/raw/us_bar_prc.png",
+  "status": "auto-ok"
+ },
+ "us_cn_xp": {
+  "iconId": "us_cn_xp",
+  "items": [
+   "cn_xp"
+  ],
+  "category": "candy",
+  "path": "assets/items/us_cn_xp.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_cn_xp",
+  "direction": "single candy, centered, slight top view",
+  "source": "tools/ai2d/raw/us_cn_xp.png",
+  "status": "auto-ok"
+ },
+ "us_cn_cr": {
+  "iconId": "us_cn_cr",
+  "items": [
+   "cn_cr"
+  ],
+  "category": "candy",
+  "path": "assets/items/us_cn_cr.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_cn_xp",
+  "direction": "single candy, centered, slight top view",
+  "source": "tools/ai2d/raw/us_cn_cr.png",
+  "status": "auto-ok"
+ },
+ "us_cn_lck": {
+  "iconId": "us_cn_lck",
+  "items": [
+   "cn_lck"
+  ],
+  "category": "candy",
+  "path": "assets/items/us_cn_lck.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_cn_xp",
+  "direction": "single candy, centered, slight top view",
+  "source": "tools/ai2d/raw/us_cn_lck.png",
+  "status": "auto-ok"
+ },
+ "us_cn_crm": {
+  "iconId": "us_cn_crm",
+  "items": [
+   "cn_crm"
+  ],
+  "category": "candy",
+  "path": "assets/items/us_cn_crm.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_cn_xp",
+  "direction": "single candy, centered, slight top view",
+  "source": "tools/ai2d/raw/us_cn_crm.png",
+  "status": "auto-ok"
+ },
+ "us_ny_mnd": {
+  "iconId": "us_ny_mnd",
+  "items": [
+   "ny_mnd"
+  ],
+  "category": "food",
+  "path": "assets/items/us_ny_mnd.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ny_mnd",
+  "direction": "small festive still life, three-quarter view from above",
+  "source": "tools/ai2d/raw/us_ny_mnd.png",
+  "status": "auto-ok"
+ },
+ "us_ny_gln": {
+  "iconId": "us_ny_gln",
+  "items": [
+   "ny_gln"
+  ],
+  "category": "food",
+  "path": "assets/items/us_ny_gln.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ny_mnd",
+  "direction": "small festive still life, three-quarter view from above",
+  "source": "tools/ai2d/raw/us_ny_gln.png",
+  "status": "auto-ok"
+ },
+ "us_ny_cho": {
+  "iconId": "us_ny_cho",
+  "items": [
+   "ny_cho"
+  ],
+  "category": "food",
+  "path": "assets/items/us_ny_cho.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ny_mnd",
+  "direction": "small festive still life, three-quarter view from above",
+  "source": "tools/ai2d/raw/us_ny_cho.png",
+  "status": "auto-ok"
+ },
+ "us_ny_gbr": {
+  "iconId": "us_ny_gbr",
+  "items": [
+   "ny_gbr"
+  ],
+  "category": "food",
+  "path": "assets/items/us_ny_gbr.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ny_mnd",
+  "direction": "small festive still life, three-quarter view from above",
+  "source": "tools/ai2d/raw/us_ny_gbr.png",
+  "status": "auto-ok"
+ },
+ "us_ny_cane": {
+  "iconId": "us_ny_cane",
+  "items": [
+   "ny_cane"
+  ],
+  "category": "food",
+  "path": "assets/items/us_ny_cane.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ny_mnd",
+  "direction": "small festive still life, three-quarter view from above",
+  "source": "tools/ai2d/raw/us_ny_cane.png",
+  "status": "auto-ok"
+ },
+ "us_ny_crk": {
+  "iconId": "us_ny_crk",
+  "items": [
+   "ny_crk"
+  ],
+  "category": "food",
+  "path": "assets/items/us_ny_crk.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ny_mnd",
+  "direction": "small festive still life, three-quarter view from above",
+  "source": "tools/ai2d/raw/us_ny_crk.png",
+  "status": "auto-ok"
+ },
+ "us_ny_bng": {
+  "iconId": "us_ny_bng",
+  "items": [
+   "ny_bng"
+  ],
+  "category": "food",
+  "path": "assets/items/us_ny_bng.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ny_mnd",
+  "direction": "small festive still life, three-quarter view from above",
+  "source": "tools/ai2d/raw/us_ny_bng.png",
+  "status": "auto-ok"
+ },
+ "us_ny_snw": {
+  "iconId": "us_ny_snw",
+  "items": [
+   "ny_snw"
+  ],
+  "category": "food",
+  "path": "assets/items/us_ny_snw.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ny_mnd",
+  "direction": "small festive still life, three-quarter view from above",
+  "source": "tools/ai2d/raw/us_ny_snw.png",
+  "status": "auto-ok"
+ },
+ "us_ny_fw": {
+  "iconId": "us_ny_fw",
+  "items": [
+   "ny_fw"
+  ],
+  "category": "rocket",
+  "path": "assets/items/us_ny_fw.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_airstrike",
+  "direction": "single rocket, nose upper-right at 45°",
+  "source": "tools/ai2d/raw/us_ny_fw.png",
+  "status": "auto-ok"
+ },
+ "us_ny_med": {
+  "iconId": "us_ny_med",
+  "items": [
+   "ny_med"
+  ],
+  "category": "medkit",
+  "path": "assets/items/us_ny_med.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_medkit",
+  "direction": "three-quarter front, right side face visible, camera 15° above",
+  "source": "tools/ai2d/raw/us_ny_med.png",
+  "status": "auto-ok"
+ },
+ "us_ny_amm": {
+  "iconId": "us_ny_amm",
+  "items": [
+   "ny_amm"
+  ],
+  "category": "ammo",
+  "path": "assets/items/us_ny_amm.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ammo",
+  "direction": "box three-quarter (front + right face), three cartridges in front left of center",
+  "source": "tools/ai2d/raw/us_ny_amm.png",
+  "status": "auto-ok"
+ },
+ "us_ny_stm": {
+  "iconId": "us_ny_stm",
+  "items": [
+   "ny_stm"
+  ],
+  "category": "syringe",
+  "path": "assets/items/us_ny_stm.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_stim",
+  "direction": "side view, needle upper-right at 45°",
+  "source": "tools/ai2d/raw/us_ny_stm.png",
+  "status": "auto-ok"
+ },
+ "us_box_cons": {
+  "iconId": "us_box_cons",
+  "items": [
+   "box_cons"
+  ],
+  "category": "box",
+  "path": "assets/items/us_box_cons.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_box_cons",
+  "direction": "crate three-quarter (front + right face), lid slightly open",
+  "source": "tools/ai2d/raw/us_box_cons.png",
+  "status": "reject: ОБРЕЗАН КРАЕМ"
+ },
+ "us_box_drink": {
+  "iconId": "us_box_drink",
+  "items": [
+   "box_drink"
+  ],
+  "category": "box",
+  "path": "assets/items/us_box_drink.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_box_cons",
+  "direction": "crate three-quarter (front + right face), lid slightly open",
+  "source": "tools/ai2d/raw/us_box_drink.png",
+  "status": "reject: ОБРЕЗАН КРАЕМ"
+ },
+ "us_box_ny": {
+  "iconId": "us_box_ny",
+  "items": [
+   "box_ny"
+  ],
+  "category": "box",
+  "path": "assets/items/us_box_ny.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_box_cons",
+  "direction": "crate three-quarter (front + right face), lid slightly open",
+  "source": "tools/ai2d/raw/us_box_ny.png",
+  "status": "reject: ОБРЕЗАН КРАЕМ"
+ },
+ "us_box_cq0": {
+  "iconId": "us_box_cq0",
+  "items": [
+   "box_cq0"
+  ],
+  "category": "box",
+  "path": "assets/items/us_box_cq0.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_box_cons",
+  "direction": "crate three-quarter (front + right face), lid slightly open",
+  "source": "tools/ai2d/raw/us_box_cq0.png",
+  "status": "reject: ОБРЕЗАН КРАЕМ"
+ },
+ "us_box_cq1": {
+  "iconId": "us_box_cq1",
+  "items": [
+   "box_cq1"
+  ],
+  "category": "box",
+  "path": "assets/items/us_box_cq1.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_box_cons",
+  "direction": "crate three-quarter (front + right face), lid slightly open",
+  "source": "tools/ai2d/raw/us_box_cq1.png",
+  "status": "reject: ОБРЕЗАН КРАЕМ"
+ },
+ "us_box_cq2": {
+  "iconId": "us_box_cq2",
+  "items": [
+   "box_cq2"
+  ],
+  "category": "box",
+  "path": "assets/items/us_box_cq2.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_box_cons",
+  "direction": "crate three-quarter (front + right face), lid slightly open",
+  "source": "tools/ai2d/raw/us_box_cq2.png",
+  "status": "reject: ОБРЕЗАН КРАЕМ"
+ },
+ "us_box_cq3": {
+  "iconId": "us_box_cq3",
+  "items": [
+   "box_cq3"
+  ],
+  "category": "box",
+  "path": "assets/items/us_box_cq3.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_box_cons",
+  "direction": "crate three-quarter (front + right face), lid slightly open",
+  "source": "tools/ai2d/raw/us_box_cq3.png",
+  "status": "reject: ОБРЕЗАН КРАЕМ"
+ },
+ "us_box_cq4": {
+  "iconId": "us_box_cq4",
+  "items": [
+   "box_cq4"
+  ],
+  "category": "box",
+  "path": "assets/items/us_box_cq4.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_box_cons",
+  "direction": "crate three-quarter (front + right face), lid slightly open",
+  "source": "tools/ai2d/raw/us_box_cq4.png",
+  "status": "reject: ОБРЕЗАН КРАЕМ"
+ },
+ "us_ny_armor": {
+  "iconId": "us_ny_armor",
+  "items": [],
+  "category": "armorbody",
+  "path": "assets/items/us_ny_armor.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_ny_armor",
+  "direction": "vest front three-quarter",
+  "source": "tools/ai2d/raw/us_ny_armor.png",
+  "status": "auto-ok"
+ },
+ "us_sch_w": {
+  "iconId": "us_sch_w",
+  "items": [
+   "sch_w"
+  ],
+  "category": "scheme",
+  "path": "assets/items/us_sch_w.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_sch_a",
+  "direction": "blueprint sheet at slight angle",
+  "source": "tools/ai2d/raw/us_sch_w.png",
+  "status": "auto-ok"
+ },
+ "us_sch_a": {
+  "iconId": "us_sch_a",
+  "items": [
+   "sch_a"
+  ],
+  "category": "scheme",
+  "path": "assets/items/us_sch_a.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_sch_a",
+  "direction": "blueprint sheet at slight angle",
+  "source": "tools/ai2d/raw/us_sch_a.png",
+  "status": "auto-ok"
+ },
+ "wp_ny_metel": {
+  "iconId": "wp_ny_metel",
+  "items": [
+   "nyw5",
+   "nyw15",
+   "nyw25",
+   "nyw35",
+   "nyw45",
+   "nyw55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_ny_metel.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_ny_metel.png",
+  "status": "auto-ok"
+ },
+ "us_box_nya": {
+  "iconId": "us_box_nya",
+  "items": [
+   "box_nya"
+  ],
+  "category": "box",
+  "path": "assets/items/us_box_nya.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_box_cons",
+  "direction": "crate three-quarter (front + right face), lid slightly open",
+  "source": "tools/ai2d/raw/us_box_nya.png",
+  "status": "reject: ОБРЕЗАН КРАЕМ"
+ },
+ "wp_nyw_pt": {
+  "iconId": "wp_nyw_pt",
+  "items": [
+   "nywp5",
+   "nywp15",
+   "nywp25",
+   "nywp35",
+   "nywp45",
+   "nywp55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_nyw_pt.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_nyw_pt.png",
+  "status": "auto-ok"
+ },
+ "wp_nyw_rf": {
+  "iconId": "wp_nyw_rf",
+  "items": [
+   "nyw5",
+   "nyw15",
+   "nyw25",
+   "nyw35",
+   "nyw45",
+   "nyw55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_nyw_rf.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_nyw_rf.png",
+  "status": "auto-ok"
+ },
+ "wp_nyw_mg": {
+  "iconId": "wp_nyw_mg",
+  "items": [
+   "nywm5",
+   "nywm15",
+   "nywm25",
+   "nywm35",
+   "nywm45",
+   "nywm55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_nyw_mg.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_nyw_mg.png",
+  "status": "auto-ok"
+ },
+ "wp_nyw_sn": {
+  "iconId": "wp_nyw_sn",
+  "items": [
+   "nyws5",
+   "nyws15",
+   "nyws25",
+   "nyws35",
+   "nyws45",
+   "nyws55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_nyw_sn.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_nyw_sn.png",
+  "status": "auto-ok"
+ },
+ "wp_nyw_rp": {
+  "iconId": "wp_nyw_rp",
+  "items": [
+   "nywr5",
+   "nywr15",
+   "nywr25",
+   "nywr35",
+   "nywr45",
+   "nywr55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_nyw_rp.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_nyw_rp.png",
+  "status": "auto-ok"
+ },
+ "wp_ars_pt": {
+  "iconId": "wp_ars_pt",
+  "items": [
+   "nywp5",
+   "nywp15",
+   "nywp25",
+   "nywp35",
+   "nywp45",
+   "nywp55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_ars_pt.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_ars_pt.png",
+  "status": "auto-ok"
+ },
+ "us_box_nyw": {
+  "iconId": "us_box_nyw",
+  "items": [
+   "box_nyw"
+  ],
+  "category": "box",
+  "path": "assets/items/us_box_nyw.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "us_box_cons",
+  "direction": "crate three-quarter (front + right face), lid slightly open",
+  "source": "tools/ai2d/raw/us_box_nyw.png",
+  "status": "auto-ok"
+ },
+ "wp_ars_rf": {
+  "iconId": "wp_ars_rf",
+  "items": [
+   "nyw5",
+   "nyw15",
+   "nyw25",
+   "nyw35",
+   "nyw45",
+   "nyw55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_ars_rf.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_ars_rf.png",
+  "status": "auto-ok"
+ },
+ "wp_ars_mg": {
+  "iconId": "wp_ars_mg",
+  "items": [
+   "nywm5",
+   "nywm15",
+   "nywm25",
+   "nywm35",
+   "nywm45",
+   "nywm55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_ars_mg.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_ars_mg.png",
+  "status": "auto-ok"
+ },
+ "wp_ars_sn": {
+  "iconId": "wp_ars_sn",
+  "items": [
+   "nyws5",
+   "nyws15",
+   "nyws25",
+   "nyws35",
+   "nyws45",
+   "nyws55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_ars_sn.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_ars_sn.png",
+  "status": "auto-ok"
+ },
+ "wp_ars_rp": {
+  "iconId": "wp_ars_rp",
+  "items": [
+   "nywr5",
+   "nywr15",
+   "nywr25",
+   "nywr35",
+   "nywr45",
+   "nywr55"
+  ],
+  "category": "weapon",
+  "path": "assets/items/wp_ars_rp.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": "wp_ak",
+  "direction": "side view (left side), barrel axis 35° up, muzzle upper-right, stock/grip lower-left",
+  "source": "tools/ai2d/raw/wp_ars_rp.png",
+  "status": "auto-ok"
+ },
+ "zc_nvg": {
+  "iconId": "zc_nvg",
+  "items": [
+   "zc_nvg"
+  ],
+  "category": "zone",
+  "path": "assets/items/zc_nvg.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": null,
+  "direction": null,
+  "source": "tools/ai2d/raw/zc_nvg.png",
+  "status": "auto-ok"
+ },
+ "mega": {
+  "iconId": "mega",
+  "items": [
+   "mega"
+  ],
+  "category": "use",
+  "path": "assets/items/mega.webp",
+  "size": "256x256",
+  "styleVersion": 1,
+  "referenceId": null,
+  "direction": null,
+  "source": "tools/ai2d/raw/mega.png",
+  "status": "auto-ok"
+ }
+}

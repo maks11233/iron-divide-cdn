@@ -3908,6 +3908,19 @@ const GEAR = '<svg viewBox="0 0 24 24" fill="#c9b78a"><path d="M12 8a4 4 0 100 8
 let lastRoute = null;
 let mainSig = null;   // «подпись» экрана Зоны без стилей: совпала — DOM не трогаем
 let wheelHold = false;   // колесо крутится: перерисовка главной откладывается до конца прокрута (иначе награда на колесе меняется раньше времени, а колесо «прыгает»)
+// прокрутка экрана при перерисовке: ключ блока = тег + id + классы + номер среди таких же; восстанавливается, если блок с тем же ключом есть снова
+function scrollKeyed(list) { const n = {}; return list.map(e => { const k = e.tagName + '#' + e.id + '.' + (typeof e.className === 'string' ? e.className.split(' ')[0] : ''); n[k] = (n[k] || 0) + 1; return [k + '|' + n[k], e]; }); }
+function scrollGrab() {
+  const m = $('#main'); if (!m) return null;
+  const out = { doc: document.scrollingElement ? document.scrollingElement.scrollTop : 0, el: {} };
+  for (const [k, e] of scrollKeyed([m, ...m.querySelectorAll('*')])) if (e.scrollTop || e.scrollLeft) out.el[k] = [e.scrollTop, e.scrollLeft];
+  return out;
+}
+function scrollPut(s) {
+  const m = $('#main'); if (!m) return;
+  if (Object.keys(s.el).length) for (const [k, e] of scrollKeyed([m, ...m.querySelectorAll('*')])) { const v = s.el[k]; if (v) { e.scrollTop = v[0]; e.scrollLeft = v[1]; } }
+  if (s.doc && document.scrollingElement) document.scrollingElement.scrollTop = s.doc;
+}
 function render() {
   if (wheelHold && route === 'home' && S) { renderHud(); return; }
   if (!S) { $('#app').hidden = true; $('#intro').hidden = false; return; }
@@ -3928,6 +3941,8 @@ function render() {
   // Зона: прокрутка блока информации и карты не сбрасывается при перерисовке
   const zp = document.getElementById('zpanel'), zpTop = zp ? zp.scrollTop : 0, zv = document.getElementById('zview'), zvPos = zv ? [zv.scrollLeft, zv.scrollTop, zv.classList.contains('zk2')] : null;
   const vtk = [...document.querySelectorAll('#main .vtabs')].map(e => [e.scrollTop, e.scrollLeft]);
+  // любой прокрученный блок на том же экране (лагерь, клан, магазины…) и сама страница не прыгают наверх после действия (2026-12-05, жалоба игрока)
+  const scr = lastRoute === route ? scrollGrab() : null;
   const html = (views[route] || viewHome)(), sig = route === 'zone' ? route + '|' + html.replace(/ style="[^"]*"/g, '') : null;
   // Зона: тот же экран (отличаются только положения и полосы прогресса) — не пересоздаём: иначе мигает подсветка, дёргаются иконки и кнопки, теряются нажатия
   if (!(sig && sig === mainSig && document.getElementById('zmap'))) { $('#main').innerHTML = html; mainSig = sig; }
@@ -3935,6 +3950,7 @@ function render() {
   if (zpTop) { const z2 = document.getElementById('zpanel'); if (z2) z2.scrollTop = zpTop; }
   zKeepView = zvPos;
   if (keep.length) document.querySelectorAll('#main .cols>*, #main .igrid').forEach((e, i) => { if (keep[i]) e.scrollTop = keep[i]; });
+  if (scr) scrollPut(scr);
   lastRoute = route;
   renderModal(); if (typeof BagUI !== 'undefined') BagUI.after(); renderLevelUp(); renderAdmMsg(); tickLive(); mountViewers(); zoneLive(); pvpLive(); zFit(true);
   if (route === 'zone') { if (!(S.zone && S.zone.state !== 'done')) zQueue = null; zMarkCells(); zFogPaint(true); }

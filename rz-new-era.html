@@ -2663,6 +2663,8 @@ const Online = {
     else if (m.t === 'uicfg') { if (m.v !== UICFG.v) UiCfg.load().then(ok => { if (ok && S && !battle) render(); }); }   // админка изменила шкалу, баннеры или фон
     else if (m.t === 'chat') { if (m.del) chatDrop('all', m.del); else if (m.msg) Chat.add(m.msg); }
     else if (m.t === 'live') Live.got(m);   // живая битва: ходы других игроков
+    else if (m.t === 'lobby') lobbyMsg(m);   /* Битвы 2.0: вызов друга, группа встала в очередь */
+    else if (m.t === 'party') partyMsg(m);
     else if (m.t === 'battleDone') BNote.got(m);   // этап 2: бой завершён сервером без игрока
     else if (m.t === 'clanInv') { if (!(S && S.clan)) clanInvPop(m.inv); }
     else if (m.t === 'exchange') { if (m.ev === 'exchange:price_updated' && m.change && Math.abs(m.change) >= 0.0005 && exM && exM.enabled) toast((m.change > 0 ? 'Биржа обновлена: курс фишек вырос на ' : 'Рынок снижается: курс фишек снизился на ') + (Math.abs(m.change) * 100).toFixed(1).replace('.', ',') + '%. Текущая цена: ' + exP(m.price) + ' кредита.');
@@ -6568,7 +6570,8 @@ let grpSel = null;
 function viewGroup() {
   const ny = typeof groupMissions === 'function' && NY_SCALE.on ? groupMissions(S) : [];
   const L = cmdF().lvl, items = ny.map(m => ({ id: m.id, ny: m, name: m.name, sub: (m.done ? 'Выполнено сегодня' : 'Раз в день') + ' · вы и 2 командира', rw: 'Награда: ' + mReward(m.reward), img: mArt(m) }))
-    .concat(FEST_GRP.filter(id => FEST[id]).map(id => { const w = festWins(S, id); return { id, name: FEST[id].name, sub: '5 игроков · побед сегодня ' + w + ' / ' + FEST_DAY, rw: 'Награда: ' + rwH({ flk: FEST[id].flk, c: Math.round(30 + 12 * L) }) + (id === 'snow' ? ' · подарок' : ''), img: 'assets/battles/' + id + '.webp?v=' + BTL_ART_V }; }));
+    .concat(FEST_GRP.filter(id => FEST[id]).map(id => { const w = festWins(S, id); return { id, name: FEST[id].name, sub: '5 игроков · побед сегодня ' + w + ' / ' + FEST_DAY, rw: 'Награда: ' + rwH({ flk: FEST[id].flk, c: Math.round(30 + 12 * L) }) + (id === 'snow' ? ' · подарок' : ''), img: 'assets/battles/' + id + '.webp?v=' + BTL_ART_V }; }))
+    .concat(BTL_ON.includes('guard') ? [{ id: 'guard', name: GUARD_CARD.name, sub: GUARD_CARD.sub, rw: 'Награда: ' + rwH({ c: coopReward(L).c, s: coopReward(L).s }), img: 'assets/battles/guard.webp?v=' + BTL_ART_V }] : []);
   if (!items.some(x => x.id === grpSel)) grpSel = items.length ? items[0].id : null;
   const sel = items.find(x => x.id === grpSel);
   const soon = [['Рейд на цитадель', '4–6 игроков · общий босс'], ['Оборона лагеря', 'Клан · волны врагов']];
@@ -6618,51 +6621,104 @@ let LQ = null;   // { room, need, have, names, endsAt, p }
 const LQ0g = () => LQ;
 async function lobbyJoin(p) {
   if (lobbyJoin.busy || LQ) return; lobbyJoin.busy = true;   // 2026-11-28: двойное нажатие «В бой» создавало вторую комнату
-  try { const r = await Online.authed('POST', 'api/lobby', Object.assign({ cmd: 'join' }, p)); LQ = Object.assign(r, { p, endLocal: Date.now() + r.left }); render(); lobbyTick(); }
+  try { const r = await Online.authed('POST', 'api/lobby', Object.assign({ cmd: 'join' }, p)); LQ = Object.assign(r, { p, endLocal: Date.now() + r.left, at: Date.now() }); render(); lobbyTick(); }
   catch (e) { toast(e.message || 'Очередь недоступна.', true); }
   finally { lobbyJoin.busy = false; }
 }
 async function lobbyTick() {
   clearTimeout(lobbyTick.t); if (!LQ) return;
-  if (!LQ.go) { try { const r = await Online.authed('POST', 'api/lobby', { cmd: 'status', room: LQ.room }); if (!LQ) return; Object.assign(LQ, r, { endLocal: Date.now() + r.left }); } catch (e) { LQ = null; render(); toast(e.message || 'Очередь сброшена.', true); return; } }
+  if (!LQ.go) { try { const r = await Online.authed('POST', 'api/lobby', { cmd: 'status', room: LQ.room }); if (!LQ) return; Object.assign(LQ, r, { endLocal: Date.now() + r.left, at: Date.now() }); } catch (e) { LQ = null; render(); toast(e.message || 'Очередь сброшена.', true); return; } }
   if (LQ.go) { const q = LQ; LQ = null; render(); const r = await call('startBattle', Object.assign({}, q.p, { room: q.room })); if (r) { renderHud(); if (r.result && r.result.info && !r.result.info.live) r.result.info.room = q.room; openBattle(r.result); } return; }
   if (route === 'battles' || route === 'missions') { const el = document.getElementById('lqbox'); if (el) el.outerHTML = lobbyBox(); else render(); }
   lobbyTick.t = setTimeout(lobbyTick, 2000);
 }
 async function lobbyLeave() { clearTimeout(lobbyTick.t); LQ = null; render(); try { await Online.authed('POST', 'api/lobby', { cmd: 'leave' }); } catch (e) {} }
+const lqT = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function lobbyBox() {
   if (!LQ) return '';
-  const left = Math.max(0, Math.ceil((LQ.endLocal - Date.now()) / 1000)), real = !!LQ.real, slots = Array.from({ length: LQ.need }, (_, i) => LQ.names[i] ? `<span class="lqp on">${esc(LQ.names[i])}</span>` : !real && (left <= 0 || LQ.go) ? '<span class="lqp on">🤖 бот</span>' : '<span class="lqp">ожидание…</span>').join('');
-  return `<div id="lqbox" class="lqbox"><div class="lqh"><span class="lqspin"></span><b>Поиск игроков: ${LQ.have} из ${LQ.need}</b>${real ? '' : `<span class="mono">0:${String(left).padStart(2, '0')}</span>`}</div>
-    <div class="lqps">${slots}</div><p class="muted" style="font-size:12px;margin:6px 0">${real ? 'Только живые игроки: бой начнётся, когда наберётся полный состав. Ботов нет.' : 'Ждём живых игроков 15 секунд. Если не зайдут — бой начнётся, недостающих заменят бойцы гарнизона.'}</p>
-    <button class="btn dim full" data-act="lobbyLeave">Отменить поиск</button></div>`;
+  const left = Math.max(0, Math.ceil((LQ.endLocal - Date.now()) / 1000)), real = !!LQ.real, slots = Array.from({ length: LQ.need || 0 }, (_, i) => (LQ.names || [])[i] ? `<span class="lqp on">${esc(LQ.names[i])}</span>` : !real && (left <= 0 || LQ.go) ? '<span class="lqp on">🤖 бот</span>' : '<span class="lqp">ожидание…</span>').join('');
+  /* Битвы 2.0, этап 2: сколько ждём, оценка, окно подбора, сколько ищут; вызов друга — своя подпись */
+  const waited = LQ.wait != null ? LQ.wait + (Date.now() - (LQ.at || Date.now())) : 0;
+  const info = LQ.priv ? `<p class="muted" style="font-size:12px;margin:6px 0">Ждём ответа друга (до ${lqT(Math.max(0, LQ.endLocal - Date.now()))}). Товарищеская дуэль — без наград и рейтинга.</p>`
+    : `<p class="muted" style="font-size:12px;margin:6px 0">Ждём ${lqT(waited)}${LQ.est != null ? ' · обычно — около ' + lqT(LQ.est) : ''}${LQ.queue && LQ.queue[LQ.key] ? ' · ищут этот бой: ' + LQ.queue[LQ.key] : ''}${LQ.win ? '<br>Подбор: уровень ±' + LQ.win.lvl + (LQ.win.mmr ? ', сила ±' + LQ.win.mmr : '') + ' — чем дольше ждёте, тем шире' : ''}</p>
+      ${LQ.p && MODE_TXT[LQ.p.id] ? `<p class="muted" style="font-size:12px;margin:0 0 6px">${esc(MODE_TXT[LQ.p.id].q)}</p>` : ''}<p class="muted" style="font-size:12px;margin:0 0 6px">${real ? 'Только живые игроки: бой начнётся, когда наберётся полный состав. Ботов нет.' : LQ.bots ? 'Минуту ждём живых игроков, потом недостающих заменят бойцы гарнизона. Такой бой не идёт в рейтинг.' : 'Ждём живых игроков 15 секунд. Если не зайдут — бой начнётся, недостающих заменят бойцы гарнизона.'}</p>`;
+  const lead = !PARTY || PARTY.leader === PARTY.you;
+  return `<div id="lqbox" class="lqbox"><div class="lqh"><span class="lqspin"></span><b>${LQ.priv ? 'Вызов на дуэль' : 'Поиск игроков: ' + (LQ.have || 0) + ' из ' + (LQ.need || '…')}</b>${real || LQ.priv ? '' : `<span class="mono">${lqT(left * 1000)}</span>`}</div>
+    <div class="lqps">${slots}</div>${info}
+    <button class="btn dim full" data-act="lobbyLeave">${lead ? 'Отменить поиск' : 'Выйти из поиска'}</button></div>`;
+}
+/* ---- Битвы 2.0, этап 2: группа и вызов друга (POST api/lobby: party*, challenge, accept, decline) ---- */
+let PARTY = null, partyAt = 0;
+async function lq(cmd, b) { return Online.authed('POST', 'api/lobby', Object.assign({ cmd }, b || {})); }
+let BTL_ON = [];   /* Битвы 2.0: какие новые режимы включены флагами на сервере */
+async function partyLoad(force) { if (!Online.on || (!force && Date.now() - partyAt < 30000)) return; partyAt = Date.now(); try { const r = await lq('party'); PARTY = r.party; try { const i = await lq('info'); const on = (i && i.on) || []; if (on.join() !== BTL_ON.join()) { BTL_ON = on; render(); } } catch (e) {} if (!socFr) socLoad('friends'); if (route === 'battles') render(); } catch (e) {} }
+function partyBox() {
+  partyLoad();
+  const fr = ((socFr && socFr.friends) || []).slice(0, 30), lead = PARTY && PARTY.leader;
+  const mem = PARTY ? PARTY.members.map(m => `<span class="lqp on">${m.uid === lead ? '★ ' : ''}${esc(m.name)}</span>`).join('') : '';
+  const row = f => `<div class="pfr"><span>${f.online ? '🟢' : '⚪'} ${esc(f.name)} <small class="muted">ур. ${f.lvl}</small></span><span>${PARTY && PARTY.members.some(m => m.uid === f.uid) ? '<small class="muted">в группе</small>' : `<button class="btn dim sm" data-act="ptInv" data-uid="${f.uid}" ${f.online ? '' : 'disabled'}>В группу</button>`} <button class="btn dim sm" data-act="lqCh" data-uid="${f.uid}" ${f.online && !LQ ? '' : 'disabled'}>Дуэль</button></span></div>`;
+  return `<div class="ptbox" style="margin-top:12px"><h3 style="font-size:14px;margin:0 0 6px">Группа</h3>
+    ${PARTY ? `<div class="lqps">${mem}</div><p class="muted" style="font-size:12px;margin:6px 0">Группа встаёт в очередь вместе и играет на одной стороне. В очередь ставит командир группы (★).</p><button class="btn dim sm" data-act="ptLeave">${PARTY.leader === PARTY.you ? 'Распустить группу' : 'Выйти из группы'}</button>`
+      : `<p class="muted" style="font-size:12px;margin:0 0 6px">Соберите группу из друзей — в стычке вы окажетесь в одной команде. Или вызовите друга на товарищескую дуэль.</p><button class="btn dim sm" data-act="ptNew">Создать группу</button>`}
+    ${fr.length ? `<div class="pfrl" style="margin-top:8px;max-height:220px;overflow:auto">${fr.map(row).join('')}</div>` : '<p class="muted" style="font-size:12px;margin:6px 0 0">Друзей пока нет — добавьте их в «Зоне отдыха».</p>'}</div>`;
+}
+function lqPop(id, html) { let box = document.getElementById('frpops'); if (!box) { box = document.createElement('div'); box.id = 'frpops'; document.body.appendChild(box); }
+  document.querySelectorAll('.frpop[data-uid="' + id + '"]').forEach(e => e.remove()); const el = document.createElement('div'); el.className = 'frpop'; el.dataset.uid = id; el.innerHTML = html; box.appendChild(el); try { Snd.fx('system'); } catch (e) {} }
+function lobbyMsg(m) {
+  if (m.kind === 'challenge') return lqPop('ch' + m.room, `${avaOf(m.from || 'Друг', '#b8563f')}<div class="frpt"><small>Вызов на дуэль</small><b>${esc(m.from || 'Друг')}</b><span>ур. ${m.lvl || '?'} · товарищеский бой, без наград</span></div>
+    <div class="frpb"><button class="btn hot sm" data-act="lqAcc" data-id="${m.room}">Принять</button><button class="btn dim sm" data-act="lqDec" data-id="${m.room}">Отказаться</button></div>`);
+  if (m.kind === 'party' && !LQ) { LQ = { room: m.room, p: m.p, need: 0, have: 0, names: [], endLocal: Date.now() + 60000 }; toast((m.by || 'Командир группы') + ' ставит группу в очередь.'); if (route !== 'battles') location.hash = 'battles'; else render(); lobbyTick(); return; }
+  if (m.kind === 'accepted') { toast((m.by || 'Друг') + ' принял вызов!', 0, 1); if (LQ && LQ.room === m.room) lobbyTick(); return; }
+  if ((m.kind === 'declined' || m.kind === 'cancel' || m.kind === 'leave') && LQ && LQ.room === m.room) { clearTimeout(lobbyTick.t); LQ = null; render(); toast(m.kind === 'declined' ? 'Друг отказался от дуэли.' : m.kind === 'leave' ? 'Командир группы отменил поиск.' : 'Вызов отменён.'); }
+  if (m.kind === 'cancel') socPopClose('ch' + m.room);
+}
+function partyMsg(m) {
+  if (m.kind === 'invite') return lqPop('pt' + m.party.id, `${avaOf(m.from || 'Друг', '#3f78b8')}<div class="frpt"><small>Приглашение в группу</small><b>${esc(m.from || 'Друг')}</b><span>играть вместе на одной стороне</span></div>
+    <div class="frpb"><button class="btn hot sm" data-act="ptJoin" data-id="${m.party.id}">Вступить</button><button class="btn dim sm" data-act="ptDec" data-id="${m.party.id}">Отказаться</button></div>`);
+  PARTY = m.kind === 'disband' ? null : m.party || PARTY;
+  if (m.kind === 'join') toast((m.name || 'Друг') + ' вступил в группу.'); else if (m.kind === 'left') toast((m.name || 'Игрок') + ' вышел из группы.'); else if (m.kind === 'disband') toast('Группа распущена.'); else if (m.kind === 'decline') toast('Приглашение в группу отклонено.');
+  if (route === 'battles') render();
 }
 const BTL_TABS = [['pvp', 'Битвы', 'rifle'], ['fest', 'Особые', 'people']];
 /* 2026-11-27: снеговик и охрана Деда Мороза — бои против ИИ, они в «Миссии → Групповые» (bSel.grp); в «Особых» — снежная перестрелка 3×3 */
 const FEST_GRP = ["snow","santa"];
 const btlK = () => (route === 'missions' ? 'grp' : bTab), bTabG = () => { if (bTab === 'sb') { bTab = 'pvp'; bSel.pvp = 'sb'; } return bTab; };   // была отдельная вкладка «Сильнейшие» — теперь карточка в «Битвах»
-const BTL_ART_V = 1;
+const BTL_ART_V = 2;   /* Битвы 2.0: карточки Смена / Три высоты / Узел связи */
 const PVP_LIST = [
   { id: 'duel', name: 'Дуэль', sub: 'Командир на командира', img: 'duel', text: 'Ваш командир против командира другого игрока вашего уровня — с его настоящим снаряжением и параметрами. Отряды не участвуют. Умения и расходники — в ваших руках.' },
   { id: 'sb', name: 'Битва сильнейших', sub: 'Раз в 5 часов · 14–30 игроков', img: 'strongest', text: '' },
-  { id: 'sk', name: 'Стычка', sub: 'От 2 на 2 до 5 на 5', img: 'skirmish', text: 'Командиры игроков сходятся команда на команду. Без отряда — только командиры: вы и союзники против таких же игроков. С отрядом — ваш отряд против отряда другого игрока того же размера.' }
+  { id: 'sk', name: 'Стычка', sub: 'От 2 на 2 до 5 на 5', img: 'skirmish', text: 'Командиры игроков сходятся команда на команду. Без отряда — только командиры: вы и союзники против таких же игроков. С отрядом — ваш отряд против отряда другого игрока того же размера.' },
+  { id: 'duo', name: 'Смена', sub: '2 на 2 · по одному на поле', img: 'duo', nw: 1, text: 'Двое на двое, но на поле — по одному командиру с каждой стороны. Пал боец — его сменяет напарник. Побеждает пара, чей командир останется последним.' },
+  { id: 'cap', name: 'Три высоты', sub: '3 на 3 · захват точек', img: 'cap', nw: 1, text: 'На карте три высоты. Ведите своего командира кнопками «К высоте» или нажатием на землю, встаньте в круг и удержите его — высота станет вашей и начнёт приносить очки. Побеждает команда, первой набравшая 60 очков или перебившая соперников. Время вышло — побеждает тот, у кого больше очков; поровну — ничья.' }
 ];
+/* Битвы 2.0, этап 7: тексты режимов (docs/audit/BATTLES_TEXTS.md) — подсказка в очереди, победа, поражение, ничья */
+const MODE_TXT = {
+  duo: { q: 'Пока ищем пару соперников: на поле выходят по одному — первым идёт тот, кто первым встал в очередь вашей пары.', win: 'Ваша пара выстояла: последний на поле — ваш.', lose: 'Пара соперника оказалась крепче. Следующая смена — ваша.', draw: 'Время вышло, силы равны.' },
+  cap: { q: 'Подсказка: высота приносит очки, только пока в круге нет врагов. Ведите бойца кнопками «К высоте» или нажатием на землю.', win: 'Высоты за вами — ZENITH и RED LEGION запомнят этот холм.', lose: 'Высоты потеряны. Перегруппируйтесь и возьмите их в следующий раз.', draw: 'Очков поровну — ни одна сторона не удержала поле.' },
+  guard: { q: 'Пока ждём защитников: налётчики Корвина идут к узлу связи тремя волнами. Держитесь рядом с узлом.', win: 'Узел связи цел — штаб получил донесение.', lose: 'Узел связи пал. Налётчики отрезали штаб от фронта.', draw: 'Узел связи цел, но налётчики не разбиты.' }
+};
+const GUARD_CARD = { id: 'guard', name: 'Узел связи', sub: '2–4 игрока · три волны', img: 'guard', nw: 1, text: 'Вы и другие командиры держите оборону у узла связи. Налётчики идут тремя волнами, последнюю ведёт их командир. Падёт узел или все защитники — миссия провалена. Недостающих игроков заменят бойцы гарнизона.' };
+/* Битвы 2.0, этап 5: задания дня по новым режимам (s.dm.pq) */
+function pqBox() { const Q = (S.dm && S.dm.day === dayKey(Date.now(), S.tz) && S.dm.pq) || { p: 0, w: 0, h: 0, got: [] }, L = cmdF().lvl, mul = 1 + L / 30;
+  return '<div class="pqbox" style="margin-top:12px"><h3 class="pt" style="font-size:14px">Задания дня</h3>' + PVP_Q.map(q => { const v = Math.min(q.need, Q[q.k] | 0), ok = Q.got.includes(q.id);
+    return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:3px 0;' + (ok ? 'opacity:.6' : '') + '"><span>' + (ok ? '✔ ' : '') + esc(q.name) + ' — ' + v + ' / ' + q.need + '</span><small class="muted">' + Math.round(q.c * mul) + ' кр</small></div>'; }).join('')
+    + ((S.pvpS | 0) > 1 ? '<p class="muted" style="font-size:12px;margin:4px 0 0">Серия побед: ' + S.pvpS + ' — награда выше.</p>' : '') + '</div>'; }
 function viewBattles(asFest) {
   const LQ0 = LQ0g(), bTab = asFest ? 'fest' : bTabG(), sk = asFest ? 'grp' : bTab;
-  const LQ = LQ0 && (LQ0.p.kind === 'fest' && FEST_GRP.includes(LQ0.p.id)) === !!asFest ? LQ0 : null;
+  const LQ = LQ0 && ((LQ0.p.kind === 'fest' && FEST_GRP.includes(LQ0.p.id)) || LQ0.p.kind === 'coop') === !!asFest ? LQ0 : null;
   const L = cmdF().lvl, hurt = S.squad.some(id => FI(id).hurt > Date.now());
-  const list = bTab === 'pvp' ? PVP_LIST : Object.entries(FEST).filter(([id]) => FEST_GRP.includes(id) === !!asFest).map(([id, F]) => ({ id, name: F.name, sub: id === 'ball' ? '3 на 3' : '5 игроков', img: id, text: F.text }));
+  const list = bTab === 'pvp' ? PVP_LIST.filter(x => !x.nw || BTL_ON.includes(x.id)) : Object.entries(FEST).filter(([id]) => FEST_GRP.includes(id) === !!asFest).map(([id, F]) => ({ id, name: F.name, sub: id === 'ball' ? '3 на 3' : '5 игроков', img: id, text: F.text })).concat(asFest && BTL_ON.includes('guard') ? [GUARD_CARD] : []);
   const sel = list.find(x => x.id === bSel[sk]) || list[0];
   const cards = list.map(x => `<button class="btlc${x.id === sel.id ? ' on' : ''}" data-act="btlSel" data-id="${x.id}"><img src="assets/battles/${x.img}.webp?v=${BTL_ART_V}" alt="" loading="lazy" onerror="this.remove()"><span><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></span></button>`).join('');
-  const festOff = bTab === 'fest' && !NY_SCALE.on;
+  const festOff = bTab === 'fest' && !NY_SCALE.on && sel.id !== 'guard';
   const ladder = bTab === 'pvp' ? `<dl class="attr" style="margin-top:10px"><dt>Ваш рейтинг</dt><dd>${S.rating || 0}</dd><dt>Побед / поражений</dt><dd>${S.wins || 0} / ${S.losses || 0}</dd></dl>` : '';
   // правая панель
-  const isSk = sel.id === 'sk', duel = sel.id === 'duel';
-  const rw = bTab === 'pvp' ? pvpReward(L, isSk ? pvpN : 1, duel) : null, F = bTab === 'fest' ? FEST[sel.id] : null;
+  const isSk = sel.id === 'sk', duel = sel.id === 'duel', nwN = sel.id === 'duo' ? 2 : sel.id === 'cap' ? 3 : 0, gd = sel.id === 'guard';
+  const rw = bTab === 'pvp' ? pvpReward(L, isSk ? pvpN : nwN || 1, duel) : gd ? coopReward(L) : null, F = bTab === 'fest' && !gd ? FEST[sel.id] : null;
   const opts = isSk ? `<div class="seg" role="group" aria-label="Размер">${PVP_SIZES.map(k => `<button data-act="pvpN" data-id="${k}" aria-pressed="${pvpN === k}">${k} на ${k}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="Отряд" style="margin-top:6px"><button data-act="pvpSq" data-id="0" aria-pressed="${!pvpSq}">Без отряда</button><button data-act="pvpSq" data-id="1" aria-pressed="${pvpSq}">С отрядом</button></div>
     <p class="muted" style="font-size:12px;margin:6px 0 0">${pvpSq ? `В бой идут бойцы вашего отряда (${Math.min(S.squad.length, pvpN)} из ${pvpN}), недостающих добавят союзниками.` : `Вы и ${pvpN - 1} союзн${pvpN - 1 === 1 ? 'ик' : 'ика'} против ${pvpN} командиров.`}</p>` : '';
-  const reward = rw ? `${rwH({ c: rw.c, s: rw.s })} · опыт ${rw.xp} · рейтинг +${duel ? 12 : 6 + 2 * pvpN}` : F ? `${rwH({ flk: F.flk, c: Math.round(30 + 12 * L) })}${sel.id === 'snow' ? ' · новогодний подарок' : ''}` : '';
+  const reward = rw ? `${rwH({ c: rw.c, s: rw.s })} · опыт ${rw.xp}${gd ? '' : ` · рейтинг +${duel ? 12 : 6 + 2 * (nwN || pvpN)}`}` : F ? `${rwH({ flk: F.flk, c: Math.round(30 + 12 * L) })}${sel.id === 'snow' ? ' · новогодний подарок' : ''}` : '';
   const fwon = F ? festWins(S, sel.id) : 0, fdone = !!F && fwon >= FEST_DAY;   // лимит праздничных битв: FEST_DAY побед в день
   const can = !hurt && S.energy >= 1 && !festOff && !fdone;
   const right = `<div class="panel"><h2 class="pt">${esc(sel.name)}</h2>
@@ -6673,7 +6729,7 @@ function viewBattles(asFest) {
     ${LQ ? '' : `<div class="mgo"><button class="btn hot full" data-act="btlGo" ${can ? '' : 'disabled'}>${festOff ? 'Откроется в новогодний сезон' : fdone ? 'На сегодня всё — приходите завтра' : S.energy < 1 ? 'Не хватает энергии' : 'В бой'}</button></div>`}</div>`;
   const center = `<div class="panel"><h2 class="pt">${bTab === 'pvp' ? 'Битвы с игроками' : 'Особые битвы'}</h2>
     <p class="muted" style="font-size:12.5px;margin:0 0 8px">${bTab === 'pvp' ? 'Нажмите «В бой» — игра ищет живых игроков вашего уровня (±10), которые тоже ждут бой. Бой начнётся, когда наберётся полный состав, — только реальные игроки, без ботов.' : 'Праздничные битвы: игра 15 секунд собирает живых игроков, недостающих заменят бойцы гарнизона. Награда — снежинки, ' + FEST_DAY + ' победы в день в каждой битве.'}</p>
-    <div class="btll">${cards}</div>${ladder}</div>`;
+    <div class="btll">${cards}</div>${ladder}${bTab === 'pvp' && BTL_ON.length ? pqBox() : ''}${bTab === 'pvp' ? partyBox() : ''}</div>`;
   const nav = BTL_TABS.map(([id, nm, ic]) => `<button class="vt${bTab === id ? ' on' : ''}" data-act="btlTab" data-id="${id}" ${bTab === id ? 'aria-current="true"' : ''}>${ico(ic, 24)}<span>${nm}</span></button>`).join('');
   if (asFest) return right;   // групповые миссии: только правая панель выбранного боя
   if (sel.id === 'sb') return `<div class="mwrap"><nav class="vtabs" aria-label="Разделы битв">${nav}</nav><div class="mcont"><div class="cols c21">${center}${viewSB()}</div></div></div>`;
@@ -7291,7 +7347,7 @@ function startArena(info) {
     const ms = info.kind === 'mission' ? MISSION_BY_ID[info.id] : null, idx = sceneIdx(info);
     const bi = idx >= 20 ? STAGE_BIOME[Math.min(11, Math.floor((idx - 20) / 6))] : idx < 10 ? BIOME_OF[idx] : idx % 4;
     GX.tex = new Map(); GX.dead = false; hsPreload();
-    return m.start(G3, { stage: st, idx, biome: BIOMES[bi], gfx: gfxQ(), light: lightQ(), fx: STAGE_FX[ms ? ms.stage : 0] || STAGE_FX[0], battle: () => battle, tex: gTexGet, hsOf, hsLoad, facCol, tierCol: TIERCOL, mercPick,
+    return m.start(G3, { onGround: (x, z, pick) => ordGround(x, z, pick), goMark: () => (battle && battle.goMark) || null, stage: st, idx, biome: BIOMES[bi], gfx: gfxQ(), light: lightQ(), fx: STAGE_FX[ms ? ms.stage : 0] || STAGE_FX[0], battle: () => battle, tex: gTexGet, hsOf, hsLoad, facCol, tierCol: TIERCOL, mercPick,
       mob: (navigator.maxTouchPoints > 0) || window.innerWidth < 900, lo: useLoModels() });
   }).then(ok => { if (ok === null || G3.token !== token) return; if (ok) { st.classList.remove('gwait'); arenaReady(); diag3d('3d'); } else fail(); }, fail);
 }
@@ -7684,7 +7740,8 @@ const Live = {
     const V = { f: F, ev: flip ? [] : cb.ev, _n: 0, map: cb.map, nests: cb.nests, fest: cb.fest, live: true,
       get tick() { return cb.tick; }, get over() { return cb.over; }, get winner() { return flip && cb.winner ? (cb.winner === 'A' ? 'E' : 'A') : cb.winner; }, get timeout() { return cb.timeout; },
       get cons() { return cb.consO[me]; }, get used() { return cb.usedO[me]; }, get cdu() { return cb.cduO[me]; }, get auto() { return cb.autoO[me] !== false; }, set auto(v) {},
-      get gdmg() { return cb.gdmg; }, get hold() { return cb.hold; }, get aggro() { return fl(cb.aggro); } };
+      get gdmg() { return cb.gdmg; }, get hold() { return cb.hold; }, get aggro() { return fl(cb.aggro); },
+      get orders() { return cb.orders; }, get cap() { const c = cb.cap, sw = s => (s ? (s === 'A' ? 'E' : 'A') : null); if (!c || !flip) return c; return { pts: c.pts.map(p => Object.assign({}, p, { own: sw(p.own), by: sw(p.by) })), sc: { A: c.sc.E, E: c.sc.A }, goal: c.goal }; } };   /* Битвы 2.0: «Захват точки» — для стороны E зеркально */
     V.pull = () => { if (!flip) return; for (; V._n < cb.ev.length; V._n++) { const e = cb.ev[V._n]; V.ev.push(Object.assign({}, e, 's' in e ? { s: fl(e.s) } : {}, 'd' in e ? { d: fl(e.d) } : {})); } };
     return V;
   },
@@ -7694,7 +7751,7 @@ const Live = {
   // свои новые команды экрана (battle.cmds) → в живой журнал: ход не раньше «текущий + D» и позже уже отправленного горизонта
   take() { const L = battle.live, cb = battle.cb; if (L.watch) { L.taken = battle.cmds.length; return; }
     for (; L.taken < battle.cmds.length; L.taken++) { const c = battle.cmds[L.taken], t = Math.max(cb.tick + Live.D, L.sentUp + 1), o = { t, o: L.me };
-      if (c.auto !== undefined) o.auto = !!c.auto; else if (c.use) o.use = c.use; else if (c.id) o.id = L.flip ? Live.flip(c.id) : c.id; else continue;
+      if (c.auto !== undefined) o.auto = !!c.auto; else if (c.use) o.use = c.use; else if (c.go !== undefined) o.go = c.go; else if (c.hold !== undefined) o.hold = c.hold; else if (c.cover) o.cover = true; else if (c.focus !== undefined) o.focus = c.focus && L.flip ? Live.flip(c.focus) : c.focus; else if (c.id) o.id = L.flip ? Live.flip(c.id) : c.id; else continue;
       L.mine.push(o); } },
   async sync() {
     const L = battle && battle.live; if (!L || L.busy || L.lost) return; Live.take();
@@ -7802,10 +7859,35 @@ function stepBattle() {
   battle.prev = Object.fromEntries(b.f.map(f => [f.id, { x: f.x, z: f.z }])); battle.tickAt = performance.now();
   if (battle.live) { battleTick(battle.cb, Live.cmdsAt(battle.cb.tick)); b.pull(); }
   else battleTick(b, battle.cmds.filter(c => c.t === b.tick));
-  flushEvents(); updateBattle(); BSync.send(false);
+  flushEvents(); updateBattle(); BSync.send(false); capHud(b);
   if (b.over) { const wait = (battle.fxUntil || 0) - performance.now(); if (wait > 0) { const bt = battle; setTimeout(() => { if (battle === bt && !bt.done) endBattle(false); }, wait + 600); } else endBattle(false); return; }
   battle.timer = setTimeout(stepBattle, 200 / battle.speed);
 }
+/* Битвы 2.0: табло «Трёх высот» (очки и чьи высоты: синие — ваши, красные — соперника) и панель приказов во всех новых режимах (этап 4) */
+const ORD_OK = () => !!(battle && battle.live && !battle.live.watch && battle.cb && battle.cb.orders && !battle.done && !(battle.cb.f && battle.cb.f.some(x => x.own != null) && !battle.cb.f.some(x => x.alive && x.own === battle.live.me)));   /* свой боец пал — приказы некому */
+function capHud(b) { const c = b && b.cap, st = document.getElementById('stage'); if (!st) return;
+  if (c) { let el = document.getElementById('caphud');
+    if (!el) { st.insertAdjacentHTML('beforeend', '<div id="caphud" class="caphud" role="status" style="position:absolute;top:104px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(10,14,20,.88);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:6px 12px;font:600 13px/1.3 inherit;color:#e8eef5;display:flex;gap:10px;align-items:center;pointer-events:none"></div>'); el = document.getElementById('caphud'); }
+    const dot = p => '<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:' + (p.own === 'A' ? '#4aa3ff' : p.own === 'E' ? '#ff5a4a' : '#7d8794') + ';box-shadow:' + (p.by ? '0 0 0 2px ' + (p.by === 'A' ? '#4aa3ff' : '#ff5a4a') : 'none') + '"></i>';
+    const h = '<span style="color:#4aa3ff">Вы ' + c.sc.A + '</span>' + c.pts.map(dot).join('') + '<span style="color:#ff5a4a">' + c.sc.E + ' Соперник</span><small style="opacity:.7">до ' + c.goal + '</small>';
+    if (el.innerHTML !== h) el.innerHTML = h; }
+  if (!ORD_OK()) { const o = document.getElementById('capord'); if (o) o.remove(); return; }
+  if (!battle.ordTip) { battle.ordTip = 1; toast('Нажмите на землю — боец идёт туда. Нажмите на врага — бьёт его.'); }
+  if (false) {   /* Битвы 2.0: панель приказов убрана по решению владельца 2026-12-06 — только «сюда» и «бить его» нажатием */ const B = (id, nm) => '<button class="btn sm" data-act="ordGo" data-id="' + id + '">' + nm + '</button>';
+    st.insertAdjacentHTML('beforeend', '<div id="capord" class="capord" role="group" aria-label="Приказы вашим бойцам" style="position:absolute;left:50%;transform:translateX(-50%);bottom:86px;z-index:40;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);background:rgba(10,14,20,.72);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 8px">'
+      + (c ? c.pts.map((p, i) => B(i, 'К высоте ' + (i + 1))).join('') : '') + B('hold', 'Держать') + B('cover', 'В укрытие') + B('-1', 'Свободно')
+      + '<small style="align-self:center;color:#e8eef5;opacity:.75;text-shadow:0 1px 2px #000">нажмите на землю — идти туда, на врага — бить его</small></div>'); }
+  const ob = document.getElementById('capord'); if (ob) ob.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(String(battle.goSel == null ? -1 : battle.goSel) === x.dataset.id))); }
+/* приказ своим бойцам: go — номер высоты / [x, z] / -1; hold, cover; focus — id врага (как на экране) */
+function uiOrd(o) { if (!ORD_OK()) return; battle.cmds.push(Object.assign({ t: battle.b.tick }, o));
+  if (o.go !== undefined) { battle.goSel = Array.isArray(o.go) ? 'xz' : o.go; battle.goMark = Array.isArray(o.go) ? { x: o.go[0], z: o.go[1] } : null; }
+  else if (o.hold) { battle.goSel = 'hold'; battle.goMark = null; } else if (o.cover) { battle.goSel = 'cover'; battle.goMark = null; }
+  else if (o.focus) toast('Цель: ' + ((battle.b.f.find(f => f.id === o.focus) || {}).name || 'враг'));
+  capHud(battle.b); }
+function ordGround(x, z, pick) { if (!ORD_OK()) return;
+  const P = pick ? battle.b.f.find(f => f.id === pick && f.alive && f.side === 'E') : null;
+  const e = P ? [P, 0] : battle.b.f.filter(f => f.alive && f.side === 'E' && !f.dorm).map(f => [f, Math.hypot(f.x - x, f.z - z)]).sort((a, b) => a[1] - b[1])[0];
+  if (e && e[1] <= 2.6) { uiOrd({ focus: e[0].id }); battle.goMark = null; } else uiOrd({ go: [Math.round(x * 2) / 2, Math.round(z * 2) / 2] }); }
 async function endBattle(retreat) {
   if (!battle || battle.finishing) return;
   if (battle.info.spect) { sbSpectEnd(); return; }   // «Битва сильнейших»: зритель — итог без запроса к серверу
@@ -7839,8 +7921,9 @@ async function endBattle(retreat) {
     Object.assign(rw, { c: A.c, s: A.s, p: A.p, xp: A.xp, items: A.items }); res.used = A.used; res.levelUps = A.lv; res.injured = A.inj;
     if (won) { closeBattle(); render(); return; }   // следующую волну начать не удалось (сервер сообщил причину) — забег продолжается с карточки
   }
-  const title = sg ? (won ? 'Оборона держится!' : 'Оборона прорвана') : res.retreated ? 'Отступление' : res.won ? 'Победа!' : 'Поражение';
+  const title = sg ? (won ? 'Оборона держится!' : 'Оборона прорвана') : res.retreated ? 'Отступление' : res.won ? 'Победа!' : res.draw ? 'Ничья' : 'Поражение';
   const cards = [], notes = [];
+  if (res.mode && MODE_TXT[res.mode] && !res.retreated) notes.push(esc(MODE_TXT[res.mode][res.won ? 'win' : res.draw ? 'draw' : 'lose']));   /* Битвы 2.0: текст итога режима */
   if (won) Snd.fx('win'); else if (!res.retreated) Snd.fx('lose');
   { const t = Math.max(rw.drop && ITEMS[rw.drop] ? ITEMS[rw.drop].tier | 0 : -1, ...(rw.items || []).map(k => ITEMS[k] ? ITEMS[k].tier | 0 : -1));   // после заставки результата
     if (res.levelUps.length) setTimeout(() => Snd.fx(res.levelUps.some(u => u && S && S.fighters && S.fighters[0] && u.name === S.fighters[0].name) ? 'levelup' : 'levelup_merc'), 2600); else if (t >= 2) setTimeout(() => Snd.fx('tier', { tier: t }), 2600); }
@@ -7848,6 +7931,15 @@ async function endBattle(retreat) {
   const itBlocks = [], itBlock = (title, keys) => { keys = (keys || []).filter(k => ITEMS[k]); if (!keys.length) return; const cnt = {}; keys.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; });
     itBlocks.push(`<div class="rvit rvd" style="animation-delay:${0.45 + itBlocks.length * 0.1}s"><small class="muted">${title}</small><div class="rvig">${Object.keys(cnt).map(k => `<span class="cell r${ITEMS[k].tier}"${tipAttr(itemTip(k, 0))} aria-label="${esc(ITEMS[k].name)}"><span class="ic">${itemIcon(k)}</span>${cnt[k] > 1 ? `<i class="ct">${cnt[k]}</i>` : ''}</span>`).join('')}</div></div>`); };
   itBlock(sg ? 'Трофеи забега' : 'Награда', rw.items);
+  if (res.cap) notes.push('Очки захвата: ваши ' + res.cap.me + ' — соперника ' + res.cap.foe + '.');   /* Битвы 2.0: «Захват точки» */
+  if (rw.dayCap) notes.push('На сегодня все ' + rw.dayCap + ' побед с наградой в этом режиме. Играть можно и дальше — без наград.');
+  if (rw.gone) notes.push('Вы покинули бой — награды нет. Ваши бойцы дрались на автобое до конца.');
+  if (rw.mult > 1) notes.push('Награда ×' + String(rw.mult).replace('.', ',') + ' — за сильного соперника и серию побед.');
+  if (rw.streak > 1) notes.push('Серия побед: ' + rw.streak + '.');
+  if (rw.pq) for (const q of rw.pq) notes.push('Задание дня выполнено: «' + esc(q.name) + '» — +' + q.c + ' кр, +' + q.s + ' припасов.');
+  if (res.best) notes.push('Лучший боец боя: <b>' + esc(res.best) + '</b>.');
+  if (res.stats && res.stats.length) itBlocks.push('<div class="rvit rvd" style="animation-delay:.5s"><small class="muted">Статистика боя</small><table class="bstat" style="width:100%;font-size:12.5px;border-collapse:collapse;margin-top:4px"><tr><th style="text-align:left">Боец</th><th>Урон</th><th>Лечение</th><th>Добил</th></tr>'
+    + res.stats.slice().sort((x, y) => (y.mine - x.mine) || (y.d - x.d)).map(x => '<tr style="color:' + (x.mine ? '#7fc0ff' : '#ff8a7a') + (x.me ? ';font-weight:700' : '') + '"><td>' + esc(x.name) + '</td><td style="text-align:center">' + x.d + '</td><td style="text-align:center">' + x.h + '</td><td style="text-align:center">' + x.k + '</td></tr>').join('') + '</table></div>');
   if (sg && !won) notes.push(`Пройдено волн: ${sg.cleared}. Рекорд: ${sg.best}.`);
   const add = (svg, val, name) => cards.push(`<div class="pzc rcd" style="animation-delay:${0.3 + cards.length * 0.13}s"><span class="pzi">${svg.replace('<svg ', '<svg width="100%" height="100%" ')}</span><b data-cnt="${val}">+0</b><small>${name}</small></div>`);
   if (res.won || sg) {
@@ -7858,7 +7950,7 @@ async function endBattle(retreat) {
     if (rw.diff) notes.push(`Сложность: ${DIFF[rw.diff].name}. ${rw.rep === 0 ? 'Первое прохождение: 100% награды.' : rw.rep === 1 ? 'Повторное прохождение: награда 50%.' : 'Повторное прохождение: награда 20%.'}`);
     if (rw.uniq && rw.uniq.p) notes.push('Уникальная награда: ' + rwTxt({ p: rw.uniq.p, items: [] }));
     if (rw.uniq) itBlock('Уникальная награда', rw.uniq.items);
-  } else if (!res.retreated && !sg) notes.push(res.timeout ? 'Бой затянулся, отряд отозван.' : 'Награды нет, только опыт за участие.');
+  } else if (!res.retreated && !sg) notes.push(res.draw ? 'Силы равны — ничья. Награды нет.' : res.timeout ? 'Бой затянулся, отряд отозван.' : 'Награды нет, только опыт за участие.');
   if (rw.xp) add(STAR, rw.xp, 'Опыт');
   if (rw.rating) notes.push((rw.rating > 0 ? 'Рейтинг +' : 'Рейтинг ') + rw.rating);
   if (rw.buffC) notes.push('Конфеты и угощение: +' + fmt(rw.buffC) + ' кр. к награде');
@@ -8156,10 +8248,20 @@ const H = {
   btlSel: d => { if (LQ) { toast('Сначала отмените поиск игроков.'); return; } bSel[btlK()] = d.id; if (route === 'missions') grpSel = d.id; render(); },
   pvpN: d => { pvpN = +d.id; render(); },
   pvpSq: d => { pvpSq = d.id === '1'; render(); },
-  btlGo: () => { const k = btlK(), id = bSel[k]; const p = k === 'pvp' ? { kind: 'pvp', id, n: id === 'sk' ? pvpN : 1, sq: id === 'sk' && pvpSq } : { kind: 'fest', id }; lobbyJoin(p); },
+  /* Битвы 2.0, этап 2: группа и вызов друга */
+  ptNew: async () => { try { PARTY = (await lq('partyCreate')).party; render(); } catch (e) { toast(e.message, true); } },
+  ptInv: async d => { try { PARTY = (await lq('partyInvite', { uid: +d.uid })).party; toast('Приглашение отправлено.'); render(); } catch (e) { toast(e.message, true); } },
+  ptLeave: async () => { try { await lq('partyLeave'); PARTY = null; render(); } catch (e) { toast(e.message, true); } },
+  ptJoin: async d => { socPopClose('pt' + d.id); try { PARTY = (await lq('partyJoin', { party: d.id })).party; toast('Вы в группе.', 0, 1); if (route === 'battles') render(); } catch (e) { toast(e.message, true); } },
+  ptDec: async d => { socPopClose('pt' + d.id); try { await lq('partyDecline', { party: d.id }); } catch (e) {} },
+  lqCh: async d => { if (LQ) return toast('Сначала отмените поиск.'); try { const r = await lq('challenge', { uid: +d.uid }); LQ = Object.assign(r, { p: { kind: 'pvp', id: 'duel', n: 1, sq: false }, endLocal: Date.now() + r.left, at: Date.now() }); render(); lobbyTick(); } catch (e) { toast(e.message, true); } },
+  lqAcc: async d => { socPopClose('ch' + d.id); if (LQ) await lobbyLeave(); try { const r = await lq('accept', { room: d.id }); LQ = Object.assign(r, { p: { kind: 'pvp', id: 'duel', n: 1, sq: false }, endLocal: Date.now() + r.left, at: Date.now() }); lobbyTick(); } catch (e) { toast(e.message, true); } },
+  lqDec: async d => { socPopClose('ch' + d.id); try { await lq('decline', { room: d.id }); } catch (e) {} },
+  btlGo: () => { const k = btlK(), id = bSel[k]; const p = k === 'pvp' ? { kind: 'pvp', id, n: id === 'sk' ? pvpN : 1, sq: id === 'sk' && pvpSq } : id === 'guard' ? { kind: 'coop', id } : { kind: 'fest', id }; lobbyJoin(p); },
   lobbyLeave: () => lobbyLeave(),
   fight: async d => { const r = await call('startBattle', { kind: d.kind, id: d.id, diff: d.diff }); if (r) { renderHud(); openBattle(r.result); } },
   ability: d => { if (battle && !battle.done) { battle.cmds.push({ t: battle.b.tick, id: d.id }); updateBattle(); } },
+  ordGo: d => uiOrd(d.id === 'hold' ? { hold: true } : d.id === 'cover' ? { cover: true } : { go: +d.id }),
   useItem: d => { if (battle && !battle.done) { battle.cmds.push({ t: battle.b.tick, use: d.k }); updateBattle(); } },
   // Зона
   zonePrep: d => { zonePrep = d.id || null; render(); if (zonePrep) { const p = document.getElementById('zprep'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } },

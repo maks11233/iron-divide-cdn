@@ -408,6 +408,11 @@ export async function start(G3, ctx) {
   if (!R || R.scene !== scene || ctx.battle() !== b0) return false;
   const world = buildWorld(scene, MAP, { light: LP, mob, lite: low, vlow, med: GQ === 'med', groundTex: gTex, roadTex: roadTex(B, !!(MAP.sb || MAP.dirt)), decorate, env });
   R.world = world; R.gh = world.H;
+  /* Битвы 2.0, этап 3: «Захват точки» — кольцо на земле у каждой точки (радиус захвата 6 м); цвет — чья точка */
+  if (MAP.cap) R.capM = MAP.cap.pts.map(p => { const g = new THREE.RingGeometry(5.3, 6, 96, 2); g.rotateX(-Math.PI / 2); g.userData.b = Float32Array.from(g.attributes.position.array);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x7d8794, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }));
+    const g0 = R.gh ? R.gh(p.x, p.z) : 0; m.position.set(p.x, g0, p.z); if (R.gh) drape(m, p.x, p.z, g0); m.renderOrder = 2; scene.add(m); return m; });   /* кольцо высоты — по рельефу холма */
+  { const g = new THREE.RingGeometry(0.7, 1.05, 32, 1); g.rotateX(-Math.PI / 2); g.userData.b = Float32Array.from(g.attributes.position.array); R.goM = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, fog: false })); R.goM.visible = false; R.goM.renderOrder = 3; scene.add(R.goM); }   /* метка приказа «сюда» */
   // освещение сцены: небо, солнце/луна с тенями, отражённый свет, окружение, карта света фонарей и костров, туман, контактные тени
   const LT = createLighting(renderer, scene, MAP, LP, { mob, world }); R.L = LT; R.sun = LT.sun; R.exp0 = LP.exp;
   // пост-обработка (HDR, ACES, сглаживание, мягкое свечение, цветокоррекция профиля, затенение SSAO на «Ультра»); «Низкое» — без неё
@@ -429,7 +434,7 @@ export async function start(G3, ctx) {
   for (let i = 0; i < 28; i++) { const m = new THREE.Mesh(strGeo, new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.visible = false; scene.add(m); R.streaks.push({ m, t: 1, life: 0 }); }
   for (let i = 0; i < 3; i++) { const l = new THREE.PointLight(0xffb060, 0, 9, 2); scene.add(l); R.lights.push({ l, t: 1, life: 0, i0: 0 }); }
   R.ringGeo = new THREE.RingGeometry(0.84, 1, 48); R.ringGeo.rotateX(-Math.PI / 2);
-  R.discGeo = new THREE.CircleGeometry(1, 32); R.discGeo.rotateX(-Math.PI / 2);
+  R.discGeo = new THREE.RingGeometry(0, 1, 40, 5); R.discGeo.rotateX(-Math.PI / 2);   /* 2026-12-06: с кольцами по радиусу — ложится на рельеф целиком */
   R.planeGeo = new THREE.PlaneGeometry(1, 1); R.planeGeo.translate(0, 0.5, 0);
 
   /* --- бойцы --- */
@@ -441,16 +446,24 @@ export async function start(G3, ctx) {
   const ptrs = new Map();   // касания на экране: два пальца — щипок (масштаб), один — перетаскивание
   const pdist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const startDrag = (x, y, rot) => { drag = { x, y, yaw: R.yawT, px: R.panX, pz: R.panZ, rot }; };
+  /* боец под точкой нажатия (на экране, по корпусу модели) — для приказа «бить его» */
+  const unitAt = (sx, sy, rc) => { let best = null, bd = 46; const v = new THREE.Vector3();
+    for (const U of Object.values(R.units)) { if (!U.root || !U.root.visible || U.gate) continue;
+      for (const hy of [0.4, 1.1, 1.8]) { v.copy(U.root.position); v.y += hy; v.project(R.camera); if (v.z > 1) continue;
+        const d = Math.hypot((v.x + 1) / 2 * rc.width - sx, (1 - v.y) / 2 * rc.height - sy); if (d < bd) { bd = d; best = U.id; } } }
+    return best; };
   R.on = {
     // левая кнопка / палец — перетаскивание обзора по карте; правая — поворот; два пальца — приблизить/отдалить; через 3 с без касаний камера возвращается к бою
     down: e => {
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+      R.tap = ptrs.size === 1 && !e.button && !e.shiftKey ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;   /* короткое нажатие без сдвига — приказ «сюда» (ctx.onGround) */
       if (ptrs.size === 2) { drag = null; pinch = { d: Math.max(20, pdist()), z: R.zoom }; }
       else if (ptrs.size === 1) startDrag(e.clientX, e.clientY, e.button === 2 || e.shiftKey);
       cv.style.cursor = 'grabbing'; R.panAt = performance.now();
     },
     move: e => {
       if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (R.tap && Math.hypot(e.clientX - R.tap.x, e.clientY - R.tap.y) > 8) R.tap = null;
       if (pinch && ptrs.size >= 2) { R.zoom = clamp(pinch.z * pinch.d / Math.max(20, pdist()), 0.4, 2.2); R.panAt = performance.now(); return; }   // пальцы врозь — ближе
       if (!drag) return;
       if (drag.rot) { R.yawT = clamp(drag.yaw - (e.clientX - drag.x) * 0.006, -0.75, 0.75); return; }
@@ -458,6 +471,9 @@ export async function start(G3, ctx) {
       R.panX = drag.px - (dx * c + dy * s); R.panZ = drag.pz - (-dx * s + dy * c); R.panAt = performance.now();
     },
     up: e => {
+      const tp = R.tap; R.tap = null;
+      if (tp && e && e.type === 'pointerup' && ptrs.size === 1 && performance.now() - tp.t < 350 && R.ctx.onGround) { const rc = cv.getBoundingClientRect(), v = new THREE.Vector3((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1, 0.5).unproject(R.camera), o = R.camera.position, d = v.sub(o).normalize();
+        if (d.y < -0.05) { let y = 0, px = 0, pz = 0; for (let k = 0; k < 3; k++) { const s = (y - o.y) / d.y; px = o.x + d.x * s; pz = o.z + d.z * s; y = R.gh ? R.gh(px, pz) : 0; } R.ctx.onGround(px, pz, unitAt(e.clientX - rc.left, e.clientY - rc.top, rc)); } }
       ptrs.delete(e && e.pointerId); R.panAt = performance.now();
       if (ptrs.size < 2) pinch = null;
       // убрали один палец из двух — продолжаем перетаскивание оставшимся, без рывка
@@ -475,6 +491,7 @@ export async function start(G3, ctx) {
     peekAt: (x, z, w) => { R.peekU = null; R.peekP = x == null ? null : { x, z }; R.peekW = w || 14; },   // отладка: камера на точке карты
     obs: t => (R && R.map ? R.map.obs.filter(o => !t || o.t === t).map(o => ({ t: o.t, x: o.x, z: o.z, w: o.w, d: o.d, r: o.r })) : []),
     zoom: () => (R ? +R.zoom.toFixed(3) : null),   // отладка: масштаб камеры (меньше — ближе)
+    scr: id => { const U = R && R.units[id]; if (!U) return null; const rc = R.renderer.domElement.getBoundingClientRect(), v = U.root.position.clone(); v.y += 1.1; v.project(R.camera); return [Math.round(rc.left + (v.x + 1) / 2 * rc.width), Math.round(rc.top + (1 - v.y) / 2 * rc.height)]; },   // отладка: где боец на экране (проверка «бить его»)
     // отладка/замер: нагрузка сцены и время по частям кадра (среднее с прошлого вызова)
     stats: () => { if (!R) return null; const P = R.prof, n = Math.max(1, P.n), i = R.renderer.info, f = v => +(v / n).toFixed(2);
       let objs = 0, meshes = 0, shadowCasters = 0; R.scene.traverse(o => { objs++; if (o.isMesh) { meshes++; if (o.castShadow && o.visible) shadowCasters++; } });
@@ -657,9 +674,10 @@ function tintSoldier(f, mats) {
 function makeUnit(f) {
   const U = { f, id: f.id, plasma: !!(f.look && (f.look.plasma || f.look.hero === 'kap')), root: new THREE.Group(), yaw: f.side === 'E' ? -Math.PI / 2 : Math.PI / 2, rot: 0, shootEnd: 0, hitUntil: 0, aim: null, aimUntil: 0, anim: null, last: null };
   const ringC = col(f.side === 'E' ? '#c0392b' : R.ctx.facCol());
-  U.ring = new THREE.Mesh(R.ringGeo, new THREE.MeshBasicMaterial({ color: ringC, transparent: true, opacity: 0.8, depthWrite: false }));
-  U.ringFill = new THREE.Mesh(R.discGeo, new THREE.MeshBasicMaterial({ color: ringC, transparent: true, opacity: 0.22, depthWrite: false }));
-  U.aura = new THREE.Mesh(R.discGeo, new THREE.MeshBasicMaterial({ map: R.tex.w, color: 0x6ee0ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const own = g => { const k = g.clone(); k.userData.b = Float32Array.from(k.attributes.position.array); return k; };   /* своя копия + исходные вершины */
+  U.ring = new THREE.Mesh(own(R.ringGeo), new THREE.MeshBasicMaterial({ color: ringC, transparent: true, opacity: 0.8, depthWrite: false }));
+  U.ringFill = new THREE.Mesh(own(R.discGeo), new THREE.MeshBasicMaterial({ color: ringC, transparent: true, opacity: 0.22, depthWrite: false }));
+  U.aura = new THREE.Mesh(own(R.discGeo), new THREE.MeshBasicMaterial({ map: R.tex.w, color: 0x6ee0ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
   // кольцо команды: чуть над землёй и с приоритетом глубины, чтобы не тонуло в земле и траве
   for (const o of [U.ring, U.ringFill, U.aura]) {
     o.position.y = 0.06; o.renderOrder = 4;   // после земли, дорог (2) и воды
@@ -838,17 +856,19 @@ function updateBeast(U, f, m, now, dt) {
 function figH(U) { if (U.gate) return 3.3; if (U.rat) return 0.55 * (U.rat.sz || 1); if (U.beast) return U.beast.h * 1.1; return U.model ? HERO_PX * U.M.k * R.S : (U.last ? U.last.dh * R.S * 0.78 : 2); }
 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
-/* кружок под бойцом не тонет в рельефе: поднимается над самой высокой точкой земли/дороги/настила под ним
-   и наклоняется по склону (пересчёт — только когда боец сдвинулся) */
+/* кружок под бойцом лежит на земле: каждая вершина кольца и диска — на высоте земли/дороги/настила под ней (+5 см),
+   как наклейка по рельефу; на склоне, кочке и краю холма не висит и не тонет. Пересчёт — только когда боец сдвинулся (2026-12-06) */
+const RING_LIFT = 0.05;
+function drape(o, x, z, gh) {
+  const g = o.geometry, B = g.userData.b; if (!B) return; const P = g.attributes.position.array, s = o.scale.x || 1;
+  for (let i = 0; i < B.length; i += 3) { const wx = x + B[i] * s, wz = z + B[i + 2] * s; P[i + 1] = (R.gh(wx, wz) - gh + RING_LIFT) / s; }
+  g.attributes.position.needsUpdate = true; g.computeBoundingSphere();
+}
 function liftRing(U, x, z, gh) {
   if (!R.gh) return;
   const r = Math.max(0.3, U.ring.scale.x || 0.5);
-  if (U.rc && Math.abs(U.rc.x - x) < 0.04 && Math.abs(U.rc.z - z) < 0.04 && Math.abs(U.rc.r - r) < 0.02) return;
-  let top = gh;
-  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; top = Math.max(top, R.gh(x + Math.cos(a) * r, z + Math.sin(a) * r)); }
-  const sx = (R.gh(x + r, z) - R.gh(x - r, z)) / (2 * r), sz = (R.gh(x, z + r) - R.gh(x, z - r)) / (2 * r);
-  const tx = clamp(Math.atan(sz), -0.5, 0.5), tz = clamp(-Math.atan(sx), -0.5, 0.5), y = top - gh + 0.07;
-  for (const o of [U.ring, U.ringFill, U.aura]) { o.position.y = y; o.rotation.set(tx, 0, tz); }
+  if (U.rc && Math.abs(U.rc.x - x) < 0.02 && Math.abs(U.rc.z - z) < 0.02 && Math.abs(U.rc.r - r) < 0.01) return;
+  for (const o of [U.ring, U.ringFill, U.aura]) { o.position.y = 0; o.rotation.set(0, 0, 0); drape(o, x, z, gh); }
   U.rc = { x, z, r };
 }
 function updateUnits(now, dt) {
@@ -1386,6 +1406,9 @@ function loop(ts) {
     }
   }
   if (R.st.clientWidth !== R.W || R.st.clientHeight !== R.H) layout();
+  { const gm = R.goM && R.ctx.goMark && R.ctx.goMark(); if (R.goM) { R.goM.visible = !!gm; if (gm) { const g0 = R.gh ? R.gh(gm.x, gm.z) : 0; R.goM.position.set(gm.x, g0, gm.z); if (R.gh && (R.goM.userData.x !== gm.x || R.goM.userData.z !== gm.z)) { R.goM.scale.setScalar(1); drape(R.goM, gm.x, gm.z, g0); R.goM.userData.x = gm.x; R.goM.userData.z = gm.z; } R.goM.material.opacity = 0.65 + 0.3 * Math.sin(now / 180);   /* мигает яркостью: размер не меняем — метка лежит по рельефу */ } } }   /* метка приказа «сюда» */
+  if (R.capM) { const bt = R.ctx.battle(), c = bt && bt.b && bt.b.cap;   /* «Три высоты»: синие — ваши, красные — соперника, мигают — идёт захват */
+    if (c) R.capM.forEach((m, i) => { const p = c.pts[i]; if (!p) return; m.material.color.setHex(p.own === 'A' ? 0x4aa3ff : p.own === 'E' ? 0xff5a4a : 0x7d8794); m.material.opacity = p.by ? 0.45 + 0.4 * Math.abs(Math.sin(now / 220)) : 0.8; }); }
   const P = R.prof, t1 = performance.now();
   placeCamera(dt);
   updateUnits(now, dt);

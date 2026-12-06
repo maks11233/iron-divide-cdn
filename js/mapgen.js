@@ -454,6 +454,123 @@
     })(),
     // гл. 3, миссия 1: окопы на холме (по картинке) — рассвет, вершина с окопами и блиндажами по краю, грунтовка снизу слева с грузовиком,
     // навес под сетью с ящиками, палатка, мачта связи, дощатые настилы, деревянные «ежи», камни, лиственные деревья
+    /* Битвы 2.0, «Три высоты» (по картинке tools/art/maps/pv_cap.png): дорога из лагеря синих (слева снизу) в лагерь красных (справа сверху),
+       три высоты с кольцом мешков, окопы, бетонные блоки, разбитая техника. Карта точечно-симметрична относительно средней высоты: стороны равны */
+    pv_cap: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 66, CZ = 0, A1 = r2(Math.atan2(Rz, Rx)), C = [0, -9];
+      const p = (u, v) => [r2(CX + (u + C[0]) * Rx - (v + C[1]) * Fx), r2(CZ + (u + C[0]) * Rz - (v + C[1]) * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const obs = [], props = [];
+      /* каждый объект — парой: (u, v) и (−u, −v) с поворотом на π */
+      const B2 = (t, u, v, w, d, h, da, ex) => { for (const s of [1, -1]) obs.push(Object.assign({ t }, q(s * u, s * v), { w, d, a: r2(A1 - (da || 0) + (s < 0 ? Math.PI : 0)), h }, ex || {})); };
+      const C2 = (t, u, v, r, h) => { for (const s of [1, -1]) obs.push(Object.assign({ t }, q(s * u, s * v), { r, h })); };
+      const P2 = (k, u, v, da, ex) => { for (const s of [1, -1]) props.push(Object.assign({ k }, q(s * u, s * v), da == null ? {} : { a: r2(A1 - da + (s < 0 ? Math.PI : 0)) }, ex || {})); };
+      const H = [[-28, 22], [0, 0], [28, -22]];
+      /* кольцо мешков вокруг каждой высоты (r 7.2), проходы — вдоль дороги */
+      const ring = (cu, cv, k) => { for (let i = 0; i < 8; i++) { if (i === 1 || i === 5) continue; const t = i / 8 * Math.PI * 2 + 0.25, u = cu + Math.cos(t) * 7.4, v = cv + Math.sin(t) * 7.4;
+        obs.push(Object.assign({ t: 'bags' }, q(u, v), { w: 3.6, d: 0.9, a: r2(A1 + Math.atan2(Math.cos(t), -Math.sin(t))), h: 0 })); } props.push(Object.assign({ k: 'bflag' }, q(cu, cv + 2.2))); void k; };
+      H.forEach(([u, v], k) => ring(u, v, k));
+      B2('block', -20, 6, 2.4, 0.7, 0, 0.7); B2('block', -8, 16, 2.4, 0.7, 0, 0.7); B2('block', -14, -3, 2.4, 0.7, 0, 0.7); B2('block', -36, 18, 2.4, 0.7, 0, 0.7);
+      B2('apcwreck', -20, -20, 7, 3, 1, 0.4); B2('carwreck', 12, 22, 4.6, 2.2, 1, 0.9); B2('crates', -40, 32, 2.2, 1.2, 0, 0.3); B2('tarpstack', -24, 32, 5, 3, 1, 0.2);
+      B2('tent', -52, 36, 8, 5, 1, 0.1); B2('tent', -40, 44, 7, 5, 1, 0.1); B2('truck', -55, 25, 7, 2.6, 1, 0.6);
+      C2('barrels', -45, 40, 0.8, 0); C2('barrels', -58, 30, 0.8, 0);
+      C2('rocks', -36, -14, 2.6, 1), C2('rocks', -6, -30, 2.4, 1), C2('rocks', 20, 34, 2.6, 1), C2('rocks', -44, 6, 2.2, 1), C2('rocks', 4, 18, 1.6, 1);
+      C2('orchard', -30, -24, 3.5, 1); C2('orchard', -48, -6, 3.5, 1); C2('orchard', -14, -36, 3.5, 1); C2('orchard', 2, 32, 3, 1); C2('orchard', 30, 30, 3.5, 1); C2('forest', -58, 8, 4, 1); C2('forest', -12, 42, 3.5, 1);
+      P2('teeth', -12, 8, 0.7); P2('crater', -6, 10, 0, { r: 1.8 }); P2('crater', -22, -10, 0, { r: 2.2 }); P2('crater', 16, 12, 0, { r: 1.6 }); P2('drums', -48, 30); P2('sacks', -36, 38);
+      const T = [[-46, 34], [-38, 28], [-28, 22], [-18, 14], [-9, 7], [0, 0], [9, -7], [18, -14], [28, -22], [38, -28], [46, -34]];
+      return { W: 140, H: 88, look: { ground: ['#7a7040', '#6a6236', '#8a7e4a'], grass: '#8a7a34', road: '#7a6048', decid: 1, flatPl: 1 }, softRoads: 2.2, cover: ['bags', 'crates'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1, noRats: 1,
+        hills: H.map(([u, v], i) => Object.assign(q(u, v), { r: i === 1 ? 16 : 13, h: i === 1 ? 4 : 3.2 })).concat([Object.assign(q(-50, -30), { r: 16, h: 6 }), Object.assign(q(50, 30), { r: 16, h: 6 })]),
+        plates: H.map(([u, v]) => Object.assign(q(u, v), { r: 7.5, h: 0.4 })),
+        routes: [T.map(([u, v]) => p(u, v))],
+        trenches: [[p(-20, -6), p(-16, -9), p(-12, -8), p(-8, -11), p(-4, -14)], [p(20, 6), p(16, 9), p(12, 8), p(8, 11), p(4, 14)],
+          [p(-6, 26), p(-2, 22), p(4, 24), p(8, 19)], [p(6, -26), p(2, -22), p(-4, -24), p(-8, -19)]],
+        plazas: H.map(([u, v]) => Object.assign(q(u, v), { r: 6 })),
+        lm: Object.assign({ k: 'hill' }, q(-20, -35)),
+        capPts: H.map(([u, v]) => q(u, v)), capSpawn: { A: q(-46, 34), E: q(46, -34) },
+        obs, props };
+    })(),
+    /* Битвы 2.0, «Смена» (по картинке tools/art/maps/pv_duo.png): разрушенная площадь на закате — диагональная улица с трамвайными путями,
+       в центре разбитый фонтан, сгоревший автобус, кирпичные стены, бетонные блоки, остовы машин; по краям руины домов.
+       У каждого конца улицы — баррикада из мешков, за ней выходит боец. Карта точечно-симметрична относительно фонтана: стороны равны */
+    pv_duo: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 60, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
+      const p = (u, v) => [r2(CX + u * Rx - v * Fx), r2(CZ + u * Rz - v * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      /* s — вдоль улицы (−50 … 50, от синих к красным), o — поперёк (+ — левая сторона по ходу синих) */
+      const DX = 0.8, DZ = -0.6, S = (s, o) => [r2(s * DX - o * DZ), r2(s * DZ + o * DX)], ST = r2(-Math.atan2(DZ, DX));
+      const obs = [], props = [];
+      const B2 = (t, s, o, w, d, h, da, ex) => { const [u, v] = S(s, o); for (const k of [1, -1]) obs.push(Object.assign({ t }, q(k * u, k * v), { w, d, a: r2(A1 - ST - (da || 0) + (k < 0 ? Math.PI : 0)), h }, ex || {})); };
+      const C2 = (t, s, o, r, h) => { const [u, v] = S(s, o); for (const k of [1, -1]) obs.push(Object.assign({ t }, q(k * u, k * v), { r, h })); };
+      const P2 = (k0, s, o, da, ex) => { const [u, v] = S(s, o); for (const k of [1, -1]) props.push(Object.assign({ k: k0 }, q(k * u, k * v), da == null ? {} : { a: r2(A1 - ST - da + (k < 0 ? Math.PI : 0)) }, ex || {})); };
+      const at = (s, o) => { const [u, v] = S(s, o); return q(u, v); }, V = Math.PI / 2;
+      /* центр: фонтан и кольцо мостовой */
+      obs.push(Object.assign({ t: 'fountain' }, at(0, 0), { r: 4.2, h: 1 })); props.push(Object.assign({ k: 'pring' }, at(0, 0), { r: 9 }));
+      /* автобус поперёк улицы у площади, остовы машин, кирпичные стены, бетонные блоки (полосатые — у баррикад), ящики */
+      B2('buswreck', 10, -4, 11, 2.7, 1, 0.12, { burnt: 1 });
+      B2('carwreck', -16, 9, 4.4, 1.9, 1, 0.5); B2('carwreck', -30, -7, 4.4, 1.9, 1, -0.3); B2('oldcar', 14, 11, 4.6, 1.9, 1, 0.2);
+      B2('ruinwall', -12, -8, 6, 0.6, 1, V - 0.2); B2('ruinwall', -24, 9, 5, 0.6, 1, 0.1); B2('ruinwall', 6, 12, 5, 0.6, 1, 0);
+      B2('block', -22, 2, 2.4, 0.7, 0, V); B2('block', -26, -3, 2.4, 0.7, 0, V - 0.3); B2('block', -34, 4, 2.4, 0.7, 0, V + 0.2); B2('block', -8, 4, 2.4, 0.7, 0, 0.3);
+      B2('crates', -20, -10, 2.2, 1.2, 0, 0.2); B2('crates', -36, 9, 2.2, 1.2, 0, -0.3); B2('crates', 4, -9, 2.2, 1.2, 0, 0.4);
+      /* баррикады из мешков у концов улицы — дугой; за ними места выхода */
+      B2('bags', -40, -5, 3.6, 0.9, 0, V - 0.35); B2('bags', -40.5, 0, 3.6, 0.9, 0, V); B2('bags', -40, 5, 3.6, 0.9, 0, V + 0.35);
+      /* руины домов по краям, скверы с деревьями */
+      B2('ruin', -38, 22, 14, 9, 1, 0.05); B2('ruin', -16, 23, 12, 8, 1, -0.05); B2('ruin', 8, 23, 12, 8, 1, 0.08); B2('ruin', 32, 22, 13, 9, 1, -0.04);
+      B2('ruinwall', -27, 17, 6, 0.6, 1, 0); B2('ruinwall', 20, 17, 5, 0.6, 1, 0.1);
+      C2('orchard', -28, 14, 3, 1); C2('orchard', 0, 17, 3, 1); C2('orchard', 26, 15, 3, 1); C2('orchard', -48, 14, 3.5, 1);
+      /* мостовая, трамвайные пути, фонари, обломки, ежи, лужи, клумбы, скамейки */
+      for (let s = -48; s <= 48; s += 16) for (const o of [-6, 6]) props.push(Object.assign({ k: 'pavers' }, at(s, o), { a: r2(A1 - ST), w: 16.05, d: 12.05 }));
+      P2('rails', -26, 1.6, 0, { w: 48 }); P2('rails', -26, -1.6, 0, { w: 48 });
+      for (const s of [-44, -32, -20, -8]) { P2('lamp', s, 12, 0); P2('lamp', s + 6, -12, 0); }
+      P2('rubble', -14, 14); P2('rubble', -30, 16); P2('rubble', 4, -14); P2('rubble', -42, 12);
+      P2('czech', -44, -10, 0.3); P2('czech', -36, -13, 0.8); P2('puddle', -10, -6, 0, { r: 1.4 }); P2('puddle', -34, 1, 0, { r: 1.2 });
+      P2('flowerbed', -6, 9, 0, { w: 7, d: 3 }); P2('bench', -9, 11, 0); P2('crater', -18, 3, 0, { r: 1.6 });
+      const T = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50].map(s => { const [u, v] = S(s, 0); return p(u, v); });
+      return { W: 120, H: 80, look: { flatPl: 1, ground: ['#6e6258', '#625850', '#7a6c60'], grass: '#6a6a34', road: '#4a4440', sky: '#e09060', fog: '#c88a64', light: '#ffc488', decid: 1, weather: 'dust' }, softRoads: 0.8, cover: ['crates', 'bags'], dirt: 0, noDeco: 1, noFence: 1, noRouteExt: 1, noRats: 1,
+        hills: [], plates: [], routes: [T],
+        plazas: [Object.assign(at(0, 0), { r: 9 }), Object.assign(at(-45, 0), { r: 3 }), Object.assign(at(45, 0), { r: 3 })],
+        lm: Object.assign({ k: 'hill' }, at(0, -60)),
+        pvSpawn: { A: at(-45, 0), E: at(45, 0) },
+        obs, props };
+    })(),
+    /* Битвы 2.0, «Узел связи» (по картинке tools/art/maps/pv_guard.png): зимняя степь на закате. В центре бетонный узел связи с тарелкой
+       и решётчатой вышкой; кругом шесть дуг из мешков с проходами, ящики, прожекторы, колючая проволока, бетонные блоки и ежи;
+       дальше — снежная равнина с воронками и камнями, по краям ельник и грузовик. Грунтовка к воротам — из левого нижнего угла.
+       Узел (боец «Узел связи») стоит у ворот — festC; защитники — кругом у него, налётчики — по равнине (core festArena) */
+    pv_guard: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 60, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
+      const p = (u, v) => [r2(CX + u * Rx - v * Fx), r2(CZ + u * Rz - v * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const B = (t, u, v, w, d, h, da, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(A1 - (da || 0)), h }, ex || {});
+      const Cc = (t, u, v, r, h, ex) => Object.assign({ t }, q(u, v), { r, h }, ex || {});
+      const pr = (k, u, v, da, ex) => Object.assign({ k }, q(u, v), da == null ? {} : { a: r2(A1 - da) }, ex || {});
+      const inMap = (u, v, m = 1) => { const [x, z] = p(u, v); return x > m && x < 120 - m && z > -42 + m && z < 42 - m; };
+      const obs = [], props = [], R0 = 15, RW = 23;
+      /* узел связи, тарелка, вышка, генератор, ящики и бочки у стен */
+      obs.push(B('relay', 0, -8, 11, 7, 1, 0), Cc('dish', -8, -11, 1.6, 1), B('mast', 8, -12, 1.8, 1.8, 1, 0),
+        B('crates', -8, -3, 2.2, 1.2, 0, 0.2), B('crates', 8, -3, 2.2, 1.2, 0, -0.3), B('crates', -10, -6, 2.2, 1.2, 0, 0.5), Cc('barrels', 7, -6, 0.8, 0));
+      props.push(pr('genset', 9, -8, 0.4), pr('drums', -7, -13));
+      /* шесть дуг из мешков (по три мешка, проходы между дугами), ящики в каждой */
+      for (let k = 0; k < 6; k++) { const a0 = k / 6 * Math.PI * 2 + Math.PI / 6;
+        for (const da of [-0.32, 0, 0.32]) { const a = a0 + da, u = Math.cos(a) * R0, v = Math.sin(a) * R0; obs.push(B('bags', r2(u), r2(v), 3.6, 0.9, 0, r2(-(a + Math.PI / 2)))); }
+        const ui = Math.cos(a0) * (R0 - 2.2), vi = Math.sin(a0) * (R0 - 2.2); obs.push(B('crates', r2(ui), r2(vi), 2.2, 1.2, 0, r2(-(a0 + Math.PI / 2))));
+        /* прожектор — между дугами, светит наружу */
+        const al = a0 + Math.PI / 6, ul = Math.cos(al) * (R0 + 4), vl = Math.sin(al) * (R0 + 4); obs.push(B('slight', r2(ul), r2(vl), 1.4, 1.4, 1, 0, { beam: q(r2(Math.cos(al) * 45), r2(Math.sin(al) * 45)) })); }
+      /* колючая проволока по кругу (проход у дороги), бетонные блоки и ежи у неё */
+      for (let k = 0; k < 20; k++) { const a0 = k / 20 * Math.PI * 2, a1 = (k + 1) / 20 * Math.PI * 2, am = (a0 + a1) / 2; if (Math.abs(((am - 2.45 + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.2) continue;
+        const u0 = Math.cos(a0) * RW, v0 = Math.sin(a0) * RW, u1 = Math.cos(a1) * RW, v1 = Math.sin(a1) * RW;
+        props.push(pr('wire', r2((u0 + u1) / 2), r2((v0 + v1) / 2), r2(-Math.atan2(v1 - v0, u1 - u0)), { w: r2(Math.hypot(u1 - u0, v1 - v0)) })); }
+      for (const a of [0.3, 1.25, 2.1, 3.0, 3.9, 4.7, 5.6]) { obs.push(B('block', r2(Math.cos(a) * (RW + 2.5)), r2(Math.sin(a) * (RW + 2.5)), 2.4, 0.7, 0, r2(-(a + Math.PI / 2)))); props.push(pr('czech', r2(Math.cos(a + 0.35) * (RW + 1.5)), r2(Math.sin(a + 0.35) * (RW + 1.5)), r2(a))); }
+      /* равнина: воронки, камни, кусты; по краям ельник; грузовик */
+      for (const [u, v, r] of [[-30, -6, 2], [26, 18, 1.8], [-12, 30, 2.2], [34, -20, 2], [-36, 18, 1.6], [12, -32, 1.8], [40, 4, 1.6]]) props.push(pr('crater', u, v, 0, { r }));
+      for (const [u, v, r] of [[-38, -24, 2.6], [30, 30, 2.4], [-26, 34, 2.2], [42, -10, 2.4], [-46, 6, 2.2], [18, -40, 2.4]]) if (inMap(u, v, 2)) obs.push(Cc('rocks', u, v, r, 1));
+      for (const [u, v, r] of [[-58, -30, 4], [-50, -40, 3.5], [-60, 14, 3.5], [58, 30, 4], [50, 40, 3.5], [60, -12, 3.5], [-20, -48, 3.5], [24, 48, 3.5], [44, -36, 3.5], [-44, 40, 3.5], [0, -50, 3], [6, 50, 3]]) if (inMap(u, v, 2)) obs.push(Cc('snowforest', u, v, r, 1));
+      obs.push(B('truck', 44, -26, 7, 2.6, 1, 0.5));
+      for (const [u, v] of [[-30, 26], [22, 36], [36, -30], [-40, -14]]) props.push(pr('deadbush', u, v, 0));
+      const RT = [[-58, 40], [-48, 32], [-38, 25], [-28, 18], [-19, 12], [-10, 7], [0, 4.5]];
+      return { W: 120, H: 84, look: { decid: 0 }, softRoads: 2.4, cover: ['bags', 'crates'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1, noRats: 1,
+        hills: [Object.assign(q(-50, -34), { r: 14, h: 3 }), Object.assign(q(52, 34), { r: 14, h: 3 })], plates: [Object.assign(q(0, 0), { r: 12, h: 0.3 })],
+        routes: [RT.map(([u, v]) => p(u, v))],
+        plazas: [Object.assign(q(0, 4.5), { r: 12 })],
+        lm: Object.assign({ k: 'pylon' }, q(30, -90)),
+        festC: q(0, 3.5), obs, props };
+    })(),
     s3m1: (() => {
       const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 62, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
       const p = (u, v) => [r2(CX + u * Rx - v * Fx), r2(CZ + u * Rz - v * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
@@ -2303,6 +2420,8 @@
       terrain: { lift: reg.lift, plates: [], hills: [] }, look: HD && HD.look ? Object.assign({}, reg, HD.look) : reg, seed: spec.seed | 0 };
     if (HD && HD.dirt) M.dirt = 1;   // грунтовка без разметки
     if (HD && HD.backWall) M.backWall = HD.backWall;
+    if (HD && HD.capPts) { M.capPts = HD.capPts; M.capSpawn = HD.capSpawn; }
+    if (HD && HD.festC) M.festC = HD.festC;   /* Битвы 2.0, «Узел связи»: где стоит узел (ворота) — с картинки */   /* Битвы 2.0, «Три высоты»: точки и места сторон с картинки */
     if (HD && HD.canyon) M.canyon = HD.canyon;   // рельеф-каньон: { pts (мир), hw, h, edge }   // (depth — ширина ровной полосы перед стеной; по умолчанию до края карты)   // стена-задник: перед ней за краем ровно, горы только за ней
     const dRoute = (x, z) => { let b = 1e9; for (const rt of routes) for (let i = 0; i < rt.length; i += 2) { const d = Math.hypot(rt[i].x - x, rt[i].z - z); if (d < b) b = d; } return b; };
     const at = f => P[Math.max(0, Math.min(P.length - 1, Math.round(f * (P.length - 1))))];
@@ -2509,6 +2628,8 @@
       if (HD.dykes) M.terrain.dykes = HD.dykes;   // насыпи над низиной (болото): поднимают землю к маршрутам, островам и берегам
       if (HD.gate) { const G = HD.gate; M.obs.push(Object.assign({ x: G.x, z: G.z, w: G.w, d: 0.4, a: G.a, h: 1, t: 'gate', v: 1 }, G.st ? { st: G.st } : {})); M.gate = { x: G.x, z: G.z, a: G.a, w: G.w }; }   // ворота ломают выстрелами (core: боец fx 'gate')
       M.props = HD.props || [];
+      if (HD.pvSpawn) { const ring = (c0, n, o0) => Array.from({ length: n }, (_, i) => { const a = i / Math.max(1, n) * Math.PI * 2 + o0; return { x: r2(c0.x + Math.cos(a) * 2), z: r2(c0.z + Math.sin(a) * 2) }; });
+        M.spawnA = ring(HD.pvSpawn.A, Math.max(6, M.spawnA.length), 0); M.posts = ring(HD.pvSpawn.E, M.posts.length, Math.PI).map(p => Object.assign(p, { wave: 0 })); M.pvSym = 1; }   /* Битвы 2.0: места сторон с картинки */
       // старт и посты врагов не должны оказаться внутри объектов
       for (const p of M.spawnA.concat(M.posts.filter(Boolean))) for (const o of M.obs) { const q = pushOut(o, p.x, p.z, 0.7); if (q) { p.x = r2(q[0]); p.z = r2(q[1]); } }
     }
@@ -2547,7 +2668,7 @@
     }
     if (!HD) for (const p of M.plazas) for (let q = 0; q < 3; q++) { const a = R() * 6.28, d = p.r * (0.45 + R() * 0.4), t = reg.cover[(R() * reg.cover.length) | 0], o = coverOf(t, p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, a + 1.57, R); if (!nearDeco(o.x, o.z, 1) && free(o, 0.3) && dRoute(o.x, o.z) > 1.8) put(o); }
     // укрытия у позиций врагов (со стороны, откуда придёт отряд)
-    for (const p of M.posts) if (p && R() < 0.75) { const i = nearestIdx(P, p.x, p.z), a = P[Math.max(0, i - 3)], dx = a.x - P[i].x, dz = a.z - P[i].z, l = Math.hypot(dx, dz) || 1; const o = coverOf(((HD && HD.cover) || reg.cover)[0], p.x + dx / l * 1.6, p.z + dz / l * 1.6, Math.atan2(dz, dx) + 1.57, R); if (free(o, 0.2) && (!HD || dRoute(o.x, o.z) > 2.2)) put(o); }
+    if (!(HD && (HD.capPts || HD.pvSpawn))) for (const p of M.posts) if (p && R() < 0.75) {   /* «Три высоты»: карта симметрична — без случайных укрытий */ const i = nearestIdx(P, p.x, p.z), a = P[Math.max(0, i - 3)], dx = a.x - P[i].x, dz = a.z - P[i].z, l = Math.hypot(dx, dz) || 1; const o = coverOf(((HD && HD.cover) || reg.cover)[0], p.x + dx / l * 1.6, p.z + dz / l * 1.6, Math.atan2(dz, dx) + 1.57, R); if (free(o, 0.2) && (!HD || dRoute(o.x, o.z) > 2.2)) put(o); }
     // гнёзда крыс: небольшие свалки у дороги на перегонах между волнами (подальше от постов); нора — к дороге.
     // Свой генератор случайных чисел — остальная карта не меняется.
     M.nests = [];

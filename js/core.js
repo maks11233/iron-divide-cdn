@@ -2784,7 +2784,9 @@ const ballUnit = u => { const o = Object.assign({}, u, { st: Object.assign({}, u
    без ботов), buildSides, win ('kill' — перебить всех; новые форматы — свои условия), reward(L, n, won, ctx), rating (категория Центра
    рейтингов), limits (побед в день), season (только в новогодний сезон), orders (приказы бойцам), flag (имя флага в kv; null — всегда). */
 /* этап 3: потолок наград в день по новым режимам — побед с наградой; дальше бой идёт, но без наград и рейтинга */
-const BTL_DAY = { duo: 10, cap: 10, guard: 5 };
+const BTL_DAY = { duo: 10, cap: 10, guard: 5, cit: 3, camp: 3 };
+/* групповые миссии (кооператив): все игроки — одной командой против врагов; серия побед и MMR на награду не влияют */
+const COOP_IDS = ['guard', 'cit', 'camp'];
 const BATTLE_MODES = [
   { id: 'duel', kind: 'pvp', key: () => 'pvp:duel', need: () => 2, teams: () => 2, live: true, real: true, buildSides: L => liveSides(L), win: 'kill',
     reward: (L, n) => pvpReward(L, 1, true), rating: 'pvp', limits: 0, season: false, orders: false, flag: null },
@@ -2806,10 +2808,21 @@ const BATTLE_MODES = [
   { id: 'cap', kind: 'pvp', name: 'Три высоты', key: () => 'pvp:cap', need: () => 6, teams: () => 2, live: true, real: true, gate: true, buildSides: L => capSides(L), win: 'points',
     reward: (L, n) => pvpReward(L, 3, false), rating: 'team', limits: BTL_DAY.cap, season: false, orders: true, flag: 'btl_cap' },
   { id: 'guard', kind: 'coop', group: true, name: 'Узел связи', key: () => 'coop:guard', need: () => 4, teams: () => 1, live: true, real: false, gate: true, buildSides: L => guardSides(L), win: 'guard',
-    reward: (L, n, won, ctx) => coopReward((ctx && ctx.lvl) || 1), rating: null, limits: BTL_DAY.guard, season: false, orders: true, flag: 'btl_guard' }
+    reward: (L, n, won, ctx) => coopReward((ctx && ctx.lvl) || 1), rating: null, limits: BTL_DAY.guard, season: false, orders: true, flag: 'btl_guard' },
+  /* 2026-12-06: «Рейд на цитадель» — 4–6 игроков штурмуют цитадель, в глубине — комендант (общий босс); награда — по вкладу.
+     «Оборона лагеря» — только игроки одного клана (ключ очереди — с номером клана, его ставит сервер): четыре волны на штаб лагеря */
+  { id: 'cit', kind: 'coop', group: true, name: 'Рейд на цитадель', key: () => 'coop:cit', need: () => 6, teams: () => 1, live: true, real: false, gate: true, buildSides: L => citSides(L), win: 'kill',
+    reward: (L, n, won, ctx) => coopRewardOf('cit', (ctx && ctx.lvl) || 1), rating: null, limits: BTL_DAY.cit, season: false, orders: true, flag: 'btl_cit' },
+  { id: 'camp', kind: 'coop', group: true, name: 'Оборона лагеря', key: p => 'coop:camp:' + (p.clan | 0), need: () => 5, teams: () => 1, live: true, real: false, gate: true, buildSides: L => campSides(L), win: 'guard',
+    reward: (L, n, won, ctx) => coopRewardOf('camp', (ctx && ctx.lvl) || 1), rating: null, limits: BTL_DAY.camp, season: false, orders: true, flag: 'btl_camp' }
 ];
 const skN = p => Math.max(2, Math.min(5, p.n | 0 || 2));
 const coopReward = Lv => ({ c: Math.round(40 + 14 * Lv), s: Math.round(7 + 2.4 * Lv), xp: Math.round((14 + 5 * Lv) * XP_PACE) });
+/* награда групповой миссии: рейд — ×1,4 (дальше — по вкладу, CIT_SHARE), оборона лагеря — ×1,25 */
+const COOP_RK = { guard: 1, cit: 1.4, camp: 1.25 };
+const coopRewardOf = (id, Lv) => { const r = coopReward(Lv), k = COOP_RK[id] || 1; return { c: Math.round(r.c * k), s: Math.round(r.s * k), xp: Math.round(r.xp * k) }; };
+/* вклад в рейде: доля урона вашего командира среди урона всех союзников; при равном вкладе — ×1, от ×0,6 до ×1,6 */
+const CIT_SHARE = { min: 0.6, max: 1.6 };
 /* «Смена» 2×2 (id duo, решение владельца 2026-12-05): только командиры; на поле по одному с каждой стороны,
    павшего сменяет напарник (map.rsv = 1 → b.rsv). Порядок выхода — порядок мест: сначала p0 против p1, затем p2 / p3 */
 function botFill(T, n, L) { const base = L.members[0].team[0]; for (const sd of [0, 1]) for (let k = 0; T[sd].length < n; k++) T[sd].push(Object.assign({}, base, { own: undefined, fid: null, help: undefined, bot: 1, name: BOTN[(k * 7 + sd * 3 + (L.seed & 7)) % BOTN.length] })); }
@@ -2840,11 +2853,37 @@ function guardSides(L) {
   for (let w = 0; w < 3; w++) for (let i = 0; i < (w === 2 ? 4 : 3); i++) { const boss = w === 2 && i === 0; const e = enemyUnit(boss ? 'Командир налётчиков' : 'Налётчик', cl[(i + w) % 4], Lv, (GUARD_K[0] + GUARD_K[1] * w) * (1 + GUARD_K[2] * Math.max(0, L.members.length - 2)), boss);   /* живых игроков больше — налётчики сильнее */ e.wv = w; E.push(e); }
   return { allies: T, enemies: E, seed, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'guard', orders: 1, hand: 'pv_guard', tod: 'evening', live: { owners, cons } } };   /* карта по картинке, зима */
 }
+/* «Рейд на цитадель»: командиры игроков (недостающих до четырёх — бойцы гарнизона) идут на штурм. Гарнизон цитадели стоит постами
+   и просыпается, когда к нему подходят (guard); в самой глубине — комендант с большим запасом здоровья. Перебиты все — победа.
+   Сила — от наибольшего уровня в комнате и числа живых игроков (CIT_K) */
+const CIT_K = { foe: 0.105, perP: 0.07, bossHp: 5, bossDmg: 1.2, n: 9 };
+function citSides(L) {
+  const T = [], owners = [], cons = {}, Lv = Math.max(1, ...L.members.map(m => m.lvl || 1)), seed = L.seed | 0;
+  L.members.forEach((m, i) => { const o = 'p' + i; owners.push(o); cons[o] = m.cons || {}; T.push(Object.assign({}, m.team[0], { own: o, fid: o + ':0', help: undefined })); });
+  const base = L.members[0].team[0]; for (let j = 0; T.length < 4; j++) T.push(Object.assign({}, base, { own: undefined, fid: null, help: undefined, bot: 1, name: BOT_NAMES[j % 2] + ' · союзник' }));
+  const k = CIT_K.foe * (1 + CIT_K.perP * Math.max(0, L.members.length - 2)), cl = ['assault', 'heavy', 'scout', 'assault', 'sniper', 'heavy', 'assault', 'scout'], E = [];
+  for (let i = 0; i < CIT_K.n - 1; i++) E.push(enemyUnit('Гарнизон', cl[i % cl.length], Lv, k));
+  const B = enemyUnit('Комендант цитадели', 'heavy', Lv, k * CIT_K.bossDmg, true); B.st.hp = Math.round(B.st.hp * CIT_K.bossHp / CIT_K.bossDmg); B.st.maxHp = B.st.hp; B.cit = 1; E.push(B);
+  return { allies: T, enemies: E, seed, map: { region: 10, type: 3, waves: 2, seed, guard: true, orders: 1, tod: 'evening', live: { owners, cons } } };
+}
+/* «Оборона лагеря»: игроки одного клана (до пяти; недостающих до четырёх — бойцы гарнизона) держат штаб лагеря.
+   Четыре волны (3, 3, 4, 4 бойца), последнюю ведёт главарь. Пал штаб или все защитники — поражение */
+const CAMP_K = [0.11, 0.03, 0.09];
+function campSides(L) {
+  const T = [], owners = [], cons = {}, Lv = Math.max(1, ...L.members.map(m => m.lvl || 1)), seed = L.seed | 0;
+  L.members.forEach((m, i) => { const o = 'p' + i; owners.push(o); cons[o] = m.cons || {}; T.push(Object.assign({}, m.team[0], { own: o, fid: o + ':0', help: undefined })); });
+  const base = L.members[0].team[0]; for (let j = 0; T.length < 4; j++) T.push(Object.assign({}, base, { own: undefined, fid: null, help: undefined, bot: 1, name: BOT_NAMES[j % 2] + ' · союзник' }));
+  const obj = enemyUnit('Штаб лагеря', 'medic', Lv, 18); obj.fid = 'camp'; obj.fx = 'vip'; T.push(obj);
+  const cl = ['assault', 'scout', 'heavy', 'assault'], E = [];
+  for (let w = 0; w < 4; w++) for (let i = 0; i < (w < 2 ? 3 : 4); i++) { const boss = w === 3 && i === 0;
+    const e = enemyUnit(boss ? 'Главарь мародёров' : 'Мародёр', cl[(i + w) % 4], Lv, (CAMP_K[0] + CAMP_K[1] * w) * (1 + CAMP_K[2] * (L.members.length - 3)), boss); e.wv = w; E.push(e); }
+  return { allies: T, enemies: E, seed, map: { region: 1, type: 6, waves: 1, seed, guard: false, fest: 'guard', orders: 1, tod: 'evening', live: { owners, cons } } };
+}
 /* награда и проверки нового режима на старте (сам бой — buildSides) */
 /* ---- Битвы 2.0, этап 5: награды и прогресс новых режимов ----
    Множитель за победу: сильнее соперник (по MMR, +1 % за 4 очка разницы) и серия побед (+10 % за победу подряд, до трёх), всего не выше ×1,5. */
 const MODE_K = { max: 1.5, mmr: 400, streak: 0.1, streakMax: 3 };
-function modeMult(s, a) { let k = 1; if (a.mmr && a.mode !== 'guard') k += Math.max(0, a.mmr.foe - a.mmr.me) / MODE_K.mmr; if (a.mode !== 'guard') k += MODE_K.streak * Math.min(MODE_K.streakMax, s.pvpS | 0); return Math.round(Math.min(MODE_K.max, k) * 100) / 100; }
+function modeMult(s, a) { let k = 1; const co = COOP_IDS.includes(a.mode); if (a.mmr && !co) k += Math.max(0, a.mmr.foe - a.mmr.me) / MODE_K.mmr; if (!co) k += MODE_K.streak * Math.min(MODE_K.streakMax, s.pvpS | 0); return Math.round(Math.min(MODE_K.max, k) * 100) / 100; }
 /* задания дня (s.dm.pq): три задания по новым режимам, награда сразу по выполнении */
 const PVP_Q = [{ id: 'p3', name: 'Сыграть 3 боя в новых режимах', k: 'p', need: 3, c: 120, s: 25 }, { id: 'w2', name: 'Победить 2 раза', k: 'w', need: 2, c: 200, s: 40 }, { id: 'h3', name: 'Взять 3 высоты', k: 'h', need: 3, c: 160, s: 30 }];
 function modeAfter(s, a, b, won, mySide, rw, p) {
@@ -2854,8 +2893,8 @@ function modeAfter(s, a, b, won, mySide, rw, p) {
   const FL = b.f.filter(x => x.fx !== 'vip' && !x.rat);
   rw.stats = FL.map(x => Object.assign({ id: x.id, name: x.name, mine: x.side === mySide, me: !!(a.live && x.own === a.live.me) }, st[x.id] || { d: 0, h: 0, k: 0 }));
   const sc = x => x.d + 2 * x.h + 150 * x.k, best = rw.stats.slice().sort((x, y) => sc(y) - sc(x))[0]; if (best && sc(best) > 0) rw.best = best.name;
-  if (p.__gone) { if (a.mode !== 'guard') s.pvpS = 0; return; }   /* ушёл из боя — ни серии, ни заданий */
-  if (a.mode !== 'guard') { s.pvpS = won ? (s.pvpS | 0) + 1 : 0; rw.streak = s.pvpS; }
+  if (p.__gone) { if (!COOP_IDS.includes(a.mode)) s.pvpS = 0; return; }   /* ушёл из боя — ни серии, ни заданий */
+  if (!COOP_IDS.includes(a.mode)) { s.pvpS = won ? (s.pvpS | 0) + 1 : 0; rw.streak = s.pvpS; }
   const Q = s.dm.pq = s.dm.pq || { p: 0, w: 0, h: 0, got: [] }; Q.p++; if (won) Q.w++;
   if (b.cap) Q.h += b.ev.filter(e => e.k === 'cap' && e.side === mySide).length;
   const L = Math.max(1, (s.fighters[0] || {}).lvl | 0), mul = 1 + L / 30;
@@ -2863,11 +2902,11 @@ function modeAfter(s, a, b, won, mySide, rw, p) {
 }
 function newModeInfo(s, id) {
   const L = s.fighters[0].lvl;
-  if (id === 'guard') return { reward: coopReward(L), gain: 0, scene: 30 };
+  if (COOP_IDS.includes(id)) return { reward: coopRewardOf(id, L), gain: 0, scene: 30 };
   const n = id === 'duo' ? 2 : 3; return { reward: pvpReward(L, n, false), gain: 6 + 2 * n, scene: 30 };
 }
 const modeFind = p => BATTLE_MODES.find(m => m.kind === p.kind && m.id === p.id) || null;
-const modeByKey = key => BATTLE_MODES.find(m => m.key({ n: +String(key).split(':')[2] || 2, sq: /:sq$/.test(key), cop: { clan: String(key).split(':')[1] } }) === key) || null;
+const modeByKey = key => BATTLE_MODES.find(m => m.key({ n: +String(key).split(':')[2] || 2, sq: /:sq$/.test(key), cop: { clan: String(key).split(':')[1] }, clan: +String(key).split(':')[2] || 0 }) === key) || null;
 /** описание режима для очереди сервера (без функций — через границу vm) */
 function modeInfo(p) { const m = modeFind(p); if (!m) return null; return { mode: m.id, kind: m.kind, key: m.key(p), need: m.need(p), teams: m.teams(p), live: m.live, real: m.real, flag: m.flag, gate: !!m.gate, group: !!m.group, season: m.season, rating: m.rating, orders: m.orders }; }
 /* проверки живой праздничной битвы — те же, что у обычной: сезон и FEST_DAY побед в день; награда — от наибольшего уровня комнаты */
@@ -4037,7 +4076,7 @@ const Game = {
           const S = surgeOf(s), n = S.run ? S.wave + 1 : 1;
           info = { title: 'Море волн · волна ' + n, cost: S.run ? 0 : SURGE.cost, enemies: null, reward: null, first: false, drop: null, gain: 0, scene: 24, wave: n, newRun: !S.run, nx: surgeNx(s, now) };
         } else if ((p.kind === 'pvp' && (p.id === 'duo' || p.id === 'cap')) || p.kind === 'coop') {   /* Битвы 2.0, этап 3: только живым боем из очереди */
-          if (!p.__live || (p.kind === 'coop' && p.id !== 'guard')) throw new GameError('В этот бой — только через очередь.');
+          if (!p.__live || (p.kind === 'coop' && !COOP_IDS.includes(p.id))) throw new GameError('В этот бой — только через очередь.');
           info = newModeInfo(s, p.id);
         } else if (p.kind === 'pvp') info = pvpInfo(s, p);      // онлайн-битвы: дуэль, стычка 2–5 на 2–5 (с отрядом или без)
         else if (p.kind === 'fest') info = p.__live ? festLiveInfo(s, p.__live) : festInfo(s, p);      // праздничные битвы (живые — Битвы 2.0, этап 1)
@@ -4254,7 +4293,12 @@ const Game = {
             if (a.mode && BTL_DAY[a.mode]) { s.dm.bw = s.dm.bw || {}; const nw = s.dm.bw[a.mode] | 0;   /* Битвы 2.0: потолок побед с наградой в день */
               if (p.__gone) { a.reward = { c: 0, s: 0, xp: 0 }; a.gain = 0; rw.gone = 1; }
               else if (nw >= BTL_DAY[a.mode]) { a.reward = { c: 0, s: 0, xp: 0 }; a.gain = 0; rw.dayCap = BTL_DAY[a.mode]; } else { s.dm.bw[a.mode] = nw + 1;
-                const k = modeMult(s, a); if (k > 1) { a.reward = { c: Math.round(a.reward.c * k), s: Math.round(a.reward.s * k), xp: Math.round(a.reward.xp * k) }; rw.mult = k; } } }
+                const k = modeMult(s, a); if (k > 1) { a.reward = { c: Math.round(a.reward.c * k), s: Math.round(a.reward.s * k), xp: Math.round(a.reward.xp * k) }; rw.mult = k; }
+                if (a.mode === 'cit' && a.live) {   /* рейд: награда по вкладу — доля урона вашего командира среди всех союзников */
+                  const dm = {}; for (const e of b.ev) if (e.k === 'hit' && e.s) dm[e.s] = (dm[e.s] || 0) + e.v;
+                  const AL = b.f.filter(x => x.side === mySide && x.fx !== 'vip'), tot = AL.reduce((q, x) => q + (dm[x.id] || 0), 0), my = AL.filter(x => x.own === a.live.me).reduce((q, x) => q + (dm[x.id] || 0), 0);
+                  const sh = tot > 0 ? my / tot : 1 / Math.max(1, AL.length), kk = Math.round(Math.max(CIT_SHARE.min, Math.min(CIT_SHARE.max, CIT_SHARE.min + (1 - CIT_SHARE.min) * sh * AL.length)) * 100) / 100;
+                  a.reward = { c: Math.round(a.reward.c * kk), s: Math.round(a.reward.s * kk), xp: Math.round(a.reward.xp * kk) }; rw.share = Math.round(sh * 100); rw.shareK = kk; } } }
             rw.c = a.reward.c; rw.s = a.reward.s; rw.xp = a.reward.xp; rw.rating = a.gain; s.rating += a.gain;
             if (a.reward.flk) { s.flk = (s.flk || 0) + a.reward.flk; rw.flk = a.reward.flk; }   // праздничные битвы: снежинки
             if (a.fest) { s.dm.fw = s.dm.fw || {}; s.dm.fw[a.fest] = (s.dm.fw[a.fest] || 0) + 1; }   // счёт побед за день (FEST_DAY)

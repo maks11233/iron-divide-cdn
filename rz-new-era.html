@@ -6571,12 +6571,10 @@ function viewGroup() {
   const ny = typeof groupMissions === 'function' && NY_SCALE.on ? groupMissions(S) : [];
   const L = cmdF().lvl, items = ny.map(m => ({ id: m.id, ny: m, name: m.name, sub: (m.done ? 'Выполнено сегодня' : 'Раз в день') + ' · вы и 2 командира', rw: 'Награда: ' + mReward(m.reward), img: mArt(m) }))
     .concat(FEST_GRP.filter(id => FEST[id]).map(id => { const w = festWins(S, id); return { id, name: FEST[id].name, sub: '5 игроков · побед сегодня ' + w + ' / ' + FEST_DAY, rw: 'Награда: ' + rwH({ flk: FEST[id].flk, c: Math.round(30 + 12 * L) }) + (id === 'snow' ? ' · подарок' : ''), img: 'assets/battles/' + id + '.webp?v=' + BTL_ART_V }; }))
-    .concat(BTL_ON.includes('guard') ? [{ id: 'guard', name: GUARD_CARD.name, sub: GUARD_CARD.sub, rw: 'Награда: ' + rwH({ c: coopReward(L).c, s: coopReward(L).s }), img: 'assets/battles/guard.webp?v=' + BTL_ART_V }] : []);
+    .concat(COOP_CARDS.filter(x => BTL_ON.includes(x.id)).map(x => ({ id: x.id, name: x.name, sub: x.sub, rw: 'Награда: ' + rwH({ c: coopRewardOf(x.id, L).c, s: coopRewardOf(x.id, L).s }), img: 'assets/battles/' + x.img + '.webp?v=' + BTL_ART_V })));
   if (!items.some(x => x.id === grpSel)) grpSel = items.length ? items[0].id : null;
   const sel = items.find(x => x.id === grpSel);
-  const soon = [['Рейд на цитадель', '4–6 игроков · общий босс'], ['Оборона лагеря', 'Клан · волны врагов']];
-  const cards = items.map(x => `<button class="btlc${x.id === grpSel ? ' on' : ''}${x.ny && x.ny.done ? ' done' : ''}" data-act="grpSel" data-id="${x.id}"><img src="${x.img}" alt="" loading="lazy" onerror="this.remove()"><span><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>${x.rw ? `<small class="mrw">${x.rw}</small>` : ''}</span></button>`).join('')
-    + soon.map(x => `<div class="btlc soon" aria-disabled="true"><span class="sic">${ico('people', 22)}</span><span><b>${x[0]}</b><small>${x[1]} · скоро</small></span></div>`).join('');
+  const cards = items.map(x => `<button class="btlc${x.id === grpSel ? ' on' : ''}${x.ny && x.ny.done ? ' done' : ''}" data-act="grpSel" data-id="${x.id}"><img src="${x.img}" alt="" loading="lazy" onerror="this.remove()"><span><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>${x.rw ? `<small class="mrw">${x.rw}</small>` : ''}</span></button>`).join('');
   const center = `<div class="panel"><h2 class="pt">Групповые миссии</h2><p class="muted" style="font-size:12.5px;margin:0 0 8px">Бои вместе с командирами других игроков против сил Корвина. Помощников подбирает штаб — если никого нет, их заменят бойцы гарнизона.</p>${NY_SCALE.on ? '' : '<p class="banner" style="margin-bottom:8px">Праздничные операции откроются в новогодний сезон.</p>'}<div class="btll">${cards}</div></div>`;
   let right;
   if (!sel) right = '<div class="panel"><h2 class="pt">Скоро</h2><p class="muted">Новые групповые миссии появятся позже.</p></div>';
@@ -6683,7 +6681,7 @@ const BTL_TABS = [['pvp', 'Битвы', 'rifle'], ['fest', 'Особые', 'peop
 /* 2026-11-27: снеговик и охрана Деда Мороза — бои против ИИ, они в «Миссии → Групповые» (bSel.grp); в «Особых» — снежная перестрелка 3×3 */
 const FEST_GRP = ["snow","santa"];
 const btlK = () => (route === 'missions' ? 'grp' : bTab), bTabG = () => { if (bTab === 'sb') { bTab = 'pvp'; bSel.pvp = 'sb'; } return bTab; };   // была отдельная вкладка «Сильнейшие» — теперь карточка в «Битвах»
-const BTL_ART_V = 2;   /* Битвы 2.0: карточки Смена / Три высоты / Узел связи */
+const BTL_ART_V = 3;   /* Битвы 2.0: карточки Смена / Три высоты / Узел связи */
 const PVP_LIST = [
   { id: 'duel', name: 'Дуэль', sub: 'Командир на командира', img: 'duel', text: 'Ваш командир против командира другого игрока вашего уровня — с его настоящим снаряжением и параметрами. Отряды не участвуют. Умения и расходники — в ваших руках.' },
   { id: 'sb', name: 'Битва сильнейших', sub: 'Раз в 5 часов · 14–30 игроков', img: 'strongest', text: '' },
@@ -6698,6 +6696,10 @@ const MODE_TXT = {
   guard: { q: 'Пока ждём защитников: налётчики Корвина идут к узлу связи тремя волнами. Держитесь рядом с узлом.', win: 'Узел связи цел — штаб получил донесение.', lose: 'Узел связи пал. Налётчики отрезали штаб от фронта.', draw: 'Узел связи цел, но налётчики не разбиты.' }
 };
 const GUARD_CARD = { id: 'guard', name: 'Узел связи', sub: '2–4 игрока · три волны', img: 'guard', nw: 1, text: 'Вы и другие командиры держите оборону у узла связи. Налётчики идут тремя волнами, последнюю ведёт их командир. Падёт узел или все защитники — миссия провалена. Недостающих игроков заменят бойцы гарнизона.' };
+/* 2026-12-06: открыты «Рейд на цитадель» и «Оборона лагеря» (были «скоро») */
+const CIT_CARD = { id: 'cit', name: 'Рейд на цитадель', sub: '4–6 игроков · общий босс', img: 'cit', nw: 1, text: 'Команда из 4–6 командиров штурмует укреплённую цитадель Корвина. Посты гарнизона просыпаются, когда вы подходите, а в глубине ждёт комендант с огромным запасом здоровья. Награда — по вкладу: чем больше урона нанёс ваш командир, тем она выше (от ×0,6 до ×1,6). Недостающих игроков заменят бойцы гарнизона.' };
+const CAMP_CARD = { id: 'camp', name: 'Оборона лагеря', sub: 'Клан · четыре волны', img: 'camp', nw: 1, clan: 1, text: 'Мародёры идут на лагерь вашего клана четырьмя волнами, последнюю ведёт главарь. Держите штаб вместе с соклановцами — в бой попадают только игроки вашего клана, любого уровня. Падёт штаб или все защитники — миссия провалена. Недостающих заменят бойцы гарнизона.' };
+const COOP_CARDS = [GUARD_CARD, CIT_CARD, CAMP_CARD];
 /* Битвы 2.0, этап 5: задания дня по новым режимам (s.dm.pq) */
 function pqBox() { const Q = (S.dm && S.dm.day === dayKey(Date.now(), S.tz) && S.dm.pq) || { p: 0, w: 0, h: 0, got: [] }, L = cmdF().lvl, mul = 1 + L / 30;
   return '<div class="pqbox" style="margin-top:12px"><h3 class="pt" style="font-size:14px">Задания дня</h3>' + PVP_Q.map(q => { const v = Math.min(q.need, Q[q.k] | 0), ok = Q.got.includes(q.id);
@@ -6707,26 +6709,26 @@ function viewBattles(asFest) {
   const LQ0 = LQ0g(), bTab = asFest ? 'fest' : bTabG(), sk = asFest ? 'grp' : bTab;
   const LQ = LQ0 && ((LQ0.p.kind === 'fest' && FEST_GRP.includes(LQ0.p.id)) || LQ0.p.kind === 'coop') === !!asFest ? LQ0 : null;
   const L = cmdF().lvl, hurt = S.squad.some(id => FI(id).hurt > Date.now());
-  const list = bTab === 'pvp' ? PVP_LIST.filter(x => !x.nw || BTL_ON.includes(x.id)) : Object.entries(FEST).filter(([id]) => FEST_GRP.includes(id) === !!asFest).map(([id, F]) => ({ id, name: F.name, sub: id === 'ball' ? '3 на 3' : '5 игроков', img: id, text: F.text })).concat(asFest && BTL_ON.includes('guard') ? [GUARD_CARD] : []);
+  const list = bTab === 'pvp' ? PVP_LIST.filter(x => !x.nw || BTL_ON.includes(x.id)) : Object.entries(FEST).filter(([id]) => FEST_GRP.includes(id) === !!asFest).map(([id, F]) => ({ id, name: F.name, sub: id === 'ball' ? '3 на 3' : '5 игроков', img: id, text: F.text })).concat(asFest ? COOP_CARDS.filter(x => BTL_ON.includes(x.id)) : []);
   const sel = list.find(x => x.id === bSel[sk]) || list[0];
   const cards = list.map(x => `<button class="btlc${x.id === sel.id ? ' on' : ''}" data-act="btlSel" data-id="${x.id}"><img src="assets/battles/${x.img}.webp?v=${BTL_ART_V}" alt="" loading="lazy" onerror="this.remove()"><span><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></span></button>`).join('');
-  const festOff = bTab === 'fest' && !NY_SCALE.on && sel.id !== 'guard';
+  const festOff = bTab === 'fest' && !NY_SCALE.on && !COOP_IDS.includes(sel.id);
   const ladder = bTab === 'pvp' ? `<dl class="attr" style="margin-top:10px"><dt>Ваш рейтинг</dt><dd>${S.rating || 0}</dd><dt>Побед / поражений</dt><dd>${S.wins || 0} / ${S.losses || 0}</dd></dl>` : '';
   // правая панель
-  const isSk = sel.id === 'sk', duel = sel.id === 'duel', nwN = sel.id === 'duo' ? 2 : sel.id === 'cap' ? 3 : 0, gd = sel.id === 'guard';
-  const rw = bTab === 'pvp' ? pvpReward(L, isSk ? pvpN : nwN || 1, duel) : gd ? coopReward(L) : null, F = bTab === 'fest' && !gd ? FEST[sel.id] : null;
+  const isSk = sel.id === 'sk', duel = sel.id === 'duel', nwN = sel.id === 'duo' ? 2 : sel.id === 'cap' ? 3 : 0, gd = COOP_IDS.includes(sel.id), noClan = sel.clan && !S.clan;
+  const rw = bTab === 'pvp' ? pvpReward(L, isSk ? pvpN : nwN || 1, duel) : gd ? coopRewardOf(sel.id, L) : null, F = bTab === 'fest' && !gd ? FEST[sel.id] : null;
   const opts = isSk ? `<div class="seg" role="group" aria-label="Размер">${PVP_SIZES.map(k => `<button data-act="pvpN" data-id="${k}" aria-pressed="${pvpN === k}">${k} на ${k}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="Отряд" style="margin-top:6px"><button data-act="pvpSq" data-id="0" aria-pressed="${!pvpSq}">Без отряда</button><button data-act="pvpSq" data-id="1" aria-pressed="${pvpSq}">С отрядом</button></div>
     <p class="muted" style="font-size:12px;margin:6px 0 0">${pvpSq ? `В бой идут бойцы вашего отряда (${Math.min(S.squad.length, pvpN)} из ${pvpN}), недостающих добавят союзниками.` : `Вы и ${pvpN - 1} союзн${pvpN - 1 === 1 ? 'ик' : 'ика'} против ${pvpN} командиров.`}</p>` : '';
   const reward = rw ? `${rwH({ c: rw.c, s: rw.s })} · опыт ${rw.xp}${gd ? '' : ` · рейтинг +${duel ? 12 : 6 + 2 * (nwN || pvpN)}`}` : F ? `${rwH({ flk: F.flk, c: Math.round(30 + 12 * L) })}${sel.id === 'snow' ? ' · новогодний подарок' : ''}` : '';
   const fwon = F ? festWins(S, sel.id) : 0, fdone = !!F && fwon >= FEST_DAY;   // лимит праздничных битв: FEST_DAY побед в день
-  const can = !hurt && S.energy >= 1 && !festOff && !fdone;
+  const can = !hurt && S.energy >= 1 && !festOff && !fdone && !noClan;
   const right = `<div class="panel"><h2 class="pt">${esc(sel.name)}</h2>
     ${LQ ? lobbyBox() : `<div class="stimg" style="cursor:default"><img src="assets/battles/${sel.img}.webp?v=${BTL_ART_V}" alt="" onerror="this.remove()"><span class="stlab">${esc(sel.sub)}</span></div>`}
     <p class="muted" style="font-size:13px;line-height:1.5;margin:8px 0">${esc(sel.text)}</p>${opts}
     <dl class="attr" style="margin:10px 0"><dt>Награда за победу</dt><dd>${reward}</dd><dt>Энергия</dt><dd>1</dd>${F ? `<dt>Побед сегодня</dt><dd>${fwon} / ${FEST_DAY}</dd>` : ''}</dl>
     ${hurt ? '<p class="banner" style="margin-bottom:8px">В отряде есть раненые — вылечите их.</p>' + healAllBtn(false, 'full', 'margin-bottom:8px') : ''}
-    ${LQ ? '' : `<div class="mgo"><button class="btn hot full" data-act="btlGo" ${can ? '' : 'disabled'}>${festOff ? 'Откроется в новогодний сезон' : fdone ? 'На сегодня всё — приходите завтра' : S.energy < 1 ? 'Не хватает энергии' : 'В бой'}</button></div>`}</div>`;
+    ${LQ ? '' : `<div class="mgo"><button class="btn hot full" data-act="btlGo" ${can ? '' : 'disabled'}>${noClan ? 'Только для игроков клана' : festOff ? 'Откроется в новогодний сезон' : fdone ? 'На сегодня всё — приходите завтра' : S.energy < 1 ? 'Не хватает энергии' : 'В бой'}</button></div>`}</div>`;
   const center = `<div class="panel"><h2 class="pt">${bTab === 'pvp' ? 'Битвы с игроками' : 'Особые битвы'}</h2>
     <p class="muted" style="font-size:12.5px;margin:0 0 8px">${bTab === 'pvp' ? 'Нажмите «В бой» — игра ищет живых игроков вашего уровня (±10), которые тоже ждут бой. Бой начнётся, когда наберётся полный состав, — только реальные игроки, без ботов.' : 'Праздничные битвы: игра 15 секунд собирает живых игроков, недостающих заменят бойцы гарнизона. Награда — снежинки, ' + FEST_DAY + ' победы в день в каждой битве.'}</p>
     <div class="btll">${cards}</div>${ladder}${bTab === 'pvp' && BTL_ON.length ? pqBox() : ''}${bTab === 'pvp' ? partyBox() : ''}</div>`;
@@ -7934,6 +7936,7 @@ async function endBattle(retreat) {
   if (res.cap) notes.push('Очки захвата: ваши ' + res.cap.me + ' — соперника ' + res.cap.foe + '.');   /* Битвы 2.0: «Захват точки» */
   if (rw.dayCap) notes.push('На сегодня все ' + rw.dayCap + ' побед с наградой в этом режиме. Играть можно и дальше — без наград.');
   if (rw.gone) notes.push('Вы покинули бой — награды нет. Ваши бойцы дрались на автобое до конца.');
+  if (rw.shareK) notes.push('Ваш вклад: ' + rw.share + '% урона команды — награда ×' + String(rw.shareK).replace('.', ',') + '.');   /* «Рейд на цитадель» */
   if (rw.mult > 1) notes.push('Награда ×' + String(rw.mult).replace('.', ',') + ' — за сильного соперника и серию побед.');
   if (rw.streak > 1) notes.push('Серия побед: ' + rw.streak + '.');
   if (rw.pq) for (const q of rw.pq) notes.push('Задание дня выполнено: «' + esc(q.name) + '» — +' + q.c + ' кр, +' + q.s + ' припасов.');
@@ -8257,7 +8260,7 @@ const H = {
   lqCh: async d => { if (LQ) return toast('Сначала отмените поиск.'); try { const r = await lq('challenge', { uid: +d.uid }); LQ = Object.assign(r, { p: { kind: 'pvp', id: 'duel', n: 1, sq: false }, endLocal: Date.now() + r.left, at: Date.now() }); render(); lobbyTick(); } catch (e) { toast(e.message, true); } },
   lqAcc: async d => { socPopClose('ch' + d.id); if (LQ) await lobbyLeave(); try { const r = await lq('accept', { room: d.id }); LQ = Object.assign(r, { p: { kind: 'pvp', id: 'duel', n: 1, sq: false }, endLocal: Date.now() + r.left, at: Date.now() }); lobbyTick(); } catch (e) { toast(e.message, true); } },
   lqDec: async d => { socPopClose('ch' + d.id); try { await lq('decline', { room: d.id }); } catch (e) {} },
-  btlGo: () => { const k = btlK(), id = bSel[k]; const p = k === 'pvp' ? { kind: 'pvp', id, n: id === 'sk' ? pvpN : 1, sq: id === 'sk' && pvpSq } : id === 'guard' ? { kind: 'coop', id } : { kind: 'fest', id }; lobbyJoin(p); },
+  btlGo: () => { const k = btlK(), id = bSel[k]; const p = k === 'pvp' ? { kind: 'pvp', id, n: id === 'sk' ? pvpN : 1, sq: id === 'sk' && pvpSq } : COOP_IDS.includes(id) ? { kind: 'coop', id } : { kind: 'fest', id }; lobbyJoin(p); },
   lobbyLeave: () => lobbyLeave(),
   fight: async d => { const r = await call('startBattle', { kind: d.kind, id: d.id, diff: d.diff }); if (r) { renderHud(); openBattle(r.result); } },
   ability: d => { if (battle && !battle.done) { battle.cmds.push({ t: battle.b.tick, id: d.id }); updateBattle(); } },

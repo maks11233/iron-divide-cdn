@@ -1224,7 +1224,8 @@
         hills: [], plates: [],
         river: { src: 1, pts: [p(-12, -44), p(-9, -30), p(-6, -18), p(-3, -4), p(0, 8), p(4, 20), p(6, 32), p(10, 46)], w: 7, rapid: 1 },
         bridge: 'stone',
-        routes: [ROAD.map(([u, v]) => p(u, v)), [p(-66, -34), p(-50, -32), p(-36, -24), p(-24, -14), p(-16, -6)]],
+        /* 2026-12-06: маршруты начинаются в видимой части каньона — начало дороги (u −70…−38) за краем карты, отряд появлялся там и застревал у стены */
+        routes: [[[-30, -23]].concat(ROAD.filter(([u]) => u > -30 && u < 44), [[44, 7]]).map(([u, v]) => p(u, v)), [p(-32, -20), p(-24, -14), p(-16, -6)]],
         plazas: [Object.assign(q(-18, -14), { r: 5 }), Object.assign(q(-44, -32), { r: 3 }), Object.assign(q(20, 0), { r: 3 }), Object.assign(q(56, 8), { r: 3 })],
         lm: Object.assign({ k: 'pylon' }, q(30, -70)),
         obs: pines.concat(rocks, [
@@ -1472,6 +1473,7 @@
         else if (ld > 3.2) { if (k < 0.16) deco.push(pr('lily', uu, vv, rnd() * 6.28, { yo: 0.5 })); else if (k < 0.3) deco.push(pr('duckweed', uu, vv, rnd() * 6.28, { yo: 0.5 })); else if (k < 0.36) deco.push(pr('reeds', uu, vv, rnd() * 6.28)); else if (k < 0.42) deco.push(pr('knees', uu, vv, rnd() * 6.28, { yo: 0.5 })); } }
       return { W: 130, H: 84, look: { ground: ['#3c3a26', '#34331f', '#46422a'], grass: '#4a6224', road: '#5a4632', wet: 1, jungle: 1 }, softRoads: 1.2, cover: ['crates', 'barrels'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1,
         hills: [], plates: [], plateau: -0.8, relief: 0.15, dykes: DY.map(o => ({ pts: o.pts.map(([u, v]) => p(u, v)), r: o.r, h: 0.8 })),
+        walk: DY.map(o => ({ pts: o.pts.map(([u, v]) => p(u, v)), r: o.r < 2 ? 1.8 : o.r + 0.3 })),   /* 2026-12-06: отряд идёт по мосткам, в трясину не сходит */
         routes: [R1.map(([u, v]) => p(u, v)), R2.map(([u, v]) => p(u, v))],
         plazas: [Object.assign(q(-14, 6), { r: 3 }), Object.assign(q(4, -12), { r: 5 }), Object.assign(q(-30, -21), { r: 3 })],
         lm: Object.assign({ k: 'watertower' }, q(-80, -96)),
@@ -2239,14 +2241,14 @@
       for (const u of [-13, 13]) props.push(pr('redlamp', u - 4.6, -35.6, 0), pr('redlamp', u + 4.6, -35.6, 0));
       return { W: 130, H: 84, look: { decid: 0, noGrass: 1, ground: ['#2e2c29', '#34322e', '#2a2825'], grass: '#2e2c29', road: '#32302c' }, softRoads: 0.8, cover: ['crates'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1,
         hills: [], plates: [], relief: 0,
-        routes: [[p(-13, 52), p(-13, 34), p(-13, 20), p(-9, 8), p(-1, -2), p(-1, -14), p(-8, -22), p(-8, -28)], [p(13, 52), p(13, 34), p(13, 22), p(8.4, 16), p(8.4, -4), p(12, -14), p(13, -28)]],
-        plazas: [Object.assign(q(-8, -28), { r: 3.5 }), Object.assign(q(13, -28), { r: 3.5 }), Object.assign(q(0, 44), { r: 3 })],
+        routes: [[p(-13, 34), p(-13, 30), p(-13, 20), p(-9, 8), p(-1, -2), p(-1, -14), p(-8, -22), p(-8, -28)], [p(13, 34), p(13, 30), p(13, 22), p(8.4, 16), p(8.4, -4), p(12, -14), p(13, -28)]],
+        plazas: [Object.assign(q(-8, -28), { r: 3.5 }), Object.assign(q(13, -28), { r: 3.5 }), Object.assign(q(0, 32), { r: 3 })],
         lm: Object.assign({ k: 'tower' }, q(0, -120)),
         obs: walls.concat([
           B('rockmass', -41, -50, 48, 28, 1, 0, { hh: 12 }), B('rockmass', 0, -50, 18, 28, 1, 0, { hh: 12 }), B('rockmass', 41, -50, 48, 28, 1, 0, { hh: 12 }),
-          B('rockmass', -41, 43, 48, 14, 1, Math.PI, { hh: 12 }), B('rockmass', 0, 43, 18, 14, 1, Math.PI, { hh: 12 }), B('rockmass', 41, 43, 48, 14, 1, Math.PI, { hh: 12 }),
+          B('rockmass', -41, 45, 48, 16, 1, Math.PI), B('rockmass', 0, 45, 18, 16, 1, Math.PI), B('rockmass', 41, 45, 48, 16, 1, Math.PI),
           B('rockmass', -50, 0, 74, 30, 1, -V, { hh: 12 }), B('rockmass', 50, 0, 74, 30, 1, V, { hh: 12 }),
-          B('ttube', -13, -50, 28, 8, 0, V, { f: -1 }), B('ttube', 13, -50, 28, 8, 0, V, { f: -1 }), B('ttube', -13, 43, 14, 8, 0, V, { f: 1, open: 1 }), B('ttube', 13, 43, 14, 8, 0, V, { f: 1, open: 1 }),
+          B('ttube', -13, -50, 28, 8, 0, V, { f: -1 }), B('ttube', 13, -50, 28, 8, 0, V, { f: -1 }), B('ttube', -13, 44, 12, 8, 0, V, { f: 1, open: 1 }), B('ttube', 13, 44, 12, 8, 0, V, { f: 1, open: 1 }),
           B('escal', -27, -29, 14, 5.4, 1, V), B('mcar', 13, 4, 20, 3, 1, V),
           B('cont', -29, 22, 6.1, 2.44, 1, V + 0.05), B('cont', -24, 30, 6.1, 2.44, 1, 0.1), B('mcage', 27, -18, 6, 5, 1, 0), B('mcage', 27, -6, 6, 5, 1, 0, { broken: 1 }), B('mcage', 28, 22, 5, 5, 1, 0.1),
           B('bags', -5, 30, 4, 1.2, 0, 0), B('bags', 5, 30, 4, 1.2, 0, 0), B('bags', 0, -30, 4, 1.2, 0, 0), B('bags', 4, -8, 3, 1.2, 0, V),
@@ -2321,6 +2323,293 @@
           B('kung', -28, -20, 8, 2.6, 1, 0.08), B('kung', -23, -20, 8, 2.6, 1, 0), B('kung', -18, -19.5, 8, 2.6, 1, -0.08), B('apc', 28, -12, 7, 2.8, 1, -0.4),
           B('bags', -28, -7, 4, 1.2, 0, 0.3), B('bags', 28, -7, 4, 1.2, 0, -0.3), B('bags', -30, 24, 4.5, 1.2, 0, 0), B('bags', 30, 24, 4.5, 1.2, 0, 0), B('crates', -24, -9, 2.2, 1.4, 0, 0.2), B('crates', 32, 26, 2, 1.4, 0, 0.1), B('bags', 26, -20, 4, 1.2, 0, 0)]),
         props: props.concat([pr('gstair', 0, 36, 0, { w: 26, d: 8 }), pr('balus', -27, 40, 0, { w: 26 }), pr('balus', 27, 40, 0, { w: 26 })])
+      };
+    })(),
+    // гл. 11, миссия 5: городской арсенал (по картинке) — корпус с часовой башней (0, −32), двор u −40..42 v −26..4 за бетонной стеной с колючкой, ворота u −14..−6 (v 4),
+    // улица v 8..22, трамвайные пути v 27 / 32, руины домов слева. Кадр p(u, v): v > 0 — к зрителю
+    s11m5: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 62, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
+      const SV = 7, p = (u, v) => [r2(CX + u * Rx - (v + SV) * Fx), r2(CZ + u * Rz - (v + SV) * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const B = (t, u, v, w, d, h, da, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(A1 - (da || 0)), h }, ex || {});
+      const pr = (k, u, v, da, ex) => Object.assign({ k }, q(u, v), da == null ? {} : { a: r2(A1 - da) }, ex || {});
+      const V = Math.PI / 2, wall = [], props = [];
+      const run = (u0, v0, u1, v1) => { const L = Math.hypot(u1 - u0, v1 - v0), N = Math.max(1, Math.round(L / 6)), da = r2(-Math.atan2(v1 - v0, u1 - u0));   // секции ровно по длине, нахлёст на концах
+        for (let k = 0; k < N; k++) { const t = (k + 0.5) / N; wall.push(B('cwall', r2(u0 + (u1 - u0) * t), r2(v0 + (v1 - v0) * t), r2(L / N + (k === 0 || k === N - 1 ? 0.35 : 0.05)), 0.4, 1, da)); } };
+      run(-30, -26, -40, -26); run(-40, -26, -40, 4); run(-40, 4, -14, 4); run(-6, 4, 42, 4); run(42, 4, 42, -26); run(42, -26, 30, -26);
+      for (let u = -66; u < 66; u += 12) { props.push(pr('lanes', u + 6, 12, 0, { w: 12 }), pr('lanes', u + 6, 18, 0, { w: 12 })); for (const v of [27, 32]) props.push(pr('trails', u + 6, v, 0, { w: 12.05 })); }
+      for (let u = -48; u <= 48; u += 16) props.push(pr('twire', u, 29.5, V, { w: 12 }));
+      for (const [u, v] of [[-30, 8.5], [-2, 8.5], [24, 8.5], [-20, 23], [8, 23], [34, 23]]) props.push(pr('clamp', u, v, v < 15 ? -V : V));
+      for (const [u, v, r] of [[-2, 14, 2.4], [18, 20, 2.0], [-30, 30, 2.2], [6, 36, 1.8]]) props.push(pr('crater', u, v, 0, { r }));
+      for (const [u, v, r] of [[-22, -6, 1.4], [6, -2, 1.6], [-4, -16, 1.2], [26, -6, 1.4], [12, 14, 1.2], [-12, 26, 1.4]]) props.push(pr('puddle', u, v, 0, { r }));
+      for (const [u, v] of [[-44, 10], [-46, 20], [-36, 26], [-44, -8], [38, 24], [-14, 30]]) props.push(pr('rubble', u, v, 0));
+      return { W: 130, H: 84, look: { flatPl: 1, ground: ['#7c776e', '#716c64', '#868076'], grass: '#5e6a34', road: '#77726a', sky: '#c8bfae', fog: '#bdb3a0', light: '#fff0d8', weather: 'dust', city: 1 }, softRoads: 0.8, cover: ['crates', 'bags'], dirt: 0, noDeco: 1, noFence: 1, noRouteExt: 1,
+        hills: [], plates: [], relief: 0,
+        routes: [[p(-22, 45), p(-18, 36), p(-12, 20), p(-10, 9), p(-10, 0), p(-5, -12), p(0, -20)], [p(-22, 45), p(-14, 34), p(-6, 22), p(-9, 9), p(-8, -1), p(10, -1), p(18, -4), p(24, -8)]],
+        plazas: [Object.assign(q(0, -20), { r: 3 }), Object.assign(q(24, -8), { r: 3 }), Object.assign(q(-21, 41), { r: 4 })],
+        lm: Object.assign({ k: 'skyscraper' }, q(40, -110)),
+        obs: wall.concat([
+          B('arsenal', 0, -32.5, 60, 13, 1, 0), B('dock', 24, -21.5, 18, 8, 1, 0, { ex: 3.5 }), B('truck', 18.8, -14.2, 7, 2.6, 1, -V), B('truck', 29.2, -14.6, 7, 2.6, 1, -V + 0.05),
+          B('kpp', -19, 0, 5, 4, 1, 0), B('ammo', -21, -6.5, 5, 3, 1, 0.05), B('wtower', 9, 7.6, 3.4, 3.4, 1, 0),
+          B('bags', 6.4, 9.6, 3, 1.2, 0, 0), B('bags', 11.6, 9.6, 3, 1.2, 0, 0), B('bags', -5.5, -23.2, 4, 1.2, 0, 0), B('bags', 5.5, -23.2, 4, 1.2, 0, 0), B('bags', -16, 6.8, 3.4, 1.2, 0, 0.1),
+          B('ammo', -32, -18, 6, 3.4, 1, 0), B('ammo', -24, -18, 5, 3.4, 1, 0, { tarp: 1 }), B('ammo', -32, -10, 6, 3.4, 1, 0), B('ammo', -16, -20, 4.4, 2.4, 1, 0.1),
+          B('ammo', 7, -14, 5.4, 3.4, 1, 0), B('ammo', 12, -9, 4.4, 2.4, 1, 0.08), B('ammo', 34, -8, 5, 3.4, 1, 0), B('ammo', 36, -16, 4, 2.4, 1, 0, { tarp: 1 }), B('ammo', -30, -2, 4.4, 2.4, 1, -0.1),
+          B('ammo', -34, -23.5, 4, 2.4, 1, 0), B('ammo', -28.5, -23.5, 4, 2.4, 1, 0, { tarp: 1 }), B('jbarr', -2, -6, 3, 0.8, 1, 0.3), B('jbarr', 24, 0.5, 3, 0.8, 1, 0), B('jbarr', -4, 6.8, 3, 0.8, 1, 0.1), B('jbarr', -26, 7.4, 3, 0.8, 1, -0.1),
+          B('fmast', 38, 0, 1.6, 1.6, 1, 0), B('fmast', -36, -22, 1.6, 1.6, 1, 0),
+          B('carwreck', -24, 15, 4.4, 1.9, 1, 0.4), B('carwreck', 6, 18, 4.4, 1.9, 1, -0.2), B('carwreck', 30, 13, 4.4, 1.9, 1, 0.1), B('carwreck', -34, 21, 4.4, 1.9, 1, -0.5), B('carwreck', 40, 18, 4.4, 1.9, 1, 0.3),
+          B('tram', 14, 31.6, 14, 2.6, 1, 0.03),
+          B('rblock', -56, -4, 20, 12, 1, 0, { sh: 0 }), B('rblock', -54, 18, 20, 12, 1, 0, { sh: 1 }), B('rblock', -58, 38, 18, 12, 1, 0, { sh: 2 }), B('rblock', -36, -48, 26, 12, 1, 0, { sh: 2 }), B('rblock', 52, 34, 22, 12, 1, Math.PI + V, { sh: 3 }), B('rblock', 56, -36, 22, 12, 1, -V, { sh: 1 })]),
+        props: props.concat([pr('lot', 1, -11, 0, { w: 84, d: 32 }), pr('lot', 0, 15, 0, { w: 160, d: 15 }), pr('barrier', -10, 4.6, 0, { w: 8, up: 1 }), pr('sacks', -14, -4, 0.3), pr('tarpc', -21, -6.5, 0.05, { w: 7, d: 5 }), pr('tarpc', -31, -23.5, 0, { w: 11, d: 4.4 }), pr('tarpc', -28, -18, 0, { w: 14, d: 5, col: '#626448' }), pr('fire', 40, 18, 0)])
+      };
+    })(),
+    // гл. 11, миссия 6: дворец префекта (по картинке) — дворец (0, −36) с крыльями u ±34, лестница v −26..−18 со львами, площадь v −18..18 с фонтаном (0, −2),
+    // кованая ограда v 20 с воротами u −7..7, улица v 24..46, руины по бокам. Кадр p(u, v): v > 0 — к зрителю
+    s11m6: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 62, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
+      const SV = 10, p = (u, v) => [r2(CX + u * Rx - (v + SV) * Fx), r2(CZ + u * Rz - (v + SV) * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const B = (t, u, v, w, d, h, da, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(A1 - (da || 0)), h }, ex || {});
+      const Cc = (t, u, v, r, h, ex) => Object.assign({ t }, q(u, v), { r, h }, ex || {});
+      const pr = (k, u, v, da, ex) => Object.assign({ k }, q(u, v), da == null ? {} : { a: r2(A1 - da) }, ex || {});
+      const V = Math.PI / 2, fence = [], props = [];
+      for (const s of [-1, 1]) { const P0 = [7.6, 22, 36, 50]; for (let k = 0; k < P0.length; k++) { fence.push(B('gpil', s * P0[k], 20, 1.6, 1.6, 1, 0)); if (k + 1 < P0.length) { const a = P0[k] + 0.8, b = P0[k + 1] - 0.8; fence.push(B('ironfence', s * (a + b) / 2, 20, r2(b - a + 0.1), 0.6, 1, 0)); } } }
+      for (let u = -56; u < 56; u += 16) for (let v = -18; v < 18; v += 9) props.push(pr('pavers', u + 8, v + 4.5, 0, { w: 16.05, d: 9.05, puddles: 1 }));
+      for (let u = -64; u < 64; u += 12) props.push(pr('lanes', u + 6, 31, 0, { w: 12 }));
+      for (const [u, v] of [[-12, -18], [12, -18], [-34, -14], [34, -14], [-34, 12], [34, 12], [-14, 12], [14, 12]]) props.push(pr('lamp', u, v, u < 0 ? 0 : Math.PI));
+      for (const [u, v] of [[-14, 27], [14, 27], [-36, 27], [36, 27]]) props.push(pr('clamp', u, v, -V));
+      for (const [u, v, w, d] of [[-24, -7, 11, 5], [-28, 6, 9, 5], [24, -6, 11, 5], [28, 7, 9, 5]]) props.push(pr('flowerbed', u, v, 0, { w, d }));
+      for (const [u, v, da] of [[-24, -3.6, 0], [24, -2.6, 0], [-17, 8, V], [33, 2, V]]) props.push(pr('bench', u, v, da));
+      for (const [u, v] of [[-42, -10], [-40, 9], [42, -6], [44, 10], [-20, 32], [24, 36], [-44, 30]]) props.push(pr('deadtree', u, v, 0));
+      for (const [u, v] of [[-46, 18], [-44, 36], [44, 24], [40, 42], [-8, 40], [30, 26]]) props.push(pr('rubble', u, v, 0));
+      for (const [u, v, r] of [[16, 2, 2.0], [-6, 36, 1.8], [26, 40, 2.2]]) props.push(pr('crater', u, v, 0, { r }));
+      return { W: 130, H: 84, look: { flatPl: 1, ground: ['#6e6a66', '#64605c', '#76726c'], grass: '#4a5a34', road: '#6a6660', sky: '#9a8890', fog: '#86797c', city: 1 }, softRoads: 0.8, cover: ['crates', 'bags'], dirt: 0, noDeco: 1, noFence: 1, noRouteExt: 1,
+        hills: [], plates: [], relief: 0,
+        routes: [[p(0, 42), p(-2, 32), p(-3, 22), p(-12, 10), p(-16, -4), p(-9, -15)], [p(0, 42), p(2, 32), p(3, 22), p(12, 9), p(9, -4), p(8, -15)]],
+        plazas: [Object.assign(q(-9, -15), { r: 3 }), Object.assign(q(8, -15), { r: 3 }), Object.assign(q(0, 38), { r: 4 })],
+        lm: Object.assign({ k: 'skyscraper' }, q(-60, -120)),
+        obs: fence.concat([
+          B('prefect', 0, -37, 34, 18, 1, 0), B('palwing', -34, -37, 34, 14, 1, 0, { dmg: -1 }), B('palwing', 34, -37, 34, 14, 1, 0),
+          B('lion', -17.5, -21, 2.8, 3.4, 1, 0), B('lion', 17.5, -21, 2.8, 3.4, 1, 0), Cc('fountain', 0, -2, 6.5, 1),
+          B('bags', -4, -11.5, 4.5, 1.2, 0, 0), B('bags', 4.5, -11.5, 4.5, 1.2, 0, 0), B('bags', -22, -14, 4, 1.2, 0, 0.1), B('bags', 21, -14, 4, 1.2, 0, -0.1),
+          B('bags', -6, 9, 4, 1.2, 0, 0.2), B('jbarr', 18, 12, 3, 0.8, 1, 0.3), B('bags', 16, 14.4, 3.4, 1.2, 0, 0.3),
+          B('bags', -11, 23, 4, 1.2, 0, 0), B('bags', 11, 23, 4, 1.2, 0, 0),
+          B('apc', 21, -4, 7, 2.8, 1, Math.PI + 0.25), B('hedge', 18, 6, 1.6, 1.6, 0, 0.3), B('hedge', 26, 14, 1.6, 1.6, 0, 1.1), B('hedge', 30, -12, 1.6, 1.6, 0, 0.6), B('hedge', -30, 14, 1.6, 1.6, 0, 0.4),
+          B('ybus', 38, 31, 11.5, 2.6, 1, 0.15, { burnt: 1 }), B('carwreck', -26, 33, 4.4, 1.9, 1, 0.4), B('carwreck', 20, 40, 4.4, 1.9, 1, -0.3), B('carwreck', -40, 40, 4.4, 1.9, 1, 0.1),
+          B('rblock', -58, -10, 22, 12, 1, V, { sh: 2 }), B('rblock', -52, 32, 20, 12, 1, 0, { sh: 1 }), B('rblock', 58, -6, 22, 12, 1, -V, { sh: 3 }), B('rblock', 56, 30, 18, 12, 1, 0, { sh: 0 })]),
+        props: props.concat([pr('gstair', 0, -22.5, Math.PI, { w: 30, d: 8 }), pr('igate', 0, 20, 0, { w: 13.6, open: -1.45 }), pr('flagpole', -30, 15, 0), pr('flagpole', 30, 15, 0), pr('flagpole', -26, -19, 0, { h: 10 }), pr('flagpole', 26, -19, 0, { h: 10 }),
+          pr('lot', 0, 35, 0, { w: 160, d: 22 }), pr('fire', 38, 31, 0), pr('fire', -58, -6, 0)])
+      };
+    })(),
+    // гл. 12, миссия 1: внешний периметр цитадели (по картинке) — стена v −30 через всю карту, ворота u −5..13, башни; колючка v −24 / −14 с проходами u −22..−16 и 6..12,
+    // надолбы v −19, траншея v −4 с разрывами, дот, вышки; поле воронок, развалины КПП (−8, 18), подбитая техника. Кадр p(u, v): v > 0 — к зрителю
+    s12m1: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 62, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
+      const SV = 8, p = (u, v) => [r2(CX + u * Rx - (v + SV) * Fx), r2(CZ + u * Rz - (v + SV) * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const B = (t, u, v, w, d, h, da, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(A1 - (da || 0)), h }, ex || {});
+      const Cc = (t, u, v, r, h, ex) => Object.assign({ t }, q(u, v), { r, h }, ex || {});
+      const pr = (k, u, v, da, ex) => Object.assign({ k }, q(u, v), da == null ? {} : { a: r2(A1 - da) }, ex || {});
+      const wall = [], props = [], gapR = u => (u > -23 && u < -15) || (u > 5 && u < 13);
+      const run = (a, b, rust) => { const N = Math.max(1, Math.round((b - a) / 16)), L = (b - a) / N; for (let k = 0; k < N; k++) wall.push(B('citwall', r2(a + (k + 0.5) * L), -30, r2(L + 0.06), 3, 1, 0, rust && k === 0 ? { rust: 1 } : {})); };
+      run(-84, -5); run(13, 84, 1); wall.push(B('citgate', 4, -30, 18, 3.6, 1, 0)); for (const u of [-48, -22, 30, 56]) wall.push(B('cittower', u, -29.6, 6, 6.6, 1, 0));
+      for (const v of [-24, -14]) for (let u = -60; u < 60; u += 6) if (!gapR(u + 3)) props.push(pr('wire', u + 3, v, 0, { w: 6 }));
+      for (let u = -58; u <= 58; u += 3.2) if (!gapR(u)) props.push(pr('teeth', u, -19 + ((u / 3.2 | 0) % 2) * 1.2, 0));
+      for (const [u, v, r] of [[-30, 22, 2.6], [-8, 30, 2.2], [16, 34, 3.0], [-40, 30, 2.0], [24, 10, 2.4], [-28, 8, 2.2], [8, 2, 1.8], [36, 16, 2.6], [-2, 40, 2.0], [-36, -8, 1.6], [26, -12, 1.8]]) props.push(pr('crater', u, v, 0, { r }));
+      for (const [u, v, r] of [[-22, 26, 1.4], [-6, 26, 1.2], [14, 30, 1.6], [26, 8, 1.2], [-30, 12, 1.0], [6, 36, 1.4]]) props.push(pr('puddle', u, v, 0, { r }));
+      for (const [u, v] of [[-44, 24], [-48, 40], [-36, 36], [40, 30], [44, 44], [-20, 44], [20, 46], [48, 8], [-50, 4]]) props.push(pr('deadtree', u, v, 0));
+      for (const [u, v] of [[16, 12], [10, 20], [-14, 20]]) props.push(pr('rubble', u, v, 0));
+      return { W: 130, H: 84, look: { ground: ['#5e5448', '#544b40', '#675c4e'], grass: '#5a5240', road: '#4e4436', city: 1, noGrass: 1 }, softRoads: 1.4, cover: ['bags', 'crates'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1,
+        hills: [], plates: [], relief: 0.4,
+        trenches: [[p(-52, -5), p(-42, -3.5), p(-34, -5), p(-26, -4)], [p(-12, -4), p(-6, -5.5), p(-1, -4)], [p(15, -4), p(24, -5.5), p(32, -3.5), p(42, -5)]],
+        routes: [[p(-26, 40), p(-24, 32), p(-18, 20), p(-19, 6), p(-19, -8), p(-19, -18), p(-16, -24)], [p(-26, 40), p(-16, 33), p(-4, 22), p(2, 10), p(6, -6), p(9, -16), p(6, -24)]],
+        plazas: [Object.assign(q(-16, -24), { r: 3 }), Object.assign(q(6, -24), { r: 3 }), Object.assign(q(-26, 38), { r: 4 })],
+        lm: Object.assign({ k: 'tower' }, q(10, -130)),
+        obs: wall.concat([
+          B('pillbox', 30, -8, 5, 4, 1, 0), B('wtower', -40, -10, 3.4, 3.4, 1, 0), B('wtower', 44, -2, 3.4, 3.4, 1, 0), B('bags', 26, -5, 4, 1.2, 0, 0), B('bags', -34, -1, 4, 1.2, 0, 0.1),
+          B('hedge', -30, -17, 1.6, 1.6, 0, 0.4), B('hedge', -8, -16, 1.6, 1.6, 0, 1.0), B('hedge', 20, -17, 1.6, 1.6, 0, 0.2), B('hedge', 36, -16, 1.6, 1.6, 0, 0.8), B('hedge', -46, -15, 1.6, 1.6, 0, 0.6),
+          B('booth', -11, 19, 2.4, 2.4, 1, 0.1), B('jbarr', -14, 14, 3, 0.8, 1, 0.3), B('jbarr', 7, 21, 3, 0.8, 1, -0.2), B('ruin', 14, 16, 10, 7, 1, 0.05),
+          B('tankwreck', 30, 24, 7, 3.4, 1, 0.35), B('truck', 36, 38, 7, 2.6, 1, -0.3, { burnt: 1 }), B('apcwreck', -40, 14, 7, 3, 1, 0.6),
+          Cc('rocks', -48, 30, 1.4, 0), Cc('rocks', 24, 40, 1.2, 0), Cc('rocks', -8, 44, 1.3, 0), Cc('barrels', 2, -9, 1.0, 0)]),
+        props: props.concat([pr('barrier', -6, 18, 0.1, { w: 6, up: 1 }), pr('fire', 30, 24, 0)])
+      };
+    })(),
+    // гл. 12, миссия 2: «Пушечный двор» (по картинке) — артиллерийский двор цитадели: стена с казематами v −34, четыре гаубицы в капонирах,
+    // обвалованные погреба слева/справа, узкоколейка с вагонетками, тягач, маскосети, мачта и прожектор; снизу — каменные брустверы вдоль дороги. v > 0 — к зрителю
+    s12m2: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 62, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
+      const SV = 6, p = (u, v) => [r2(CX + u * Rx - (v + SV) * Fx), r2(CZ + u * Rz - (v + SV) * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const B = (t, u, v, w, d, h, da, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(A1 - (da || 0)), h }, ex || {});
+      const Cc = (t, u, v, r, h, ex) => Object.assign({ t }, q(u, v), { r, h }, ex || {});
+      const pr = (k, u, v, da, ex) => Object.assign({ k }, q(u, v), da == null ? {} : { a: r2(A1 - da) }, ex || {});
+      const SW = (u0, v0, u1, v1) => { const L = Math.hypot(u1 - u0, v1 - v0); return B('mwall', r2((u0 + u1) / 2), r2((v0 + v1) / 2), r2(L + 1.4), 1.6, 1, r2(-Math.atan2(v1 - v0, u1 - u0))); };
+      const wall = [], props = [];
+      { const N = 10, a = -84, b = 84, L = (b - a) / N; for (let k = 0; k < N; k++) wall.push(B('citwall', r2(a + (k + 0.5) * L), -36, r2(L + 0.06), 3, 1, 0, k === 7 ? { rust: 1 } : {})); }
+      for (const u of [-40, 46]) wall.push(B('cittower', u, -35.6, 6, 6.6, 1, 0));
+      const track = [[-34, 14], [-24, 9], [-14, 5], [-4, 2], [6, -1], [16, -2]];   // узкоколейка: от левого погреба к центру двора
+      for (let k = 0; k + 1 < track.length; k++) { const [u0, v0] = track[k], [u1, v1] = track[k + 1]; props.push(pr('rails', r2((u0 + u1) / 2), r2((v0 + v1) / 2), r2(-Math.atan2(v1 - v0, u1 - u0)), { w: r2(Math.hypot(u1 - u0, v1 - v0) + 0.3) })); }
+      for (const k of [1, 3, 4]) { const [u0, v0] = track[k], [u1, v1] = track[k + 1]; props.push(pr('minecart', r2((u0 + u1) / 2), r2((v0 + v1) / 2), r2(-Math.atan2(v1 - v0, u1 - u0)))); }
+      for (const [u, v, da] of [[-22, -8, 0.2], [-2, -10, 0.1], [24, -6, -0.2], [-30, 20, 0.5], [36, 6, 0.3], [6, 10, 0.4], [-44, -4, 0.1], [40, -22, 0.2]]) props.push(pr('shells', u, v, da));
+      for (const [u, v, r] of [[-8, 18, 1.6], [12, 22, 1.4], [-18, 30, 1.2], [26, 12, 1.2]]) props.push(pr('puddle', u, v, 0, { r }));
+      return { W: 130, H: 84, look: { ground: ['#5e5648', '#544c40', '#685e50'], grass: '#5c5640', road: '#544a3c', noGrass: 1 }, softRoads: 1.6, cover: ['crates', 'bags'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1,
+        hills: [], plates: [], relief: 0.4,
+        routes: [[p(-40, 42), p(-30, 34), p(-18, 26), p(-6, 18), p(0, 8), p(-2, -6), p(-4, -18), p(-2, -28)], [p(-6, 18), p(10, 12), p(22, 2), p(26, -10), p(30, -26)]],
+        plazas: [Object.assign(q(-2, -28), { r: 3 }), Object.assign(q(30, -26), { r: 3 }), Object.assign(q(-40, 40), { r: 4 }), Object.assign(q(-26, -22), { r: 3 })],
+        lm: Object.assign({ k: 'fort' }, q(0, -130)),
+        obs: wall.concat([
+          B('bportal', -20, -32.4, 7, 3, 1, 0), B('bportal', 4, -32.4, 7, 3, 1, 0), B('bportal', 26, -32.4, 7, 3, 1, 0),
+          B('gunpit', -36, -18, 11, 11, 1, 2.9), B('gunpit', -14, -22, 11, 11, 1, 3.1), B('gunpit', 12, -20, 11, 11, 1, 3.2), B('gunpit', 36, -14, 11, 11, 1, 3.4),
+          B('igloo', -44, 10, 9, 10, 1, 0), B('igloo', 40, 18, 9, 10, 1, 0),
+          B('truck', 14, 4, 7, 2.6, 1, 0.35), B('camo', -22, -6, 8, 5.5, 1, 0.1), B('camo', 30, 2, 7, 5, 1, -0.1), B('camo', -50, -14, 6, 4.4, 1, 0.2),
+          B('mast', -52, -26, 1.4, 1.4, 1, 0), B('wtower', 52, -4, 3, 3, 1, 0, { beam: q(90, -70) }),
+          B('crates', -26, 4, 2.2, 1.2, 0, 0.3), B('crates', -10, -4, 2.2, 1.2, 0, 0.1), B('crates', 8, -8, 2.2, 1.2, 0, -0.2), B('crates', 24, 12, 2.2, 1.2, 0, 0.4), B('crates', 34, 22, 2.2, 1.2, 0, 0.1), B('crates', -32, 26, 2.2, 1.2, 0, 0.5),
+          B('crates', 20, -12, 2.2, 1.2, 0, 0.2), B('crates', -30, -10, 2.2, 1.2, 0, -0.1),
+          Cc('barrels', -38, 2, 0.9, 0), Cc('barrels', 30, -4, 0.8, 0), Cc('barrels', 8, -28, 0.8, 0),
+          SW(-56, 34, -44, 30), SW(-44, 30, -34, 24), SW(-34, 24, -22, 17),
+          SW(-12, 40, 0, 32), SW(0, 32, 10, 28), SW(16, 30, 28, 28), SW(28, 28, 40, 32), SW(40, 32, 54, 30),
+          Cc('rocks', 20, 42, 2.6, 1), Cc('rocks', 44, 40, 2.4, 1), Cc('rocks', -56, 44, 2.2, 1), Cc('rocks', 56, 22, 2.2, 1), Cc('rocks', -58, 16, 2.0, 1)]),
+        props: props.concat([pr('lantern', -20, -29), pr('lantern', 4, -29), pr('lantern', 26, -29), pr('lantern', -40, 4), pr('lantern', 40, 10), pr('lantern', 0, 2),
+          pr('drums', -6, -30), pr('sacks', 18, -26), pr('deadtree', -50, 26), pr('deadtree', 50, 36), pr('deadtree', -26, 44)])
+      };
+    })(),
+    // гл. 12, миссия 3: «Тронный зал» (по картинке) — зал без части крыши u −46..46 v −40..34: задняя стена со знамёнами и троном на возвышении (0, −32),
+    // окна по бокам (левая стена обломана), два ряда колонн u ±14, красная дорожка по оси, баррикады из столов и мешков, пулемётное гнездо у трона; вход — разбитые двери внизу слева. v > 0 — к зрителю
+    s12m3: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 62, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
+      const SV = 7, p = (u, v) => [r2(CX + u * Rx - (v + SV) * Fx), r2(CZ + u * Rz - (v + SV) * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const B = (t, u, v, w, d, h, da, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(A1 - (da || 0)), h }, ex || {});
+      const Cc = (t, u, v, r, h, ex) => Object.assign({ t }, q(u, v), { r, h }, ex || {});
+      const pr = (k, u, v, da, ex) => Object.assign({ k }, q(u, v), da == null ? {} : { a: r2(A1 - da) }, ex || {});
+      const V = Math.PI / 2, walls = [], props = [];
+      for (let k = 0; k < 6; k++) walls.push(B('pwall', r2(-48 + (k + 0.5) * 16), -41, 16.06, 1.4, 1, 0, { hh: 11, ban: 1 }));
+      for (const [s, v0, v1] of [[-1, -41, -14], [-1, -14, 13], [-1, 13, 35], [1, -41, -14], [1, -14, 13], [1, 13, 35]]) walls.push(B('pwall', s * 47.3, r2((v0 + v1) / 2), r2(v1 - v0 + 0.06), 1.4, 1, s < 0 ? V : -V, { hh: 11, win: 1, broken: s < 0 && v0 > -20 ? 1 : 0 }));
+      for (const [u0, u1] of [[-48, -6], [6, 48]]) { const N = Math.max(1, Math.round((u1 - u0) / 14)), L = (u1 - u0) / N; for (let k = 0; k < N; k++) walls.push(B('pwall', r2(u0 + (k + 0.5) * L), 35, r2(L + 0.06), 1.4, 1, Math.PI, { hh: 2.4, broken: 1 })); }
+      for (const v of [-26, -14, -2, 10, 22]) for (const s of [-1, 1]) walls.push(Cc('mcol', s * 15, v, 1.3, 1));
+      for (const v of [-20, -8, 4, 16]) props.push(pr('chand', 0, v, 0));
+      for (const [u, v] of [[-38, 0], [-40, 12], [-30, 26], [-22, 30], [30, 30], [20, 26], [-36, -20], [8, 28], [-18, -4]]) props.push(pr('rubble', u, v, 0));
+      for (const [u, v, da] of [[-6, 12, 0.3], [24, -4, -0.2], [-26, 6, 0.5], [22, 16, 0.1], [-8, -20, 0.2]]) props.push(pr('table', u, v, da));
+      return { W: 130, H: 84, look: { decid: 0, noGrass: 1, city: 1, flatPl: 1, ground: ['#5a524a', '#524a42', '#625a50'], grass: '#5a524a', road: '#5a524a' }, softRoads: 0.01, cover: ['bags', 'crates'], dirt: 0, noDeco: 1, noFence: 1, noRouteExt: 1,
+        hills: [], plates: [], relief: 0,
+        routes: [[p(0, 50), p(0, 38), p(-8, 26), p(-4, 14), p(-3, 0), p(-4, -12), p(-4, -24)], [p(-8, 26), p(6, 18), p(8, 4), p(8, -10), p(5, -24)]],
+        plazas: [Object.assign(q(-4, -24), { r: 3 }), Object.assign(q(5, -24), { r: 3 }), Object.assign(q(0, 46), { r: 3 }), Object.assign(q(30, -14), { r: 3 })],
+        lm: Object.assign({ k: 'palace' }, q(0, -130)),
+        obs: walls.concat([
+          B('throne', 0, -36, 14, 8, 1, 0), B('lion', -9.5, -33, 2.8, 3.4, 1, 0), B('lion', 9.5, -33, 2.8, 3.4, 1, 0),
+          B('mgnest', 3, -27, 3.6, 3.6, 1, 0), B('bags', -6, -27, 5.6, 1.8, 0, 0), B('bags', 9, -26, 5.6, 1.8, 0, 0.1),
+          B('bags', -8, 8, 5.6, 1.8, 0, 0.3), B('bags', 22, -6, 5.6, 1.8, 0, -0.2), B('bags', -26, 2, 5.6, 1.8, 0, 0.5), B('bags', 24, 14, 5.6, 1.8, 0, 0.1), B('bags', 8, -12, 5.6, 1.8, 0, 0),
+          B('bags', -22, 18, 5.6, 1.8, 0, 0.2), B('bags', 30, 4, 5.6, 1.8, 0, -0.4),
+          B('crates', -24, -26, 3.2, 2.2, 0, 0.1), B('crates', 22, -28, 3.2, 2.2, 0, -0.2), B('crates', 36, 22, 3.2, 2.2, 0, 0.3), B('crates', -36, 8, 3.2, 2.2, 0, 0.4), B('crates', 30, -22, 3.2, 2.2, 0, 0),
+          Cc('rocks', -34, 22, 1.6, 0), Cc('rocks', -40, -4, 1.4, 0)]),
+        props: props.concat([pr('chkfloor', 0, -3, 0, { w: 94, d: 76, t: 2.5 }), pr('rcarpet', 0, 0, V, { w: 64, d: 4.6, plain: 1 }),
+          pr('flamp', -20, -36), pr('flamp', 20, -36), pr('lantern', -30, -10), pr('lantern', 30, 8), pr('sacks', 14, -30), pr('drums', -40, 26)])
+      };
+    })(),
+    // гл. 12, миссия 4: «Казематы» (по картинке) — подземный бетонный комплекс без потолка u −48..48 v −40..36: пролом внизу (u −4..6), главный коридор вверх,
+    // поперечный коридор v −6..8 с узкоколейкой; слева снизу арсенал, справа снизу казематы с пулемётами у амбразур; сверху генераторная, командный каземат с картой, выбитая стена справа. v > 0 — к зрителю
+    s12m4: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 62, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
+      const SV = 4, p = (u, v) => [r2(CX + u * Rx - (v + SV) * Fx), r2(CZ + u * Rz - (v + SV) * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const B = (t, u, v, w, d, h, da, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(A1 - (da || 0)), h }, ex || {});
+      const Cc = (t, u, v, r, h, ex) => Object.assign({ t }, q(u, v), { r, h }, ex || {});
+      const pr = (k, u, v, da, ex) => Object.assign({ k }, q(u, v), da == null ? {} : { a: r2(A1 - da) }, ex || {});
+      const V = Math.PI / 2, T = 1.4, walls = [], props = [];
+      const H = (v, u0, u1, pp) => walls.push(B('lwall', r2((u0 + u1) / 2), v, r2(u1 - u0 + T), T, 1, 0, pp ? { pipes: pp } : {}));     // стена вдоль u
+      const Vw = (u, v0, v1, pp) => walls.push(B('lwall', u, r2((v0 + v1) / 2), r2(v1 - v0 + T), T, 1, V, pp ? { pipes: pp } : {}));   // стена вдоль v
+      H(-40, -48, 48, 1); H(36, -48, -4, -1); H(36, 6, 48, -1); Vw(-48, -40, 36, 1); Vw(48, -40, 36, -1);           // периметр, пролом внизу u −4..6
+      H(-6, -48, -36); H(-6, -28, -6); H(-6, 6, 26); H(-6, 34, 48);                                                  // верхний ряд: двери u −36..−28, −6..6 (бронедверь выбита), 26..34
+      Vw(-18, -40, -6, 1); Vw(18, -40, -6, -1);
+      H(8, -48, -26, -1); H(8, -18, -8, -1); H(8, 10, 28, -1); H(8, 36, 48, -1);                                     // нижний ряд: двери u −26..−18 (арсенал), 28..36 (казематы)
+      Vw(-8, 8, 18, 1); Vw(-8, 26, 36, 1); Vw(10, 8, 22, -1); Vw(10, 30, 36, -1);                                    // главный коридор: боковые двери v 18..26 и 22..30
+      Vw(30, 18, 36, 0);                                                                                             // перегородка в казематах
+      const track = [[-40, 1], [-24, 1], [-8, 1], [4, 2], [12, 6], [16, 14], [18, 24]];
+      for (let k = 0; k + 1 < track.length; k++) { const [u0, v0] = track[k], [u1, v1] = track[k + 1]; props.push(pr('rails', r2((u0 + u1) / 2), r2((v0 + v1) / 2), r2(-Math.atan2(v1 - v0, u1 - u0)), { w: r2(Math.hypot(u1 - u0, v1 - v0) + 0.3) })); }
+      for (const k of [1, 4]) { const [u0, v0] = track[k], [u1, v1] = track[k + 1]; props.push(pr('minecart', r2((u0 + u1) / 2), r2((v0 + v1) / 2), r2(-Math.atan2(v1 - v0, u1 - u0)))); }
+      for (const [u, v, r] of [[-2, 14, 1.6], [4, 28, 1.2], [-12, -2, 1.4], [24, 2, 1.8], [-36, 4, 1.2], [6, -14, 1.2], [36, -24, 1.4], [-30, 22, 1.0]]) props.push(pr('puddle', u, v, 0, { r }));
+      for (const [u, v] of [[-2, 38], [6, 38], [2, 33], [30, -8], [33, -10], [0, -8]]) props.push(pr('rubble', u, v, 0));
+      for (const [u, v, da] of [[-40, -39.2, 0], [-10, -39.2, 0], [10, -39.2, 0], [40, -39.2, 0], [-30, -6.8, 0], [-14, -6.8, 0], [14, -6.8, 0], [40, -6.8, 0], [-36, 8.8, Math.PI], [-12, 8.8, Math.PI], [20, 8.8, Math.PI], [42, 8.8, Math.PI],
+        [-7.2, 12, -V], [-7.2, 32, -V], [9.2, 14, V], [9.2, 33, V], [-47.2, 22, -V], [47.2, 22, V], [-47.2, -24, -V], [47.2, -22, V]]) props.push(pr('wlamp', u, v, da));
+      for (const [u, v, da] of [[-40, 14, 0], [-34, 14, 0.1], [-44, 22, V], [-40, 30, 0.2], [-30, 32, 0], [-20, 30, 0.3], [-14, 14, 0]]) props.push(pr('shells', u, v, da));
+      return { W: 130, H: 84, look: { decid: 0, noGrass: 1, ground: ['#34322e', '#3a3833', '#2e2c29'], grass: '#34322e', road: '#34322e' }, softRoads: 0.01, cover: ['bags', 'crates'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1,
+        hills: [], plates: [], relief: 0,
+        routes: [[p(1, 46), p(1, 30), p(1, 14), p(0, 1), p(0, -10), p(0, -24)], [p(0, 1), p(-22, 1), p(-32, -2), p(-32, -12), p(-32, -24)], [p(0, 1), p(22, 1), p(30, -2), p(30, -12), p(34, -24)]],
+        plazas: [Object.assign(q(0, -24), { r: 3 }), Object.assign(q(-32, -24), { r: 3 }), Object.assign(q(34, -24), { r: 3 }), Object.assign(q(1, 44), { r: 3 }), Object.assign(q(-30, 22), { r: 3 }), Object.assign(q(38, 22), { r: 3 })],
+        lm: Object.assign({ k: 'bunker' }, q(0, -130)),
+        obs: walls.concat([
+          B('rockmass', 0, -52, 130, 22, 1, 0, { hh: 6 }), B('rockmass', -62, -2, 26, 80, 1, 0), B('rockmass', 62, -2, 26, 80, 1, 0),
+          B('rockmass', -36, 46, 42, 16, 1, 0), B('rockmass', 38, 46, 42, 16, 1, 0),
+          B('bigen', -36, -28, 5, 2.4, 1, 0), B('bigen', -28, -20, 5, 2.4, 1, V), B('wunit', -44, -14, 4, 2.4, 1, V),
+          B('odesk', 0, -30, 6, 3, 1, 0), B('lcab', -12, -37, 2.4, 1, 1, 0), B('lcab', -8, -37, 2.4, 1, 1, 0), B('lcab', 12, -37, 2.4, 1, 1, 0),
+          B('bportal', 40, -37.6, 7, 3, 1, 0), B('cage', 22, 22, 7.6, 0.4, 1, V), B('cage', 26, 18.6, 8, 0.4, 1, 0, { broken: 1, side: 1 }),
+          B('mgnest', 38, 14, 3.6, 3.6, 1, 0.2), B('mgnest', 42, 28, 3.6, 3.6, 1, -0.3), B('bags', 38, 20, 5, 1.6, 0, 0), B('bags', 40, 33, 6, 1.6, 0, 0),
+          B('crates', -42, 12, 3, 2, 0, 0), B('crates', -36, 20, 3, 2, 0, 0.2), B('crates', -24, 24, 3, 2, 0, 0), B('crates', -42, 32, 3, 2, 0, 0.1), B('crates', -16, 32, 3, 2, 0, 0.3),
+          B('crates', 14, -12, 2.6, 1.6, 0, 0.2), B('crates', 24, -26, 2.6, 1.6, 0, 0), B('crates', -10, -18, 2.6, 1.6, 0, 0.1), B('crates', 12, 30, 2.6, 1.6, 0, 0.2),
+          B('bags', -2, -4, 5, 1.6, 0, 0), B('bags', 4, 20, 4, 1.6, 0, 0.1), B('bags', -30, -2, 4, 1.6, 0, V), B('bags', 26, 4, 4, 1.6, 0, V),
+          Cc('barrels', 6, 12, 0.9, 0), Cc('barrels', -4, 26, 0.9, 0), Cc('barrels', -40, -10, 0.9, 0), Cc('barrels', 44, -2, 0.9, 0), Cc('barrels', -14, -30, 0.8, 0)]),
+        props: props.concat([pr('lfloor', 0, -2, 0, { w: 96, d: 76 }), pr('drums', 16, -32), pr('sacks', -44, 4), pr('redlamp', -3, -7), pr('redlamp', 3, -7)])
+      };
+    })(),
+    // гл. 12, миссия 5: «Личная гвардия» (по картинке) — внутренний двор цитадели u −50..50 v −40..34: вверху главный корпус с колоннадой и парадной лестницей,
+    // в центре памятник с клумбами, по бокам флагштоки, бронемашины гвардии, гнёзда из мешков и блоков; стены с башнями, внизу выбитые ворота u −8..8. v > 0 — к зрителю
+    s12m5: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 62, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
+      const SV = 5, p = (u, v) => [r2(CX + u * Rx - (v + SV) * Fx), r2(CZ + u * Rz - (v + SV) * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const B = (t, u, v, w, d, h, da, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(A1 - (da || 0)), h }, ex || {});
+      const Cc = (t, u, v, r, h, ex) => Object.assign({ t }, q(u, v), { r, h }, ex || {});
+      const pr = (k, u, v, da, ex) => Object.assign({ k }, q(u, v), da == null ? {} : { a: r2(A1 - da) }, ex || {});
+      const V = Math.PI / 2, walls = [], props = [];
+      const run = (v, u0, u1) => { const N = Math.max(1, Math.round((u1 - u0) / 14)), L = (u1 - u0) / N; for (let k = 0; k < N; k++) walls.push(B('mwall', r2(u0 + (k + 0.5) * L), v, r2(L + 0.06), 2.4, 1, 0)); };
+      const side = (u, s) => { const N = 5, v0 = -36, v1 = 30, L = (v1 - v0) / N; for (let k = 0; k < N; k++) walls.push(B('citwall', u, r2(v0 + (k + 0.5) * L), r2(L + 0.06), 3, 1, -s * V)); };
+      run(30, -48, -7); run(30, 7, 48); side(-48, 1); side(48, -1);
+      for (const [u, v] of [[-48, 30], [48, 30], [-48, -12], [48, -12]]) walls.push(B('cittower', u, v, 6, 6.6, 1, 0));
+      for (const [u, v] of [[-44, -24], [-40, -20], [-36, -16], [-32, -12], [-28, -8], [38, -24], [38, -18], [40, -12], [40, -6], [40, 0]]) props.push(pr('flagpole', u, v, 0, { h: 12 }));
+      for (const [u, v, w, d] of [[-7, -2, 4, 6], [7, -2, 4, 6], [0, 5, 10, 3]]) props.push(pr('flowerbed', u, v, 0, { w, d }));
+      for (const [u, v] of [[-14, -26], [14, -26], [-6, 24], [6, 24], [-30, 22], [32, 22]]) props.push(pr('lantern', u, v));
+      for (const [u, v] of [[-2, 33], [4, 34], [-6, 29], [7, 28], [9, 32], [-9, 32]]) props.push(pr('rubble', u, v, 0));
+      for (const [u, v, r] of [[-12, 14, 1.6], [16, 18, 1.4], [-24, -2, 1.2], [32, 2, 1.8], [0, 18, 1.2], [-36, 12, 1.4], [38, -14, 1.2]]) props.push(pr('puddle', u, v, 0, { r }));
+      return { W: 130, H: 84, look: { ground: ['#6a6864', '#62605c', '#706e68'], grass: '#5e5c58', road: '#66645e', city: 1, noGrass: 1 }, softRoads: 0.01, cover: ['bags', 'crates'], dirt: 0, noDeco: 1, noFence: 1, noRouteExt: 1,
+        hills: [], plates: [], relief: 0,
+        routes: [[p(0, 42), p(0, 26), p(-6, 20), p(-18, 10), p(-24, -8), p(-22, -22)], [p(0, 26), p(8, 20), p(20, 12), p(24, -6), p(22, -22)]],
+        plazas: [Object.assign(q(-22, -22), { r: 3 }), Object.assign(q(22, -22), { r: 3 }), Object.assign(q(0, 40), { r: 3 }), Object.assign(q(-34, 8), { r: 3 }), Object.assign(q(36, 10), { r: 3 })],
+        lm: Object.assign({ k: 'citadel' }, q(0, -130)),
+        obs: walls.concat([
+          B('minist', 0, -42, 52, 14, 1, 0), B('leader', 0, -8, 12, 11, 1, 0),
+          B('apc', -32, -18, 7, 3.2, 1, -0.25, { black: 1 }), B('apc', 32, -10, 7.4, 3.4, 1, 0.2),
+          B('mgnest', -32, 2, 3.6, 3.6, 1, 0.3), B('mgnest', 34, 14, 3.6, 3.6, 1, -0.3), B('mgnest', -6, -20, 3.6, 3.6, 1, 0),
+          B('bags', -28, 4, 5, 1.6, 0, 0.3), B('bags', 30, 16, 5, 1.6, 0, -0.2), B('bags', -11, -16, 4, 1.6, 0, 0.3), B('bags', 12, -20, 5, 1.6, 0, 0),
+          B('jbarr', -38, 4, 6, 1, 0, 0.2), B('jbarr', 40, 12, 6, 1, 0, -0.2), B('jbarr', -18, -18, 4, 1, 0, 0), B('jbarr', 20, -18, 6, 1, 0, 0), B('jbarr', 4, 16, 6, 1, 0, 0.1), B('jbarr', -14, 26, 5, 1, 0, -0.2),
+          B('crates', -40, -14, 2.6, 1.6, 0, 0.2), B('crates', 40, 26, 2.6, 1.6, 0, 0), B('crates', -44, 26, 2.6, 1.6, 0, 0.3), B('crates', 18, 28, 2.6, 1.6, 0, 0.1),
+          B('slight', -44, 26, 1.4, 1.4, 1, 0, { beam: q(-90, 80) }), B('slight', 44, 26, 1.4, 1.4, 1, 0, { beam: q(90, 80) }), B('slight', -24, -28, 1.4, 1.4, 1, 0, { beam: q(-60, 90) }), B('slight', 26, -28, 1.4, 1.4, 1, 0, { beam: q(60, 90) })]),
+        props: props.concat([pr('gstair', 0, -31.5, 0, { w: 34, d: 6 }), pr('sacks', -42, -4), pr('drums', 44, 20)])
+      };
+    })(),
+    // гл. 12, миссия 6: «Генерал Корвин» (по картинке) — верхний бастион цитадели u −50..50 v −38..22 за зубчатым парапетом: вверху командный бункер генерала,
+    // слева вертолётная площадка с подбитым вертолётом, справа зенитка; разбитые доты, мешки, ежи, воронки, пожары; снизу по пандусу (u −6..6, v 22..46) поднимается отряд. v > 0 — к зрителю
+    s12m6: (() => {
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 62, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
+      const SV = 4, p = (u, v) => [r2(CX + u * Rx - (v + SV) * Fx), r2(CZ + u * Rz - (v + SV) * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const B = (t, u, v, w, d, h, da, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(A1 - (da || 0)), h }, ex || {});
+      const Cc = (t, u, v, r, h, ex) => Object.assign({ t }, q(u, v), { r, h }, ex || {});
+      const pr = (k, u, v, da, ex) => Object.assign({ k }, q(u, v), da == null ? {} : { a: r2(A1 - da) }, ex || {});
+      const V = Math.PI / 2, walls = [], props = [];
+      const H = (v, u0, u1, da) => { const N = Math.max(1, Math.round((u1 - u0) / 12)), L = (u1 - u0) / N; for (let k = 0; k < N; k++) walls.push(B('mwall', r2(u0 + (k + 0.5) * L), v, r2(L + 0.06), 1.8, 1, da || 0)); };
+      const Vw = (u, v0, v1, s) => { const N = Math.max(1, Math.round((v1 - v0) / 12)), L = (v1 - v0) / N; for (let k = 0; k < N; k++) walls.push(B('mwall', u, r2(v0 + (k + 0.5) * L), r2(L + 0.06), 1.8, 1, s * V)); };
+      H(-38, -51, 51, Math.PI); H(22, -51, -6.9); H(22, 6.9, 51); Vw(-51, -38, 22, 1); Vw(51, -38, 22, -1);   // парапет бастиона, проход пандуса u −6..6
+      Vw(-6.9, 22, 48, 1); Vw(6.9, 22, 48, -1);                                                               // стенки пандуса
+      for (const [u, v, r] of [[-6, -4, 2.2], [18, -12, 1.8], [-34, 10, 1.6], [24, 14, 1.4], [6, 10, 1.6], [-16, -24, 1.4], [38, 0, 1.6]]) props.push(pr('crater', u, v, 0, { r }));
+      for (const [u, v] of [[-28, -12], [24, -2], [36, 8], [-40, -26], [26, -30], [-60, 30], [60, 26], [-48, 40], [52, 44]]) props.push(pr('fire', u, v));
+      for (const [u, v, da] of [[-24, 12, 0.3], [-12, 16, 0.8], [12, 16, -0.4], [24, 10, 0.5], [40, 12, 0.2], [-36, -2, 0.6], [30, -6, 0.1], [-14, -12, 0.4]]) props.push(pr('czech', u, v, da));
+      for (const [u, v] of [[-4, 30], [4, 38], [-3, 44], [3, 26]]) props.push(pr('lantern', u, v));
+      return { W: 130, H: 84, look: { ground: ['#6a5c4e', '#625548', '#726454'], grass: '#5e5244', road: '#5e5448', city: 1, noGrass: 1 }, softRoads: 0.01, cover: ['bags', 'crates'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1,
+        hills: [], plates: [], relief: 0,
+        routes: [[p(0, 44), p(0, 30), p(0, 18), p(-10, 8), p(-14, -6), p(-10, -14)], [p(0, 18), p(12, 8), p(16, -6), p(12, -14)]],
+        plazas: [Object.assign(q(-10, -14), { r: 3 }), Object.assign(q(12, -14), { r: 3 }), Object.assign(q(0, 42), { r: 3 }), Object.assign(q(-32, 6), { r: 3 }), Object.assign(q(34, -4), { r: 3 })],
+        lm: Object.assign({ k: 'citadel' }, q(0, -130)),
+        obs: walls.concat([
+          B('rockmass', -36, 36, 56, 26, 1, 0), B('rockmass', 36, 36, 56, 26, 1, 0), B('rockmass', -64, -8, 22, 64, 1, 0), B('rockmass', 64, -8, 22, 64, 1, 0), B('rockmass', 0, -50, 130, 20, 1, 0),
+          B('cbunker', 0, -29, 26, 13, 1, 0), B('heli', -30, -18, 16, 4, 1, 0.4), B('aapit', 32, -20, 8, 8, 1, 0),
+          B('pillbox', -27, 0, 8, 5, 1, 0.1), B('pillbox', 30, 4, 8, 5, 1, -0.1),
+          B('bags', -24, 16, 6, 1.6, 0, 0), B('bags', 24, 18, 6, 1.6, 0, 0), B('bags', -16, -18, 5, 1.6, 0, 0.2), B('bags', 18, -16, 5, 1.6, 0, 0), B('bags', 40, -6, 4, 1.6, 0, V), B('bags', -40, 4, 4, 1.6, 0, V),
+          B('jbarr', -2, -10, 4, 1, 0, 0.1), B('jbarr', 4, 4, 5, 1, 0, -0.2), B('jbarr', -30, 18, 4, 1, 0, 0.3),
+          B('crates', -12, -26, 2.6, 1.6, 0, 0.2), B('crates', 14, -26, 2.6, 1.6, 0, 0), B('crates', 42, -14, 2.6, 1.6, 0, 0.3), B('crates', -26, 8, 2.6, 1.6, 0, 0.1), B('crates', 18, 2, 2.6, 1.6, 0, 0.4),
+          B('wtower', -46, -32, 3, 3, 1, 0, { beam: q(-90, -80) }), B('wtower', 46, -30, 3, 3, 1, 0, { beam: q(90, -80) }),
+          Cc('barrels', 6, -20, 0.9, 0), Cc('barrels', -44, 14, 0.9, 0)]),
+        props: props.concat([pr('hpad', -30, -16, 0, { r: 9 }), pr('flagpole', 0, -37, 0, { h: 14 }), pr('sacks', 44, 16), pr('drums', -44, -16)])
       };
     })(),
     // гл. 2, миссия 5: ночной лагерь контрабандистов в лесу — частокол овалом, ворота со шлагбаумом, две вышки с прожекторами, костёр в центре
@@ -2421,7 +2710,8 @@
     if (HD && HD.dirt) M.dirt = 1;   // грунтовка без разметки
     if (HD && HD.backWall) M.backWall = HD.backWall;
     if (HD && HD.capPts) { M.capPts = HD.capPts; M.capSpawn = HD.capSpawn; }
-    if (HD && HD.festC) M.festC = HD.festC;   /* Битвы 2.0, «Узел связи»: где стоит узел (ворота) — с картинки */   /* Битвы 2.0, «Три высоты»: точки и места сторон с картинки */
+    if (HD && HD.festC) M.festC = HD.festC;
+    if (HD && HD.walk) M.walk = HD.walk;   /* 2026-12-06: где можно ходить (болотная переправа — мостки, насыпи, острова) */   /* Битвы 2.0, «Узел связи»: где стоит узел (ворота) — с картинки */   /* Битвы 2.0, «Три высоты»: точки и места сторон с картинки */
     if (HD && HD.canyon) M.canyon = HD.canyon;   // рельеф-каньон: { pts (мир), hw, h, edge }   // (depth — ширина ровной полосы перед стеной; по умолчанию до края карты)   // стена-задник: перед ней за краем ровно, горы только за ней
     const dRoute = (x, z) => { let b = 1e9; for (const rt of routes) for (let i = 0; i < rt.length; i += 2) { const d = Math.hypot(rt[i].x - x, rt[i].z - z); if (d < b) b = d; } return b; };
     const at = f => P[Math.max(0, Math.min(P.length - 1, Math.round(f * (P.length - 1))))];

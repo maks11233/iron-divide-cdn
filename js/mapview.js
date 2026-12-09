@@ -403,6 +403,13 @@ function carModel(R, L, Wd, o = {}) {
   return { P, lift: noWheels ? -0.25 : 0 };
 }
 // деревянный ящик с рейками по рёбрам
+/* вальмовая кровля L×D высотой H (конёк вдоль x); грани в обе стороны — без пропусков при любом обходе */
+function hipRoofGeo(L, D, H) {
+  const a = L / 2, b = D / 2, r = Math.max(0, a - b), A = [-a, 0, -b], B = [a, 0, -b], Cq = [a, 0, b], Dq = [-a, 0, b], R1 = [-r, H, 0], R2 = [r, H, 0], v = [];
+  const tri = (p, q, s) => { v.push(...p, ...q, ...s, ...p, ...s, ...q); };
+  tri(Dq, Cq, R2); tri(Dq, R2, R1); tri(B, A, R1); tri(B, R1, R2); tri(Cq, B, R2); tri(A, Dq, R1);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g;
+}
 function crate(P, sx, sy, sz, x, y, z, col, ry = 0) {
   const dk = C(col).multiplyScalar(0.7).getStyle(), t = 0.08, c = Math.cos(ry), s = Math.sin(ry);
   P.use('wood'); P.box(sx, sy, sz, x, y, z, col, ry);
@@ -2136,6 +2143,214 @@ function buildObstacle(o, R, look) {
     case 'bshelf': {   // книжный шкаф: полки с цветными корешками
       P.use('wood'); P.box(w, 2.2, d, 0, 0, 0, '#4a2e1e'); const bc = ['#6a2a22', '#2a3a5a', '#3a4a2a', '#7a6a4a', '#4a2a4a', '#8a7a5a']; for (let j = 0; j < 5; j++) { const y = 0.12 + j * 0.42; P.box(w - 0.1, 0.04, d - 0.04, 0, y, 0.02, '#3a2416');
         for (let x = -w / 2 + 0.12; x < w / 2 - 0.12; x += 0.09) if (R() < 0.85) P.box(0.07, 0.26 + R() * 0.08, d - 0.14, x, y + 0.04, 0.04, bc[(R() * 6) | 0]); } height = 2.2; break; }
+    case 'arsenal': {   // городской арсенал (+z — фасад): кирпичные казармы — крылья в 2 этажа с вальмовой кровлей, слуховыми окнами и трубами; центральный корпус в 3 этажа
+      // с рустом, арочными воротами и фронтоном; часовая башня с бельведером и шпилем; пробоины в кровле с обломками стропил
+      const hw = w / 2, hd = d / 2, rr = rng(((o.x * 7 + o.z * 11) | 0) + 3), BR = ['#8a4c38', '#7e4632', '#955640'], ST = '#b8ae9a', ST2 = '#a49a86', RF = '#5c6064', cw = Math.min(16, w * 0.26), Hw = 8.6, Hc = 12.4, RH = 3.6;
+      const win = (x, y, z, sz, wd, ht, arch) => { const k = rr(), c = k < 0.12 ? '#141416' : k < 0.2 ? '#c8a868' : '#2a3036';
+        P.use('rock'); P.box(wd + 0.4, 0.18, 0.3, x, y - 0.18, z + sz * 0.1, ST2); P.box(wd + 0.5, 0.4, 0.26, x, y + ht, z + sz * 0.08, ST2);
+        P.use('metal'); P.box(wd, ht, 0.08, x, y, z, c); if (arch) P.add(new THREE.CylinderGeometry(wd / 2, wd / 2, 0.08, 10, 1, false, Math.PI / 2, Math.PI), c, x, y + ht, z, 0, Math.PI / 2, 0);
+        if (k >= 0.12) { P.box(0.06, ht, 0.1, x, y, z + sz * 0.03, '#d8d0c0'); P.box(wd, 0.06, 0.1, x, y + ht * 0.62, z + sz * 0.03, '#d8d0c0'); } };
+      const hole = (x, y0, z0, th, s) => { P.add(new THREE.BoxGeometry(2.2 + rr() * 1.4, 0.06, 1.6 + rr()), '#16130f', x, y0, z0, 0, s * th, 0); P.use('wood'); for (let k = 0; k < 3; k++) P.add(new THREE.BoxGeometry(0.12, 0.12, 2.2), '#4a3a2a', x - 0.8 + k * 0.8, y0 + 0.1, z0, (rr() - 0.5) * 0.4, s * th + (rr() - 0.5) * 0.5, 0); P.use('metal'); };
+      for (const s of [-1, 1]) { const x0 = s * cw / 2, x1 = s * hw, L = Math.abs(x1 - x0), xc = (x0 + x1) / 2, xa = Math.min(x0, x1), xb = Math.max(x0, x1);
+        P.use('brick'); P.box(L, Hw, d, xc, 0, 0, BR[0]); for (let x = xa + 0.35; x <= xb; x += 4.4) for (const sz of [-1, 1]) P.box(0.7, Hw - 0.9, 0.22, x, 0.9, sz * (hd + 0.1), BR[1]);
+        P.use('rock'); P.box(L + 0.2, 0.9, d + 0.2, xc, 0, 0, '#6e6a62'); P.box(L + 0.3, 0.35, d + 0.3, xc, 4.2, 0, ST2); P.box(L + 0.6, 0.55, d + 0.6, xc, Hw - 0.55, 0, ST);
+        for (const sz of [-1, 1]) for (let x = xa + 2.55; x < xb - 1.2; x += 4.4) for (const y of [1.5, 5.0]) win(x, y, sz * (hd + 0.04), sz, 1.3, 2.3, y > 2);
+        for (const y of [1.5, 5.0]) for (const z of [-d * 0.25, d * 0.25]) { P.use('metal'); P.box(0.08, 2.3, 1.3, x1 + s * 0.04, y, z, '#2a3036'); }
+        P.use('metal'); P.add(hipRoofGeo(L + 1.0, d + 1.0, RH), RF, xc, Hw, 0); const th = Math.atan2(RH, d / 2 + 0.5);
+        for (let x = xa + 3; x < xb - 2; x += 6.6) { const z = (d / 2) * 0.5, y = Hw + RH * 0.42; P.use('brick'); P.box(1.4, 1.5, 1.2, x, y - 0.6, z, BR[2]); P.use('metal'); P.box(0.8, 0.9, 0.06, x, y - 0.3, z + 0.62, '#22262a'); P.add(new THREE.CylinderGeometry(0.01, 1.05, 0.8, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 0.9), RF, x, y + 1.3, z); }
+        P.use('brick'); for (const f of [0.22, 0.5, 0.8]) for (const zz of [-1.2, 1.2]) if (rr() < 0.75) P.box(0.9, 2.6, 0.9, xa + L * f, Hw + RH * 0.45, zz, BR[1]);
+        P.use('metal'); for (let k = 0; k < 2; k++) { const x = xa + L * (0.25 + rr() * 0.5); hole(x, Hw + RH * 0.55 + 0.05, (k ? 1 : -1) * d * 0.22, th, k ? 1 : -1); } }
+      // центральный корпус
+      const cd = d + 2, cz = 1;
+      P.use('brick'); P.box(cw, Hc, cd, 0, 0, cz - 1, BR[2]); P.use('rock'); P.box(cw + 0.2, 1.2, cd + 0.2, 0, 0, cz - 1, '#76726a');
+      for (const sx of [-1, 1]) for (let y = 1.2; y < Hc - 0.4; y += 0.9) P.box(1.2 - ((y / 0.9 | 0) % 2) * 0.4, 0.8, cd + 0.24, sx * (cw / 2 - 0.5), y, cz - 1, ST);   // руст на углах
+      P.box(cw + 0.4, 0.4, cd + 0.4, 0, 4.4, cz - 1, ST2); P.box(cw + 0.4, 0.4, cd + 0.4, 0, 8.4, cz - 1, ST2); P.box(cw + 0.8, 0.7, cd + 0.8, 0, Hc - 0.7, cz - 1, ST);
+      const fz = cz - 1 + cd / 2 + 0.04;
+      P.add(new THREE.CylinderGeometry(3.5, 3.5, 0.4, 20, 1, false, Math.PI / 2, Math.PI), ST, 0, 5.2, fz + 0.1, 0, Math.PI / 2, 0); P.box(7.0, 5.2, 0.36, 0, 0, fz + 0.06, ST);   // арочный портал
+      P.use('wood'); P.box(5.6, 5.2, 0.12, 0, 0, fz + 0.26, '#4e3c2a'); P.add(new THREE.CylinderGeometry(2.8, 2.8, 0.12, 18, 1, false, Math.PI / 2, Math.PI), '#4e3c2a', 0, 5.2, fz + 0.28, 0, Math.PI / 2, 0);
+      for (let x = -2.6; x <= 2.6; x += 0.45) P.box(0.05, 5.0, 0.04, x, 0.1, fz + 0.34, '#3a2c1e'); P.use('metal'); for (const y of [1.0, 3.0, 4.8]) P.box(5.5, 0.14, 0.05, 0, y, fz + 0.36, '#2a2a28'); P.box(0.08, 7.6, 0.06, 0, 0.1, fz + 0.37, '#1e1e1c');
+      for (const sx of [-1, 1]) { for (const y of [1.5, 5.0]) win(sx * (cw / 2 - 2.6), y, fz, 1, 1.4, 2.4, true); win(sx * 2.2, 9.0, fz, 1, 1.0, 2.0, true); } win(0, 9.0, fz, 1, 1.4, 2.3, true);
+      for (const sx of [-1, 1]) for (const y of [1.5, 5.0, 9.0]) win(sx * 3.4, y, -(cd / 2) + cz - 1 - 0.04, -1, 1.3, 2.3, true);
+      P.use('rock'); { const pw = cw + 0.6, sh = new THREE.Shape(); sh.moveTo(-pw / 2, 0); sh.lineTo(pw / 2, 0); sh.lineTo(0, 3.4); sh.lineTo(-pw / 2, 0); const pg = new THREE.ExtrudeGeometry(sh, { depth: 0.9, bevelEnabled: false }); P.add(pg, BR[0], 0, Hc, fz - 0.9); P.box(pw, 0.3, 1.0, 0, Hc, fz - 0.5, ST); }
+      P.use('metal'); P.add(hipRoofGeo(cw + 0.8, cd + 0.6, 4.2), RF, 0, Hc, cz - 1.3);
+      // часовая башня
+      const T0 = Hc + 2.0, tz = cz - 1.6; P.use('brick'); P.box(4.6, 5.6, 4.6, 0, Hc, tz, BR[0]); P.use('rock'); for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.box(0.6, 5.6, 0.6, sx * 2.1, Hc, tz + sz * 2.1, ST);
+      P.box(5.2, 0.45, 5.2, 0, T0 + 3.6, tz, ST);
+      for (const [x, z, ry] of [[0, tz + 2.32, 0], [0, tz - 2.32, Math.PI], [2.32, tz, Math.PI / 2], [-2.32, tz, -Math.PI / 2]]) { const g = new THREE.CylinderGeometry(1.25, 1.25, 0.12, 24); g.rotateX(Math.PI / 2); g.rotateY(ry); P.use('rock'); P.add(g, '#ece4cc', x, T0 + 1.5, z);
+        const gr = new THREE.TorusGeometry(1.3, 0.1, 4, 24); gr.rotateY(ry); P.use('metal'); P.add(gr, '#3a2e22', x, T0 + 1.5, z); const nx = Math.sin(ry), nz = Math.cos(ry);
+        P.beam([x + nx * 0.08, T0 + 1.5, z + nz * 0.08], [x + nx * 0.08 + Math.cos(ry) * 0.55, T0 + 1.5 + 0.55, z + nz * 0.08 - Math.sin(ry) * 0.55], 0.07, '#1e1a16'); P.beam([x + nx * 0.08, T0 + 1.5, z + nz * 0.08], [x + nx * 0.08, T0 + 2.5, z + nz * 0.08], 0.06, '#1e1a16'); }
+      const B0 = T0 + 4.05; P.use('rock'); P.add(new THREE.CylinderGeometry(2.0, 2.0, 0.3, 8), ST2, 0, B0 + 0.15, tz); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8; P.cyl(0.18, 2.6, Math.cos(a) * 1.75, B0 + 0.3, tz + Math.sin(a) * 1.75, ST, 8); }
+      P.add(new THREE.CylinderGeometry(2.05, 2.05, 0.4, 8), ST, 0, B0 + 3.1, tz); P.use('brick'); P.cyl(1.2, 2.6, 0, B0 + 0.3, tz, '#3a2a22', 8);
+      P.use('metal'); P.add(new THREE.ConeGeometry(2.3, 2.6, 8), '#4a5a54', 0, B0 + 4.6, tz); P.cyl(0.35, 0.9, 0, B0 + 5.8, tz, '#4a5a54', 8); P.add(new THREE.ConeGeometry(0.45, 1.0, 8), '#4a5a54', 0, B0 + 7.2, tz); P.cyl(0.05, 2.2, 0, B0 + 7.4, tz, '#2a2a28', 6); P.add(new THREE.SphereGeometry(0.16, 8, 6), '#b8903a', 0, B0 + 8.6, tz);
+      height = Hc + 6; break; }
+    case 'dock': {   // погрузочная рампа у склада (+z — к двору; задний край — к стене здания): бетонная платформа с жёлто-чёрной кромкой, пандусы, навес из профлиста на столбах, тёмные проёмы ворот
+      const hw = w / 2, hd = d / 2, Hp = 1.2, ex = o.ex == null ? 4 : o.ex; P.use('concrete'); P.box(w, Hp, d, 0, 0, 0, '#8a8680');
+      for (let x = -hw; x < hw - 0.3; x += 0.8) P.box(0.4, 0.2, 0.06, x + 0.2, Hp - 0.25, hd + 0.02, ((x + hw) / 0.8 | 0) % 2 ? '#1e1e1c' : '#d8b020');
+      for (const x of [-hw * 0.5, hw * 0.5]) { const rg = new THREE.BoxGeometry(3.2, 0.25, 3.4); P.add(rg, '#7a7670', x, Hp / 2 - 0.05, hd + 1.6, 0, 0.33, 0); for (const s of [-1, 1]) P.add(new THREE.BoxGeometry(0.12, 0.2, 3.5), s > 0 ? '#d8b020' : '#d8b020', x + s * 1.6, Hp / 2 + 0.08, hd + 1.6, 0, 0.33, 0); }
+      P.use('metal'); for (const x of [-hw * 0.5, hw * 0.5]) { P.box(4.0, 3.8, 0.1, x, Hp, -hd + 0.06, '#141412'); P.box(4.4, 0.25, 0.3, x, Hp + 3.8, -hd + 0.15, '#3a3e42'); }
+      const yb = Hp + 4.4, yf = 4.6, z1 = hd + ex; for (const x of [-hw + 0.3, 0, hw - 0.3]) { P.box(0.22, yf, 0.22, x, 0, z1 - 0.3, '#4a4e52'); P.beam([x, yf, z1 - 0.3], [x, yb - 0.2, -hd + 0.3], 0.18, '#4a4e52'); }
+      const L = Math.hypot(z1 + hd, yb - yf), rg = new THREE.BoxGeometry(w + 0.8, 0.1, L + 0.4); P.add(rg, '#6a6e70', 0, (yb + yf) / 2 + 0.1, (z1 - hd) / 2, 0, Math.atan2(yb - yf, z1 + hd), 0);
+      for (let x = -hw; x <= hw; x += 0.5) P.add(new THREE.BoxGeometry(0.06, 0.06, L + 0.4), '#585c5e', x, (yb + yf) / 2 + 0.17, (z1 - hd) / 2, 0, Math.atan2(yb - yf, z1 + hd), 0);
+      P.box(0.4, 0.3, 0.3, -hw * 0.5 + 2.4, Hp + 3.4, -hd + 0.3, '#ffd27a'); P.box(0.4, 0.3, 0.3, hw * 0.5 + 2.4, Hp + 3.4, -hd + 0.3, '#ffd27a');
+      height = Hp; break; }
+    case 'ammo': {   // штабель армейских ящиков на поддонах: зелёные ящики с крышками, ручками и жёлтой маркировкой, 2–4 яруса, часть поддонов неполные; tarp — часть под брезентом
+      const rr = rng(((o.x * 5 + o.z * 13) | 0) + 9), nx = Math.max(1, Math.round(w / 1.3)), nz = Math.max(1, Math.round(d / 1.1)), sx = w / nx, sz = d / nz, G = ['#55603a', '#4e5834', '#5c6640', '#4a5430'];
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = -w / 2 + (i + 0.5) * sx, z = -d / 2 + (j + 0.5) * sz, ly = 2 + ((rr() * 3) | 0) - (rr() < 0.12 ? 2 : 0); if (ly <= 0) continue;
+        P.use('wood'); P.box(sx - 0.12, 0.14, sz - 0.1, x, 0, z, '#8a7450'); for (const s of [-1, 0, 1]) P.box(0.1, 0.14, sz - 0.1, x + s * (sx / 2 - 0.15), 0, z, '#6e5a3c');
+        for (let l = 0; l < ly; l++) for (const s of [-1, 1]) { const y = 0.14 + l * 0.42, bx = x + s * (sx - 0.16) / 4, c = G[(i + j + l + (s > 0 ? 1 : 0)) % 4], bw = (sx - 0.2) / 2 - 0.03;
+          P.use('wood'); P.box(bw, 0.38, sz - 0.18, bx, y, z, c); P.box(bw + 0.03, 0.07, sz - 0.15, bx, y + 0.31, z, C(c).multiplyScalar(0.78).getStyle());
+          if (j === nz - 1 || j === 0) { const fz = z + (j === 0 ? -1 : 1) * ((sz - 0.18) / 2 + 0.012); P.box(bw * 0.55, 0.06, 0.02, bx, y + 0.17, fz, '#c8a830'); P.use('metal'); P.box(0.22, 0.05, 0.04, bx, y + 0.24, fz, '#2a2a26'); } } }
+      if (o.tarp) { P.use('canvas'); P.box(w * 0.6, 0.06, d + 0.1, -w * 0.2, 0.14 + 3 * 0.42, 0, '#4e5636'); P.box(0.05, 1.1, d + 0.1, -w * 0.5 - 0.02, 0.2 + 3 * 0.42 - 1.1, 0, '#4e5636'); }
+      height = 1.8; break; }
+    case 'cwall': {   // бетонный забор (секция w): плиты со швами и потёками, столбы, кронштейны поверху и спираль колючей проволоки
+      const H = 3.2, rr = rng(((o.x * 3 + o.z * 17) | 0) + 1); P.use('concrete'); P.box(w + 0.05, H, 0.3, 0, 0, 0, '#8e8a82');
+      for (let x = -w / 2; x <= w / 2 + 0.01; x += 3) { P.box(0.42, H + 0.15, 0.46, x, 0, 0, '#7e7a72'); }
+      for (const s of [-1, 1]) { P.box(w + 0.05, 0.5, 0.02, 0, 0, s * 0.16, '#6e6a62'); for (let k = 0; k < Math.round(w / 2.2); k++) { const x = -w / 2 + rr() * w; P.box(0.2 + rr() * 0.5, 0.6 + rr() * 1.6, 0.02, x, H - 0.4 - rr() * 1.4, s * 0.161, rr() < 0.5 ? '#6a665e' : '#7a6a58'); } }
+      P.use('metal'); for (let x = -w / 2 + 0.5; x < w / 2; x += 3) { P.box(0.06, 0.7, 0.06, x, H, 0, '#3a3834'); P.beam([x, H + 0.6, 0], [x, H + 0.95, 0.35], 0.05, '#3a3834'); P.beam([x, H + 0.6, 0], [x, H + 0.95, -0.35], 0.05, '#3a3834'); }
+      for (let x = -w / 2 + 0.12; x < w / 2; x += 0.22) P.add(new THREE.TorusGeometry(0.34, 0.016, 3, 9), '#4a4842', x, H + 0.62, 0, Math.PI / 2 + ((x / 0.22 | 0) % 2 ? 0.32 : -0.32), 0, 0);
+      height = H + 1; break; }
+    case 'rblock': {   // разбитый жилой дом в 6 этажей (+z — фасад): панели с окнами, выбитые окна с копотью, обрушенный пролёт (провал этажей), висящие плиты, арматура, груда обломков
+      const F = 6, fh = 3.0, hw = w / 2, hd = d / 2, rr = rng(((o.x * 11 + o.z * 3) | 0) + (o.sh | 0) * 7), nb = Math.max(3, Math.round(w / 3.2)), bw = w / nb;
+      const WALL = ['#a89c88', '#9a9488', '#b0a48c', '#8e8a84'][(o.sh | 0) % 4], DK = C(WALL).multiplyScalar(0.8).getStyle(), SL = '#7a7670';
+      const hc = (o.sh | 0) % 2 ? nb - 1 - rr() * 1.5 : 1 + rr() * (nb - 2), hw2 = 1.2 + rr() * 1.8, dep = 2 + rr() * 2.6, tf = [];
+      for (let i = 0; i < nb; i++) tf.push(Math.max(1, F - Math.round(dep * Math.max(0, 1 - Math.abs(i + 0.5 - hc) / hw2))));
+      for (let i = 0; i < nb; i++) { const xi = -hw + (i + 0.5) * bw;
+        for (let f = 0; f < tf[i]; f++) { const y0 = f * fh; P.use('plaster'); P.box(bw - 0.02, fh - 0.25, d - 1.0, xi, y0, 0, '#24221e');
+          for (const sz of [-1, 1]) { const zf = sz * (hd - 0.15), blown = rr() < 0.1;
+            P.box(bw, 0.95, 0.3, xi, y0, zf, WALL); P.box(bw, 0.5, 0.3, xi, y0 + 2.5, zf, WALL); for (const s2 of [-1, 1]) P.box(0.45, 1.55, 0.3, xi + s2 * (bw / 2 - 0.225), y0 + 0.95, zf, WALL);
+            if (blown) { P.box(bw * 0.9, 1.2, 0.02, xi, y0 + 2.3, zf + sz * 0.16, '#2e2a26'); }
+            else if (f > 0 || sz < 0) { P.use('metal'); P.box(bw - 0.95, 1.5, 0.05, xi, y0 + 0.97, zf - sz * 0.05, rr() < 0.3 ? '#1a1c1e' : '#3a4650'); P.use('plaster'); }
+            if (f === 0 && sz > 0 && i === (nb >> 1)) { P.use('wood'); P.box(1.2, 2.2, 0.08, xi, 0, zf + 0.12, '#3a2e22'); P.use('plaster'); } } }
+        if (tf[i] < F) { P.use('plaster'); const hh = 0.3 + rr() * 1.4; for (const sz of [-1, 1]) if (rr() < 0.8) P.box(bw * (0.4 + rr() * 0.5), hh, 0.3, xi + (rr() - 0.5) * bw * 0.4, tf[i] * fh, sz * (hd - 0.15), WALL); }
+        for (let f = 1; f <= tf[i]; f++) { P.use('concrete'); P.box(bw + 0.02, 0.24, d + 0.1, xi, f * fh - 0.24, 0, SL); }
+        if (tf[i] === F) { P.use('plaster'); P.box(bw + 0.02, 0.7, d + 0.1, xi, F * fh, 0, DK); } }
+      const chunk = (x, y, z, sc) => { P.use('concrete'); P.add(new THREE.BoxGeometry(sc * (0.6 + rr() * 1.2), sc * (0.3 + rr() * 0.5), sc * (0.5 + rr() * 1.0)), rr() < 0.6 ? SL : WALL, x, y, z, rr() * 3, (rr() - 0.5) * 0.8, (rr() - 0.5) * 0.8); };
+      for (let i = 0; i < nb; i++) { const xi = -hw + (i + 0.5) * bw;
+        if (tf[i] < F) for (let k = 0; k < 6; k++) chunk(xi + (rr() - 0.5) * bw * 0.8, tf[i] * fh + 0.1, (rr() - 0.5) * d * 0.8, 1);   // завал на верхнем уцелевшем перекрытии
+        for (const nbI of [i - 1, i + 1]) if (nbI >= 0 && nbI < nb && tf[nbI] < tf[i]) { const s = nbI < i ? -1 : 1, xe = xi + s * bw / 2;   // рухнувшие плиты: одним краем на срезе соседнего этажа, другим на завале
+          for (let f = tf[i]; f > tf[nbI] && f > tf[i] - 3; f--) { const ax = xe, ay = f * fh - 0.3, bx = xe + s * bw * (0.7 + rr() * 0.3), by = Math.max(tf[nbI] * fh + 0.5, ay - fh * (0.8 + rr() * 0.6)), L = Math.hypot(bx - ax, by - ay), z = (rr() - 0.5) * 1.2;
+            P.use('concrete'); P.add(new THREE.BoxGeometry(L + 0.3, 0.24, d * (0.55 + rr() * 0.3)), SL, (ax + bx) / 2, (ay + by) / 2, z, 0, 0, Math.atan2(by - ay, bx - ax));
+            P.use('metal'); for (let k = 0; k < 5; k++) { const zz = -hd + 1 + rr() * (d - 2); P.beam([xe, f * fh - 0.12, zz], [xe + s * (0.6 + rr() * 1.0), f * fh - 0.2 - rr() * 0.9, zz + (rr() - 0.5) * 0.5], 0.035, '#4a3a30'); } } } }
+      P.use('plaster'); for (const s of [-1, 1]) P.box(0.3, tf[s < 0 ? 0 : nb - 1] * fh, d, s * (hw - 0.15), 0, 0, WALL);
+      for (let k = 0; k < 9; k++) P.box(0.6 + rr() * 1.2, 0.8 + rr() * 1.6, 0.03, -hw + rr() * w, 3 + rr() * 12, hd + 0.02, '#3a3632');   // копоть
+      { const xh = -hw + hc * bw; P.use('concrete'); for (let k = 0; k < 3; k++) P.rock(R, hw2 * bw * 0.5, 0.7 + R() * 0.6, 2.2, xh + (R() - 0.5) * hw2 * bw, 0, hd + 1.2 + R() * 1.5, '#7e7a72', false, 1);   // осыпь у фасада: плоский бугор + куски плит, кирпич
+        for (let k = 0; k < 14; k++) chunk(xh + (R() - 0.5) * hw2 * bw * 1.6, 0.2 + R() * 0.6, hd + 0.6 + R() * 3.4, 1.1);
+        for (let k = 0; k < 3; k++) { P.use('concrete'); P.add(new THREE.BoxGeometry(bw * 0.9, 0.24, 2.6), SL, xh + (R() - 0.5) * bw * 2, 0.7 + R() * 0.8, hd + 1.4 + R() * 1.6, R() * 0.6, (R() - 0.5) * 0.9, (R() - 0.5) * 0.6); } }
+      height = F * fh; break; }
+    case 'prefect': {   // дворец префекта (+z — фасад): подиум, корпус в 5 этажей, портик из 10 колонн с антаблементом и фронтоном с гербом, мешки между колоннами,
+      // аттик, барабан с окнами и купол (толстостенная «чаша» из Lathe), фонарь со шпилем, скульптурные группы на углах портика, красные полотнища
+      const hw = w / 2, hd = d / 2, rr = rng(((o.x * 13 + o.z * 5) | 0) + 11), ST = '#cfc5ae', ST2 = '#bdb29a', DK = '#8e8676', Hb = 18, Hp = 1.1, zb = hd - 5;
+      P.use('rock'); P.box(w + 2, Hp, d + 1, 0, 0, 0.5, ST2); P.box(w, Hb, d - 5, 0, Hp, -2.5, ST); for (let y = Hp + 0.9; y < Hp + 6.5; y += 0.9) P.box(w + 0.06, 0.08, d - 4.9, 0, y, -2.5, DK);
+      for (const y of [Hp + 6.6, Hb + Hp - 0.9]) P.box(w + 0.5, 0.6 + (y > 10 ? 0.4 : 0), d - 4.4, 0, y, -2.5, ST2);
+      for (let x = -hw + 2; x < hw - 1; x += 3.2) for (const y of [Hp + 1.6, Hp + 5.2, Hp + 9.0, Hp + 12.6]) { const k = rr(), c = k < 0.35 ? '#ffc870' : k < 0.45 ? '#141414' : '#2e3438'; P.use('metal'); P.box(1.4, 2.4, 0.08, x, y, zb + 0.02, c); P.use('rock'); P.box(1.8, 0.25, 0.25, x, y + 2.45, zb + 0.1, ST2); }
+      P.use('metal'); P.box(2.6, 4.6, 0.1, 0, Hp, zb + 0.05, '#ffcf80');
+      const nc = 10, cz = hd - 1.4, Hc = 13; for (let k = 0; k < nc; k++) { const x = -hw + 2.2 + k * (w - 4.4) / (nc - 1); P.use('rock'); P.box(1.9, 0.6, 1.9, x, Hp, cz, ST2); P.cyl(0.78, Hc - 1.4, x, Hp + 0.6, cz, ST, 16, 0.66); P.box(1.9, 0.8, 1.9, x, Hp + Hc - 0.8, cz, ST2);
+        for (let j = 0; j < 8; j++) { const a = j / 8 * Math.PI * 2; P.box(0.08, Hc - 1.6, 0.1, x + Math.cos(a) * 0.74, Hp + 0.7, cz + Math.sin(a) * 0.74, DK); }   // каннелюры
+        if (k < nc - 1) { const xm = x + (w - 4.4) / (nc - 1) / 2; P.use('canvas'); for (let r2_ = 0; r2_ < 3; r2_++) P.add(new THREE.SphereGeometry(0.5, 8, 5).scale(0.9, 0.36, 0.55), '#a89068', xm + (r2_ - 1) * 0.8, Hp + 0.25 + (r2_ % 2) * 0.32, cz - 1.4); } }
+      P.use('rock'); P.box(w - 1, 1.8, 4.6, 0, Hp + Hc, hd - 2.0, ST2); P.box(w - 0.6, 0.4, 4.9, 0, Hp + Hc + 1.8, hd - 2.0, ST);
+      { const pw = w - 1, sh = new THREE.Shape(); sh.moveTo(-pw / 2, 0); sh.lineTo(pw / 2, 0); sh.lineTo(0, 4.6); sh.lineTo(-pw / 2, 0); P.add(new THREE.ExtrudeGeometry(sh, { depth: 4.4, bevelEnabled: false }), ST, 0, Hp + Hc + 2.2, hd - 4.2);
+        P.use('metal'); P.add(new THREE.TorusGeometry(1.4, 0.2, 6, 22), '#b8903a', 0, Hp + Hc + 3.8, hd + 0.25); P.add(new THREE.CylinderGeometry(1.1, 1.1, 0.12, 20).rotateX(Math.PI / 2), '#a88030', 0, Hp + Hc + 3.8, hd + 0.22);
+        for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(1.8, 0.3, 0.1); g.rotateZ(s * 0.6); P.add(g, '#b8903a', s * 1.6, Hp + Hc + 3.3, hd + 0.24); } }
+      P.use('rock'); P.box(w - 4, 2.6, d - 7, 0, Hp + Hb, -3, ST2);   // аттик
+      const DY = Hp + Hb + 2.6, Rd = 7, dz = -3.5; P.cyl(Rd, 5, 0, DY, dz, ST, 28);
+      for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; P.use('metal'); P.add(new THREE.BoxGeometry(0.9, 2.2, 0.1), k % 3 ? '#ffc870' : '#2e3438', Math.cos(a) * (Rd + 0.02), DY + 1.4, dz + Math.sin(a) * (Rd + 0.02), -a + Math.PI / 2); P.use('rock'); P.add(new THREE.BoxGeometry(0.5, 5, 0.5), ST2, Math.cos(a + 0.2) * (Rd + 0.2), DY + 2.5, dz + Math.sin(a + 0.2) * (Rd + 0.2), -a); }
+      P.cyl(Rd + 0.5, 0.6, 0, DY + 5, dz, ST2, 28);
+      { const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI / 2; pts.push(new THREE.Vector2(Math.cos(t) * (Rd + 0.1) + 0.01, Math.sin(t) * 6.2)); } for (let i = 12; i >= 0; i--) { const t = i / 12 * Math.PI / 2; pts.push(new THREE.Vector2(Math.cos(t) * (Rd - 0.4) + 0.01, Math.sin(t) * 5.8)); }
+        P.use('metal'); P.add(new THREE.LatheGeometry(pts, 28), '#7a8a84', 0, DY + 5.6, dz); for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; for (let i = 0; i < 6; i++) { const t0 = i / 6 * Math.PI / 2, t1 = (i + 1) / 6 * Math.PI / 2; P.beam([Math.cos(a) * Math.cos(t0) * (Rd + 0.15), DY + 5.6 + Math.sin(t0) * 6.25, dz + Math.sin(a) * Math.cos(t0) * (Rd + 0.15)], [Math.cos(a) * Math.cos(t1) * (Rd + 0.15), DY + 5.6 + Math.sin(t1) * 6.25, dz + Math.sin(a) * Math.cos(t1) * (Rd + 0.15)], 0.16, '#5e6e68'); } } }
+      { const LY = DY + 11.6; P.use('rock'); P.cyl(1.4, 0.4, 0, LY, dz, ST2, 12); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; P.cyl(0.14, 2.2, Math.cos(a) * 1.15, LY + 0.4, dz + Math.sin(a) * 1.15, ST, 6); } P.use('metal'); P.cyl(0.9, 2.0, 0, LY + 0.4, dz, '#ffc870', 10); P.add(new THREE.ConeGeometry(1.5, 1.6, 12), '#7a8a84', 0, LY + 3.4, dz); P.cyl(0.06, 2.6, 0, LY + 4, dz, '#b8903a', 6); P.add(new THREE.SphereGeometry(0.22, 8, 6), '#d8b040', 0, LY + 6.7, dz); }
+      for (const s of [-1, 1]) { const x = s * (hw - 2.2), y = Hp + Hc + 2.2, z = hd - 1.6; P.use('rock'); P.box(2.4, 1.2, 2.4, x, y, z, ST2); P.use('metal'); const BZ = '#6a5a3e';   // скульптурная группа: две фигуры, знамя
+        for (const dx of [-0.5, 0.5]) { P.cyl(0.42, 2.0, x + dx, y + 1.2, z, BZ, 8, 0.55); P.add(new THREE.SphereGeometry(0.3, 8, 6), BZ, x + dx, y + 3.5, z); } P.beam([x + 0.5, y + 3.0, z], [x + 1.1, y + 4.4, z + 0.2], 0.2, BZ); P.cyl(0.05, 3.6, x - 0.9, y + 1.2, z, '#3a3020', 6); P.box(0.04, 1.0, 1.4, x - 0.9, y + 3.6, z + 0.7, '#8a1c1c'); }
+      P.use('canvas'); for (const s of [-1, 1]) { P.box(2.2, 9, 0.08, s * (hw - 1.3), Hp + 4, zb + 0.08, '#8a1a1a'); P.box(1.4, 0.8, 0.1, s * (hw - 1.3), Hp + 11.2, zb + 0.1, '#d8b040'); }
+      height = Hp + Hb; break; }
+    case 'palwing': {   // крыло дворца (+z — фасад): руст в 2 этажа, пилястры, ряды окон (часть светится, внизу заложены мешками), тяжёлый карниз, аттик, ризалиты по краям, кровля
+      const hw = w / 2, hd = d / 2, rr = rng(((o.x * 7 + o.z * 3) | 0) + 21), ST = '#cfc5ae', ST2 = '#bdb29a', DK = '#8e8676', H = 20;
+      P.use('rock'); P.box(w, H, d, 0, 0, 0, ST); for (let y = 0.9; y < 7; y += 0.9) for (const s of [-1, 1]) P.box(w + 0.06, 0.08, 0.04, 0, y, s * (hd + 0.01), DK);
+      for (const s of [-1, 1]) { P.box(w + 0.3, 0.5, d + 0.3, 0, 7, 0, ST2); P.box(6.4, H + 3, d + 1.2, s * (hw - 3.2), 0, 0, ST2); P.box(6.8, 0.8, d + 1.6, s * (hw - 3.2), H + 3, 0, ST); }
+      P.box(w + 0.8, 1.0, d + 0.8, 0, H - 1, 0, ST2); P.box(w - 13, 2.2, d - 1, 0, H, 0, ST);
+      for (const sz of [-1, 1]) { const zf = sz * (hd + 0.04);
+        for (let x = -hw + 8.2; x < hw - 7; x += 3.4) { if (sz > 0) { P.use('rock'); P.box(0.8, H - 8.5, 0.3, x - 1.7, 7.5, zf + sz * 0.12, ST2); }
+          for (const [y, hh] of [[1.4, 2.4], [4.4, 2.0], [8.6, 2.6], [12.2, 2.6], [15.8, 2.2]]) { const k = rr(), c = k < 0.3 ? '#ffc870' : k < 0.42 ? '#141414' : '#2e3438';
+            P.use('metal'); P.box(1.4, hh, 0.08, x, y, zf, c); if (y > 7) { P.use('rock'); P.box(1.9, 0.3, 0.25, x, y + hh + 0.1, zf + sz * 0.1, ST2); P.box(1.7, 0.15, 0.3, x, y - 0.2, zf + sz * 0.12, ST2); }
+            if (y < 2 && sz > 0 && k > 0.2) { P.use('canvas'); for (let r = 0; r < 3; r++) P.add(new THREE.SphereGeometry(0.4, 8, 5).scale(0.95, 0.38, 0.6), '#a89068', x + (r % 2 ? 0.3 : -0.3), y + 0.2 + r * 0.32, zf + sz * 0.25); } } }
+        for (const s of [-1, 1]) for (const [y, hh] of [[1.4, 2.4], [8.6, 2.6], [12.2, 2.6], [15.8, 2.2], [20.2, 1.6]]) { P.use('metal'); P.box(1.6, hh, 0.08, s * (hw - 3.2), y, sz * (hd + 0.64), rr() < 0.3 ? '#ffc870' : '#2e3438'); } }
+      P.use('metal'); P.add(hipRoofGeo(w - 12, d - 0.5, 2.6), '#5a6064', 0, H + 2.2, 0); for (const s of [-1, 1]) P.add(hipRoofGeo(6.6, d + 1.4, 2.2), '#5a6064', s * (hw - 3.2), H + 3.8, 0);
+      if (o.dmg) { P.use('rock'); P.box(3.4, 3.2, 0.1, o.dmg * hw * 0.5, 12, hd + 0.08, '#141210'); for (let k = 0; k < 6; k++) P.rock(R, 0.8, 0.5, 0.8, o.dmg * hw * 0.5 + (R() - 0.5) * 3, 0, hd + 1 + R() * 2, ST2); P.box(4.4, 5, 0.03, o.dmg * hw * 0.5, 10.5, hd + 0.09, '#3a3630'); }
+      height = H + 4; break; }
+    case 'pwall': {   // стена тронного зала (+z — внутрь зала): мраморный цоколь, кремовая штукатурка, пилястры с золотыми капителями, высокие окна с закатным светом,
+      // красное знамя с золотым венком (ban), карниз; broken — верх обломан (крыша обрушилась)
+      const hh = o.hh || 10, hd = d / 2, rr = rng(((o.x * 5 + o.z * 11) | 0) + 7); P.use('rock'); P.box(w, 1.2, d + 0.3, 0, 0, 0, '#8a8072'); P.use('plaster'); P.box(w, hh - 1.2, d, 0, 1.2, 0, '#d2c4a6');
+      const np = Math.max(1, Math.round(w / 6)), pw = w / np;
+      for (let k = 0; k <= np; k++) { const x = -w / 2 + k * pw; P.box(1.0, hh - 1.2, 0.35, x, 1.2, hd + 0.15, '#e0d4b8'); P.use('metal'); P.box(1.3, 0.5, 0.5, x, hh - 1.6, hd + 0.2, '#c89a3a'); P.use('plaster'); }
+      for (let k = 0; k < np; k++) { const x = -w / 2 + (k + 0.5) * pw;
+        if (o.ban && k % 2 === 0) { P.use('canvas'); P.box(2.2, hh * 0.5, 0.06, x, hh * 0.3, hd + 0.05, '#8e1a1a'); P.box(2.2, 0.18, 0.08, x, hh * 0.8 - 0.1, hd + 0.06, '#c8a040'); P.box(0.9, 0.9, 0.08, x, hh * 0.52, hd + 0.07, '#c8a040'); P.box(0.5, 0.5, 0.09, x, hh * 0.54, hd + 0.08, '#8e1a1a'); P.use('plaster'); }
+        else if (o.win) { P.box(2.0, hh * 0.55, 0.06, x, hh * 0.22, hd + 0.02, '#ffb040'); P.box(2.0, hh * 0.55, 0.06, x, hh * 0.22, -hd - 0.02, '#ffb040'); P.use('metal'); for (const s of [-1, 1]) { P.box(0.08, hh * 0.55, 0.1, x, hh * 0.22, s * (hd + 0.04), '#3a2e1e'); for (let j = 1; j < 4; j++) P.box(2.0, 0.08, 0.1, x, hh * 0.22 + j * hh * 0.137, s * (hd + 0.04), '#3a2e1e'); } P.use('plaster'); } }
+      if (o.broken) { for (let x = -w / 2; x < w / 2 - 0.4; x += 1.6) { const hj = 0.4 + rr() * 2.4; P.box(Math.min(1.6, w / 2 - x), hj, d, x + Math.min(1.6, w / 2 - x) / 2, hh, 0, '#c6b89a'); } }
+      else { P.use('metal'); P.box(w + 0.1, 0.5, d + 0.6, 0, hh, 0, '#b8902e'); }
+      height = hh; break; }
+    case 'throne': {   // трон на возвышении (спинка к −z): три ступени с красной дорожкой, золочёное кресло с бархатом, красный балдахин-занавес позади
+      P.use('rock'); P.box(w, 0.4, d, 0, 0, 0, '#cfc4ae'); P.box(w - 1.4, 0.4, d - 1.4, 0, 0.4, 0, '#d8cdb6'); P.box(w - 2.8, 0.4, d - 2.8, 0, 0.8, 0, '#e2d8c2');
+      P.use('canvas'); P.box(2.4, 1.25, d * 0.5 + 0.2, 0, -0.02, d * 0.25, '#9a1e1e');
+      const y = 1.2; P.use('metal'); P.box(1.8, 0.7, 1.4, 0, y, -0.2, '#c89a3a'); P.use('canvas'); P.box(1.4, 0.18, 1.1, 0, y + 0.7, -0.15, '#8e1a1a');
+      P.use('metal'); P.box(1.9, 2.6, 0.3, 0, y + 0.7, -0.85, '#c89a3a'); P.use('canvas'); P.box(1.4, 2.0, 0.08, 0, y + 0.95, -0.68, '#8e1a1a'); P.use('metal');
+      for (const s of [-1, 1]) { P.box(0.25, 0.5, 1.3, s * 0.95, y + 0.7, -0.15, '#d4a842'); P.cyl(0.14, 0.5, s * 0.95, y + 3.3, -0.85, '#e0b450', 8); }
+      P.use('canvas'); P.box(w - 3, 7, 0.2, 0, 0, -d / 2 + 0.2, '#7e1414'); for (const s of [-1, 1]) P.box(1.2, 7.2, 0.5, s * (w / 2 - 1.8), 0, -d / 2 + 0.4, '#6a1010');
+      height = 4.2; break; }
+    case 'lion': {   // каменный лев на тумбе (морда к +z)
+      const ST = '#c4baa4', LN = '#b8ae98'; P.use('rock'); P.box(2.8, 0.4, 3.4, 0, 0, 0, '#a89e88'); P.box(2.4, 1.8, 3.0, 0, 0.4, 0, ST); P.box(2.8, 0.3, 3.4, 0, 2.2, 0, '#a89e88');
+      const y = 2.5; P.box(1.2, 0.8, 2.4, 0, y, -0.2, LN); for (const [x, z] of [[-0.42, 0.9], [0.42, 0.9], [-0.42, -1.1], [0.42, -1.1]]) P.box(0.34, 0.5, 0.5, x, y, z, LN);
+      P.add(new THREE.SphereGeometry(0.85, 10, 8).scale(1, 1.1, 0.9), LN, 0, y + 1.3, 0.8); P.add(new THREE.SphereGeometry(0.5, 10, 8).scale(0.9, 0.95, 1.1), ST, 0, y + 1.3, 1.35); P.box(0.4, 0.3, 0.4, 0, y + 1.05, 1.75, LN); P.box(1.0, 0.9, 1.6, 0, y + 0.5, 0.4, LN);
+      P.beam([0, y + 0.6, -1.4], [0.3, y + 0.2, -2.0], 0.14, LN); height = y + 2.2; break; }
+    case 'gpil': {   // столб ворот: гранитный, карниз, ваза-урна, фонарь на кронштейне
+      const ST = '#b8ae98'; P.use('rock'); P.box(w, 0.5, d, 0, 0, 0, '#9a907c'); P.box(w - 0.2, 3.6, d - 0.2, 0, 0.5, 0, ST); P.box(w + 0.2, 0.3, d + 0.2, 0, 4.1, 0, '#9a907c');
+      P.cyl(0.3, 0.3, 0, 4.4, 0, ST, 10); P.cyl(0.5, 0.7, 0, 4.7, 0, ST, 12, 0.32); P.cyl(0.55, 0.12, 0, 5.4, 0, '#9a907c', 12);
+      P.use('metal'); P.box(0.06, 0.06, 0.7, 0, 3.2, d / 2 + 0.35, '#2a2a28'); P.box(0.34, 0.5, 0.34, 0, 2.7, d / 2 + 0.7, '#2a2a28'); P.box(0.26, 0.36, 0.26, 0, 2.77, d / 2 + 0.7, '#ffd890'); height = 5.6; break; }
+    case 'citwall': {   // стена цитадели (секция w, +z — наружу): бетонный цоколь, стальная облицовка панелями на клёпаных швах, пояса, ржавые потёки, контрфорсы-скосы,
+      // трубы, фонари под поясом, парапет с боевым ходом и спиралью колючки; rust — проржавевшая по шву плита
+      const H = 16, hd = d / 2, rr = rng(((o.x * 7 + o.z * 3) | 0) + 31), SG = ['#6e706c', '#666864', '#747672', '#626460'], zf = hd + 0.02;
+      P.use('concrete'); P.box(w + 0.05, 2.6, d + 0.6, 0, 0, 0, '#7a7770'); P.use('metal'); P.box(w + 0.05, H - 2.6, d, 0, 2.6, 0, SG[0]);
+      const np = Math.max(1, Math.round(w / 4)), pw = w / np; for (let k = 0; k < np; k++) { const x = -w / 2 + (k + 0.5) * pw; P.box(pw - 0.12, H - 2.8, 0.05, x, 2.7, zf, SG[k % 4]); P.box(0.16, H - 2.6, 0.12, -w / 2 + k * pw, 2.6, zf + 0.04, '#585a56'); }
+      for (const y of [6.2, 11.2]) { P.box(w + 0.05, 0.5, 0.3, 0, y, zf + 0.1, '#5a5c58'); for (let x = -w / 2 + 0.3; x < w / 2; x += 0.6) for (const dy of [0.12, 0.38]) P.box(0.08, 0.08, 0.06, x, y + dy - 0.04, zf + 0.27, '#4a4c48'); }
+      for (let k = 0; k < Math.round(w / 3); k++) { const x = -w / 2 + rr() * w; P.box(0.3 + rr() * 0.6, 2 + rr() * 5, 0.03, x, 3 + rr() * 8, zf + 0.06, rr() < 0.6 ? '#7a5034' : '#5e4636'); }
+      if (o.rust) { P.box(pw - 0.1, H - 3, 0.06, -w / 2 + pw * 1.5, 2.8, zf + 0.06, '#7e4a2c'); P.box(0.2, H - 3, 0.08, -w / 2 + pw * 2 - 0.05, 2.8, zf + 0.09, '#a8642e'); }
+      P.use('metal'); P.add(new THREE.CylinderGeometry(0.22, 0.22, w, 8).rotateZ(Math.PI / 2), '#4e504c', 0, 9.2, zf + 0.35); for (let x = -w / 2 + 2; x < w / 2; x += 6) { P.box(0.1, 0.5, 0.4, x, 9.0, zf + 0.2, '#3a3c38'); P.box(0.5, 0.2, 0.4, x + 3, 5.8, zf + 0.35, '#2a2c2a'); P.box(0.4, 0.1, 0.3, x + 3, 5.72, zf + 0.35, '#ffd890'); }
+      for (let x = -w / 2 + pw / 2; x < w / 2; x += 8) { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(4.6, 0); sh.lineTo(0.2, 13); sh.lineTo(0, 13); sh.lineTo(0, 0); const g = new THREE.ExtrudeGeometry(sh, { depth: 2.2, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(x + 1.1, 0, zf);
+        P.use('concrete'); P.add(g, '#76736c'); P.use('metal'); P.box(2.3, 0.3, 0.3, x, 12.8, zf + 0.3, '#5a5c58'); }
+      P.use('concrete'); P.box(w + 0.05, 1.3, 0.5, 0, H, hd - 0.25, '#6a6862'); P.box(w + 0.05, 0.25, d, 0, H, 0, '#5a5854');
+      P.use('metal'); for (let x = -w / 2 + 0.6; x < w / 2; x += 3) { P.box(0.08, 1.0, 0.08, x, H + 1.3, hd - 0.25, '#3a3834'); P.beam([x, H + 2.0, hd - 0.25], [x, H + 2.4, hd + 0.3], 0.06, '#3a3834'); }
+      for (let x = -w / 2 + 0.15; x < w / 2; x += 0.26) P.add(new THREE.TorusGeometry(0.42, 0.02, 3, 9), '#4a4842', x, H + 2.0, hd + 0.05, Math.PI / 2 + ((x / 0.26 | 0) % 2 ? 0.32 : -0.32), 0, 0);
+      height = H + 1.3; break; }
+    case 'citgate': {   // главные ворота цитадели (+z — наружу): пилоны, ригель с фонарями, две створки с X-раскосами, рёбрами и заклёпками
+      const H = 16, Hg = 12.5, hw = w / 2, hd = d / 2, GC = '#5c5e5a', GD = '#4a4c48', zf = hd + 0.05; P.use('concrete'); P.box(w, 2.0, d + 1, 0, 0, 0, '#7a7770');
+      P.use('metal'); for (const s of [-1, 1]) { P.box(3.2, H + 1.5, d + 1.2, s * (hw - 1.6), 0, 0, '#62645f'); for (const y of [4, 8, 12]) P.box(3.3, 0.4, d + 1.3, s * (hw - 1.6), y, 0, '#545652'); }
+      P.box(w, H - Hg + 1.5, d + 1.2, 0, Hg, 0, '#62645f'); P.box(w - 6, 0.4, 0.4, 0, Hg + 0.5, zf + 0.6, '#545652'); for (const x of [-hw * 0.4, 0, hw * 0.4]) { P.box(0.8, 0.3, 0.5, x, Hg - 0.3, zf + 0.8, '#2a2c2a'); P.box(0.6, 0.12, 0.4, x, Hg - 0.36, zf + 0.8, '#ffd890'); }
+      const lw = (w - 6.4) / 2; for (const s of [-1, 1]) { const xc = s * lw / 2; P.box(lw - 0.1, Hg, 0.4, xc, 0, zf + 0.2, GC); P.box(lw - 0.1, 0.4, 0.3, xc, Hg / 2, zf + 0.42, GD); for (const xx of [-lw / 2 + 0.3, lw / 2 - 0.3]) P.box(0.4, Hg, 0.3, xc + xx, 0, zf + 0.42, GD);
+        for (const yy of [0, Hg / 2]) { P.beam([xc - lw / 2 + 0.4, yy + 0.3, zf + 0.5], [xc + lw / 2 - 0.4, yy + Hg / 2 - 0.3, zf + 0.5], 0.32, GD); P.beam([xc + lw / 2 - 0.4, yy + 0.3, zf + 0.5], [xc - lw / 2 + 0.4, yy + Hg / 2 - 0.3, zf + 0.5], 0.32, GD); }
+        for (let y = 0.6; y < Hg; y += 1.2) P.box(lw - 0.6, 0.06, 0.04, xc, y, zf + 0.42, '#3e403c'); }
+      P.box(0.15, Hg, 0.5, 0, 0, zf + 0.3, '#2a2c2a'); height = H + 1.5; break; }
+    case 'cittower': {   // башня стены: стальной столп выше гребня, будка с окнами и прожекторами, крыша с перилами, антенны
+      const H = 22, hw = w / 2, hd = d / 2; P.use('concrete'); P.box(w, 2.6, d, 0, 0, 0, '#7a7770'); P.use('metal'); P.box(w - 0.4, H - 2.6, d - 0.4, 0, 2.6, 0, '#686a66');
+      for (const y of [6.2, 11.2, 16.2]) P.box(w, 0.5, d, 0, y, 0, '#5a5c58'); for (const s of [-1, 1]) P.box(0.3, H - 3, 0.3, s * (hw - 0.4), 2.6, hd + 0.02, '#565854');
+      P.box(w + 1, 0.4, d + 1, 0, H, 0, '#4e504c'); P.box(w - 0.6, 2.6, d - 0.6, 0, H + 0.4, 0, '#5c5e5a');
+      for (const [x, z, a] of [[0, hd - 0.28, 0], [0, -hd + 0.28, 0], [hw - 0.28, 0, Math.PI / 2], [-hw + 0.28, 0, Math.PI / 2]]) P.box(w * 0.7, 1.1, 0.06, x, H + 1.2, z, '#ffd27a', a);
+      P.box(w + 0.4, 0.25, d + 0.4, 0, H + 3, 0, '#3e403c'); for (const [x, z] of [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]]) P.box(0.08, 1.0, 0.08, x, H + 3.25, z, '#3e403c');
+      for (const s of [-1, 1]) { P.box(0.9, 0.7, 0.9, s * hw * 0.5, H + 3.3, hd * 0.6, '#2a2c2a'); P.box(0.6, 0.5, 0.06, s * hw * 0.5, H + 3.4, hd * 0.6 + 0.47, '#fff6d0'); }
+      P.cyl(0.06, 5, -hw * 0.6, H + 3.2, -hd * 0.5, '#2a2a28', 6); P.beam([-hw * 0.6, H + 6.5, -hd * 0.5], [-hw * 0.6 + 0.8, H + 6.5, -hd * 0.5], 0.05, '#2a2a28'); height = H + 3; break; }
+    case 'tankwreck': {   // подбитый танк (перед — +x): ржавый корпус со скосами, гусеницы с катками (одна сорвана), башня набок, ствол опущен
+      const L = w, Wd = d, RC = ['#6a4a32', '#5e4230', '#7a5236'], rr = rng(((o.x * 5 + o.z * 9) | 0) + 4); P.use('rust');
+      P.box(L * 0.78, 0.9, Wd * 0.62, 0, 0.55, 0, RC[0]); P.add(new THREE.BoxGeometry(L * 0.2, 0.7, Wd * 0.62), RC[1], L * 0.43, 0.9, 0, 0, 0, -0.5); P.box(L * 0.7, 0.15, Wd * 0.98, -0.1, 1.42, 0, RC[2]);
+      for (const s of [-1, 1]) { P.use('rubber'); if (s > 0 || rr() < 0.5) P.box(L * 0.86, 0.75, 0.6, 0, 0.1, s * (Wd / 2 - 0.3), '#2a2420'); else for (let k = 0; k < 7; k++) P.add(new THREE.BoxGeometry(0.5, 0.06, 0.6), '#2a2420', -L * 0.3 + k * 0.55, 0.05, s * (Wd / 2 + 0.4 + (k % 3) * 0.3), rr() * 0.6);
+        P.use('rust'); for (let k = 0; k < 6; k++) P.add(new THREE.CylinderGeometry(0.36, 0.36, 0.2, 10).rotateX(Math.PI / 2), '#3e3228', -L * 0.34 + k * L * 0.136, 0.42, s * (Wd / 2 - 0.05)); }
+      P.add(new THREE.CylinderGeometry(1.15, 1.35, 0.75, 12), RC[2], -0.3, 1.95, 0.2, 0, 0.12, 0.2); P.add(new THREE.CylinderGeometry(0.7, 0.8, 0.3, 10), RC[0], -0.4, 2.4, 0.15); P.beam([0.6, 1.95, 0.3], [L * 0.6, 1.35, 0.55], 0.2, '#4a3a2c');
+      P.use('rock'); for (let k = 0; k < 4; k++) P.rock(R, 0.4, 0.2, 0.4, (rr() - 0.5) * L, 0, Wd / 2 + 0.6 + rr(), '#4a3e32'); height = 2.6; break; }
+    case 'tram': {   // ржавый трамвайный вагон (перед — +x): кузов с кремовым поясом, выбитые окна, скосы торцов, тележки, пантограф, двери гармошкой
+      const L = w, hl = L / 2, Hb = 2.5, y0 = 0.85, RD = '#8a4a2e', RD2 = '#743c24', CR = '#b8a888', rr = rng(((o.x * 7 + o.z * 5) | 0) + 2); P.use('rust');
+      P.box(L - 1.2, Hb, 2.4, 0, y0, 0, RD); for (const s of [-1, 1]) P.add(new THREE.CylinderGeometry(1.2, 1.2, Hb, 10, 1, false, s > 0 ? 0 : Math.PI, Math.PI).scale(0.5, 1, 1), RD, s * (hl - 0.6), y0 + Hb / 2, 0);
+      P.box(L - 1.2, 0.5, 2.44, 0, y0 + 0.3, 0, CR); P.box(L - 1.0, 0.25, 2.3, 0, y0 + Hb, 0, RD2); P.box(L - 2.4, 0.3, 1.8, 0, y0 + Hb + 0.25, 0, '#5a4a3a');
+      for (const s of [-1, 1]) for (let x = -hl + 1.6; x < hl - 1.2; x += 1.4) { const br = rr() < 0.5; P.use('metal'); P.box(1.1, 0.9, 0.05, x, y0 + 1.3, s * 1.22, br ? '#121212' : '#3a4a52'); if (Math.abs(x) < 0.8 || Math.abs(x - hl * 0.6) < 0.7) P.box(1.0, 1.8, 0.06, x, y0, s * 1.23, '#2a2420'); P.use('rust'); }
+      for (const s of [-1, 1]) { P.use('metal'); P.box(0.05, 0.9, 1.6, s * hl, y0 + 1.3, 0, '#1a1c1e'); P.box(0.3, 0.2, 0.2, s * hl, y0 + 0.7, 0.7, '#d8d0b0'); }
+      P.use('metal'); for (const x of [-hl * 0.55, hl * 0.55]) { P.box(2.4, 0.6, 2.0, x, 0.25, 0, '#2a2622'); for (const dx of [-0.75, 0.75]) for (const s of [-1, 1]) P.add(new THREE.CylinderGeometry(0.38, 0.38, 0.14, 12), '#1e1c1a', x + dx, 0.4, s * 0.85, 0, Math.PI / 2, 0); }
+      const yP = y0 + Hb + 0.55; P.beam([-0.8, yP, -0.5], [0.4, yP + 1.0, 0], 0.06, '#2a2a28'); P.beam([-0.8, yP, 0.5], [0.4, yP + 1.0, 0], 0.06, '#2a2a28'); P.beam([0.4, yP + 1.0, 0], [-0.4, yP + 1.7, 0], 0.06, '#2a2a28'); P.box(0.15, 0.06, 1.4, -0.4, yP + 1.7, 0, '#2a2a28');
+      height = y0 + Hb + 0.6; break; }
     case 'rampart': {   // вал форта (местная +z — наружу): бетонная стенка с бойницами и карнизом, земляная насыпь с травой, мешки по гребню
       const H = 3.0, BC = ['#8a7c5e', '#7e7054', '#958564', '#837556'];
       P.use('concrete'); P.box(w, H, 1.0, 0, 0, d / 2 - 0.5, '#8a857a'); P.box(w + 0.04, 0.22, 1.2, 0, H, d / 2 - 0.5, '#76726a'); P.box(w + 0.04, 0.5, 1.3, 0, 0, d / 2 - 0.45, '#6e6a62');
@@ -4121,6 +4336,16 @@ export function buildWorld(scene, M, opt) {
         P.use('rock'); for (let k = 0; k < 4; k++) P.add(new THREE.SphereGeometry(0.9 + k * 0.35, 8, 6), '#3a3634', (Rt() - 0.5) * 1.2, 4.2 + k * 1.4, (Rt() - 0.5) * 1.2); }
       else if (d.k === 'shade') { const W2 = d.w / 2, D2 = d.d / 2; P.use('wood'); for (const [a2, b2] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1]]) P.cyl(0.08, b2 < 0 ? 3.0 : 2.5, a2 * (W2 - 0.3), 0, b2 * (D2 - 0.3), '#6a5236', 6);   // тент-навес на жердях
         P.use('canvas'); P.add(new THREE.BoxGeometry(d.w, 0.05, d.d), d.col || '#c4ac7a', 0, 2.75, 0, 0, 0, -0.06); if (d.col) for (let k = 0; k < 3; k++) P.add(new THREE.BoxGeometry(d.w * 0.9, 0.06, 0.25), k % 2 ? '#e8c060' : '#3a2a5a', 0, 2.78, -d.d / 3 + k * d.d / 3, 0, 0, -0.06); P.add(new THREE.BoxGeometry(d.w * 0.4, 1.2, 0.04), '#b49c6a', -W2 * 0.55, 2.2, -D2 + 0.25, 0, 0, 0); }
+      else if (d.k === 'tarpc') { const W2 = d.w / 2, D2 = d.d / 2, TC = d.col || '#5a5e40'; P.use('metal'); for (let x = -W2 + 0.2; x <= W2 - 0.19; x += Math.max(2, (d.w - 0.4) / Math.round((d.w - 0.4) / 3))) for (const s of [-1, 1]) P.cyl(0.06, s < 0 ? 3.1 : 2.6, x, 0, s * (D2 - 0.2), '#3a3c38', 6);   // армейский навес: стальные стойки, брезент с провисом, боковой полог
+        P.use('canvas'); const n = Math.max(2, Math.round(d.w / 1.5)); for (let k = 0; k < n; k++) { const x = -W2 + (k + 0.5) * d.w / n; P.add(new THREE.BoxGeometry(d.w / n + 0.03, 0.05, d.d + 0.3), k % 2 ? TC : C(TC).multiplyScalar(0.9).getStyle(), x, 2.85 - 0.12 * Math.abs(Math.sin((k + 0.5) / n * Math.PI * 3)), 0, 0, 0.08, 0); }
+        P.add(new THREE.BoxGeometry(d.w + 0.3, 0.9, 0.04), C(TC).multiplyScalar(0.85).getStyle(), 0, 2.7, -D2 - 0.12, 0, 0.12, 0); for (let x = -W2; x < W2; x += 1.5) P.beam([x, 2.9, D2 + 0.1], [x + 0.3, 0, D2 + 1.0], 0.02, '#8a8060'); }
+      else if (d.k === 'flagpole') { const Hf = d.h || 12, FC = d.col || '#8a1a1a'; P.use('metal'); P.cyl(0.1, Hf, 0, 0, 0, '#9a9a96', 8); P.cyl(0.4, 0.5, 0, 0, 0, '#6a6a66', 10); P.add(new THREE.SphereGeometry(0.18, 8, 6), '#c8a040', 0, Hf + 0.1, 0);   // флагшток с полотнищем «на ветру»
+        P.use('canvas'); for (let k = 0; k < 6; k++) P.box(0.5, 1.9, 0.05, 0.3 + k * 0.48, Hf - 2.2 - k * 0.05, Math.sin(k * 1.1) * 0.22, FC); }
+      else if (d.k === 'igate') { const W2 = (d.w || 8) / 2, Hg = 3.4, op = d.open == null ? 1.15 : d.open; P.use('metal');   // распахнутые кованые ворота: створки внутрь (к −z), рамы, прутья с пиками, золочёный венок
+        for (const s of [-1, 1]) { const hx = s * W2, dx = -s * Math.cos(op), dz = -Math.sin(op), at = t => [hx + dx * t, hx + dx * t, 0, dz * t];
+          for (const y of [0.15, 1.2, Hg - 0.2]) P.beam([hx, y, 0], [hx + dx * W2, y, dz * W2], 0.08, '#1e1e1c');
+          for (let t = 0.1; t <= W2; t += 0.18) { const x = hx + dx * t, z = dz * t; P.box(0.04, Hg - 0.1 + Math.sin(t / W2 * Math.PI) * 0.5, 0.04, x, 0.1, z, '#1e1e1c'); P.add(new THREE.ConeGeometry(0.05, 0.16, 4), '#b8903a', x, Hg + Math.sin(t / W2 * Math.PI) * 0.5 + 0.05, z); }
+          const tm = W2 * 0.5, g = new THREE.TorusGeometry(0.45, 0.06, 5, 16); g.rotateY(Math.atan2(-dz, dx)); P.add(g, '#b8903a', hx + dx * tm, 2.1, dz * tm); } }
       else if (d.k === 'deadbush') { const Rb = rng(((d.x * 13 + d.z * 7) | 0) + 3); P.use('bark'); for (let k = 0; k < 7; k++) { const a = Rb() * 6.28, l = 0.6 + Rb() * 0.9, h = 0.5 + Rb() * 0.9; P.beam([0, 0, 0], [Math.cos(a) * l, h, Math.sin(a) * l], 0.035, '#5a4632');   // сухой куст-колючка
           P.beam([Math.cos(a) * l * 0.6, h * 0.6, Math.sin(a) * l * 0.6], [Math.cos(a + 0.7) * l * 1.1, h * 1.15, Math.sin(a + 0.7) * l * 1.1], 0.022, '#6a5438'); } }
       else if (d.k === 'pier') { const L = d.w, Wd = d.d, Rp = rng(((d.x * 9 + d.z * 5) | 0) + 1), y = 1.6; P.use('wood');   // причал на сваях: настил с пропусками, сваи в соли, перила-канат, кран-«виселица» с крюком на конце
@@ -4360,6 +4585,8 @@ export function buildWorld(scene, M, opt) {
           for (let k = 0; k < 4; k++) P.box(0.3, 0.12, r * 1.6, s * (r * 0.46 + 1.2 + k * 1.5), ch + 0.56, 0, '#5a5e62');
           for (let k = 0; k < 9; k++) P.add(new THREE.BoxGeometry(0.5, 0.05, (r * 1.9) / 9 * 0.55), k % 2 ? '#1a1a1a' : '#e0b020', s * (r * 0.46 + 0.4), ch + 0.57, -r * 0.95 + (k + 0.5) * r * 1.9 / 9); }
         for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; if (k % 4 === 1) continue; P.add(new THREE.BoxGeometry(1.4, 0.04, 0.5), k % 2 ? '#1a1a1a' : '#e0b020', Math.cos(a) * (r + 4.2), 0.03, Math.sin(a) * (r + 4.2), 0, -a - Math.PI / 2 + 0.5, 0); } }
+      else if (d.k === 'chkfloor') { const W2 = (d.w || 40) / 2, D2 = (d.d || 30) / 2, T = d.t || 2.5, fc = [['#e4dccb', '#d8cfbc'], ['#4a4640', '#56514a']]; P.use('rock');   /* мраморный пол «в шахматку» тронного зала */
+        for (let x = -W2, i = 0; x < W2 - 0.1; x += T, i++) for (let z = -D2, j = 0; z < D2 - 0.1; z += T, j++) { const a = Math.min(T, W2 - x), b = Math.min(T, D2 - z); P.box(a - 0.04, 0.05, b - 0.04, x + a / 2, 0.04, z + b / 2, fc[(i + j) & 1][(i * 3 + j * 5) % 2]); } }
       else if (d.k === 'lfloor') { const W2 = (d.w || 40) / 2, D2 = (d.d || 30) / 2, fc = ['#3c3b37', '#42403c', '#383733', '#46443f']; P.use('concrete'); for (let x = -W2; x < W2 - 0.1; x += 4) for (let z = -D2; z < D2 - 0.1; z += 4) P.box(Math.min(3.92, W2 - x - 0.04), 0.05, Math.min(3.92, D2 - z - 0.04), x + Math.min(4, W2 - x) / 2, 0.04, z + Math.min(4, D2 - z) / 2, fc[(((x + z) / 4) & 3) ^ (((x * 7) | 0) & 1)] || fc[0]); }   /* бетонная плитка пола подземелья */
       else if (d.k === 'rtg') { const L = d.w || 16, D = d.d || 7, Hh = 11, Or = '#e08a1a'; P.use('metal');   /* козловой кран на пневмоходу: две рамы-ноги с тележками, верхние балки, тележка с кабиной, спредер на тросах */
         for (const sx of [-1, 1]) { for (const sz of [-1, 1]) { P.box(0.7, Hh, 0.7, sx * L / 2, 0.9, sz * D / 2, Or); P.use('rubber'); for (const k of [-0.7, 0.7]) P.add(new THREE.CylinderGeometry(0.55, 0.55, 0.5, 12).rotateZ(Math.PI / 2), '#1a1a1a', sx * L / 2 + k, 0.55, sz * D / 2); P.use('metal'); P.box(2.4, 0.5, 0.9, sx * L / 2, 0.6, sz * D / 2, Or); }
@@ -4381,7 +4608,7 @@ export function buildWorld(scene, M, opt) {
         P.use('foliage'); for (let k = 0; k < 7; k++) P.add(new THREE.IcosahedronGeometry(0.9 + Rt() * 0.4, 1), ['#4e6a2a', '#5a7a32', '#46622a'][k % 3], (Rt() - 0.5) * 1.1, 3.0 + Rt() * 1.0, (Rt() - 0.5) * 1.1); }
       else if (d.k === 'cypress') { P.use('bark'); P.cyl(0.1, 0.6, 0, 0, 0, '#3a2e22', 6); P.use('foliage'); P.add(new THREE.ConeGeometry(0.75, 4.2, 9), '#2e4a24', 0, 2.6, 0); P.add(new THREE.ConeGeometry(0.6, 2.6, 9), '#36542a', 0, 3.6, 0); }   /* кипарис-туя */
       else if (d.k === 'rcarpet') { const L = d.w || 20, Wc = d.d || 3.4; P.use('canvas'); P.box(L, 0.3, Wc, 0, 0, 0, '#9a1e1e'); for (const s of [-1, 1]) P.box(L, 0.31, 0.12, 0, 0, s * (Wc / 2 - 0.25), '#c8a040');   /* красная дорожка со стойками и канатом */
-        P.use('metal'); for (let x = -L / 2 + 1; x <= L / 2; x += 2.4) for (const s of [-1, 1]) { P.cyl(0.05, 1.0, x, 0, s * (Wc / 2 + 0.4), '#c8a040', 8); P.cyl(0.18, 0.06, x, 0, s * (Wc / 2 + 0.4), '#c8a040', 10); if (x + 2.4 <= L / 2) P.beam([x, 0.85, s * (Wc / 2 + 0.4)], [x + 1.2, 0.65, s * (Wc / 2 + 0.4)], 0.03, '#7a1a1a'), P.beam([x + 1.2, 0.65, s * (Wc / 2 + 0.4)], [x + 2.4, 0.85, s * (Wc / 2 + 0.4)], 0.03, '#7a1a1a'); } }
+        P.use('metal'); if (!d.plain) for (let x = -L / 2 + 1; x <= L / 2; x += 2.4) for (const s of [-1, 1]) {   /* plain — без стоек с канатом */ P.cyl(0.05, 1.0, x, 0, s * (Wc / 2 + 0.4), '#c8a040', 8); P.cyl(0.18, 0.06, x, 0, s * (Wc / 2 + 0.4), '#c8a040', 10); if (x + 2.4 <= L / 2) P.beam([x, 0.85, s * (Wc / 2 + 0.4)], [x + 1.2, 0.65, s * (Wc / 2 + 0.4)], 0.03, '#7a1a1a'), P.beam([x + 1.2, 0.65, s * (Wc / 2 + 0.4)], [x + 2.4, 0.85, s * (Wc / 2 + 0.4)], 0.03, '#7a1a1a'); } }
       else if (d.k === 'gangway') { const L = d.w || 7, Hg = d.h || 4; P.use('metal'); const n2 = Math.round(L / 0.45);   /* трап на борт: наклонная лестница вдоль +x с перилами и фонариками */
         for (let k = 0; k < n2; k++) P.box(0.42, 0.06, 1.6, k * L / n2, 0.3 + k * Hg / n2, 0, '#6a6458'); for (const s of [-1, 1]) { P.beam([0, 0.3, s * 0.8], [L, Hg + 0.3, s * 0.8], 0.06, '#5a5e62'); P.beam([0, 1.3, s * 0.85], [L, Hg + 1.3, s * 0.85], 0.04, '#b8a060'); for (let k = 0; k <= 4; k++) P.beam([k * L / 4, 0.3 + k * Hg / 4, s * 0.85], [k * L / 4, 1.3 + k * Hg / 4, s * 0.85], 0.03, '#b8a060'); }
         P.beam([L * 0.5, 0, 0], [L * 0.5, 0.3 + Hg * 0.5, 0], 0.1, '#3a3c3e'); }
@@ -4518,6 +4745,9 @@ export function buildWorld(scene, M, opt) {
         edge.use('foliage'); for (let k = 0; k < 12; k++) { const a = R() * 6.28, rr = Math.sqrt(R()) * 4, g = new THREE.IcosahedronGeometry(1.2 + R() * 0.9, 0); g.scale(1, 0.6, 1); edge.add(g, ['#2c5a1c', '#376a22', '#25501a', '#40782a'][k % 4], top[0] + Math.cos(a) * rr, top[1] + (R() - 0.4) * 1.6, top[2] + Math.sin(a) * rr); } }
       else edge.rock(R, 2 + R() * 2, 1.5 + R() * 2, 2 + R() * 2, x, y + 0.8, z, '#4e5a3a');
       continue; }
+    if (look.city) {   // город: за краем — не валуны, а мелкий бетонный бой и обломки плит
+      edge.use('concrete'); edge.rock(R, 1.4 + R() * 1.6, 0.5 + R() * 0.8, 1.2 + R() * 1.4, x, y + 0.2, z, R() < 0.5 ? '#7a766e' : '#8a847a');
+      if (R() < 0.35) edge.add(new THREE.BoxGeometry(2 + R() * 2, 0.22, 1.5 + R() * 1.5), '#7a7670', x + 1, y + 0.4, z, R() * 3, (R() - 0.5) * 0.5, (R() - 0.5) * 0.5); continue; }
     if (EB2) {   // модели деревьев (Meshy): берёзы, сосны, сухие — в пустыне и на пустошах только сухие среди скал
       const u = R(), at = (k, h) => (k = ENV[k + '_lo'] ? k + '_lo' : k, EB2.add(k, new THREE.Matrix4().makeTranslation(x, y - 0.1, z), 0, 0, 0, R() * 6.28, h / ENV[k].size.y));
       if (look.decid && u < look.decid * 0.6) { if (!wetE) at('veg_birch', 7 + R() * 4); continue; }

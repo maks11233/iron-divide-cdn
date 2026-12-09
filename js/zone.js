@@ -14,7 +14,7 @@ const ZONE_CFG = {
   searchMs: { box: 3000, gift: 3000, cache: 5000, car: 4000, house: 4000 }, actMs: 3000, extractMs: 5000,
   keepFail: 0.5,                                  // PvE: неудача — 50% стоимости походной добычи кредитами
   fightGrace: 120000,                             // бой, начатый до конца похода, можно доиграть
-  loot: [['mat', 50], ['cons', 25], ['sch', 14], ['box', 5], ['gear', 3], ['spec', 3]],   // один бросок обычного контейнера, % (2026-11-24: целое снаряжение — только начальное, вместо него чертежи)
+  loot: [['mat', 36], ['zm', 22], ['cons', 20], ['sch', 12], ['box', 4], ['gear', 3], ['spec', 3]],   /* Зона 2.0: zm — материалы Зоны (js/zone-gear.js) */   // один бросок обычного контейнера, % (2026-11-24: целое снаряжение — только начальное, вместо него чертежи)
   gearMaxLvl: 10,                                 // целое снаряжение падает, только пока командир не выше этого уровня
   heat: { start: 100, open: 2, storm: 4, heater: 20, slow: 25, slowMul: 1.25, zeroMul: 1.5 },
   storms: [[7 * 60000, 90000], [15 * 60000, 90000]], stormWarn: 20000,
@@ -483,8 +483,8 @@ const zCpAt = (M, x, y) => (M.cps ? M.cps.find(c => c.x === x && c.y === y) || n
 /* предложение блокпоста: шанс проскочить и цена взятки — от опасности сектора за ним (общие для правил и интерфейса) */
 function zCpOffer(s, run, cp) {
   const M = ZONE_MAPS[run.map], L = Math.max(1, s.fighters[0].lvl), dz = Math.max((M.danger || {})[cp.secA] || 1, (M.danger || {})[cp.secB] || 1), now = run.busyUntil || 0;
-  const camo = (run.camoUntil || 0) > now ? 0.2 : 0, scout = (run.droneUntil || 0) > now ? 0.1 : 0;
-  return { sneak: Math.round(Math.max(0.15, Math.min(0.85, 0.55 - 0.18 * (dz - 1) + camo + scout)) * 100) / 100, sneakCost: 5, bribe: Math.round(lvlC(L) * 0.6 * dz / 10) * 10, dz };
+  const camo = (run.camoUntil || 0) > now ? 0.2 : 0, scout = (run.droneUntil || 0) > now ? 0.1 : 0, st = run.kit && typeof zgCpBonus === 'function' ? zgCpBonus(run, M) : 0;
+  return { sneak: Math.round(Math.max(0.15, Math.min(0.85, 0.55 - 0.18 * (dz - 1) + camo + scout + st)) * 100) / 100, sneakCost: 5, bribe: Math.round(lvlC(L) * 0.6 * dz / 10) * 10, dz };
 }
 const zHgt = (M, x, y) => (M.hgt && M.hgt[y] ? +M.hgt[y][x] || 0 : 0);   // высота клетки: 1 — холм, 2 — высота (обзор дальше, преимущество в бою)
 const zTerr = (M, x, y) => ZT[M.grid[y][x]] || (M.gates && M.gates[M.grid[y][x]] ? ZT['='] : ZT['.']);
@@ -513,8 +513,9 @@ function zPatrolAt(P, run, t) {
 }
 const zStorm = (run, t) => { const M = ZONE_MAPS[run.map]; if (M.indoor) return false; if (!M.ny && !(M.stormSec && run.cell && M.stormSec.includes(zSec(M, run.cell[0], run.cell[1])))) return false; const e = t - run.started; return ZONE_CFG.storms.some(([a, d]) => e >= a && e < a + d); };
 // радиус обзора: открывает местность и показывает патрули (они скрытны — видны только в этом радиусе); ПНВ расширяет
-const zVis = (run, t) => { const st = zStorm(run, t), M0 = ZONE_MAPS[run.map]; return (run.cell && M0.hgt ? zHgt(M0, run.cell[0], run.cell[1]) : 0) + (st ? 1 : ZONE_CFG.vis) + (t < (run.nvgUntil || 0) ? (st ? ZONE_CFG.nvg.storm : ZONE_CFG.nvg.add) : 0); };
-const zWeight = run => run.cargo.reduce((a, c) => a + c.w, 0);
+const zVis = (run, t) => Math.max(1, zVis0(run, t) + (typeof zgVisAdd === 'function' && run.kit ? zgVisAdd(run, t) : 0));
+const zVis0 = (run, t) => { const st = zStorm(run, t), M0 = ZONE_MAPS[run.map]; return (run.cell && M0.hgt ? zHgt(M0, run.cell[0], run.cell[1]) : 0) + (st ? 1 : ZONE_CFG.vis) + (t < (run.nvgUntil || 0) ? (st ? ZONE_CFG.nvg.storm : ZONE_CFG.nvg.add) : 0); };
+const zWeight = run => run.cargo.reduce((a, c) => a + c.w, 0);   // прежний «вес» (PvP «Разлом» и старые походы); Зона 2.0 — слоты (zgUsed / zgCapOf)
 const zSeenHas = (run, x, y) => run.seen.indexOf(zKey(x, y)) >= 0;
 function zReveal(run, x, y, r) {
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
@@ -534,6 +535,8 @@ function zLootRoll(s, L, tier, ny) {
   for (const [k, w] of ZONE_CFG.loot) { acc += w; if (R < acc) { kind = k; break; } }
   if (tier >= 2 && kind === 'mat' && zr(s) < 0.4) kind = 'sch';   // ценный контейнер — чаще чертежи
   if (kind === 'gear' && L > ZONE_CFG.gearMaxLvl) kind = 'sch';   // целое снаряжение — только начального уровня
+  if (kind === 'zm' && typeof zgLootZm === 'function') return zgLootZm(s, L, tier);   /* Зона 2.0: материалы, схемы, канистры */
+  if (kind === 'zm') kind = 'mat';
   if (kind === 'mat') {
     const r = ['wood', 'coal', 'iron', 'chips'][Math.floor(zr(s) * 4)], n = (r === 'chips' ? 2 : 6) + Math.floor(zr(s) * (r === 'chips' ? 3 : 8)) + tier * 2;
     return { k: 'mat', res: r, n, w: 1, v: n * ZRES_V[r], name: RES[r].name + ' ×' + n };
@@ -611,7 +614,7 @@ function zoneRaidInternal(s, action, p, now) {
 // новогодняя Зона (2026-11-29): снабжение бесконечное — шаги, обыск и действия его не тратят
 const zInf = run => !!(run && ZONE_MAPS[run.map] && ZONE_MAPS[run.map].ny);
 /* ---------- старт похода ---------- */
-function zoneStart(s, mapId, now, pass) {
+function zoneStart(s, mapId, now, pass, kind) {
   const M = ZONE_MAPS[mapId];
   if (s.zone && s.zone.state !== 'done') throw new GameError('Поход уже идёт.');
   const why = zoneAccess(s, mapId); if (why) throw new GameError(why);
@@ -636,13 +639,19 @@ function zoneStart(s, mapId, now, pass) {
     spotted: {}, seen: [], act: null, fight: null, log: [], events: [], spark: 0, fights: 0, rev: 1,
     traps: [], trapsDone: {}, camoUntil: 0, droneUntil: 0, nvgUntil: 0, zcUsed: {} };
   fs.forEach(f => { run.hp[f.id] = 1; });
+  if (typeof zgRunInit === 'function') {   /* Зона 2.0: снимок снаряжения и транспорта, погода, тип похода (разведка — до 20 минут) */
+    const KD = ZG.kinds[kind] || ZG.kinds.exped; if (KD.dur) run.endsAt = Math.min(run.endsAt, now + KD.dur);
+    zgRunInit(s, run, M, now, kind);
+  }
+  const zgDg = (x, y) => (M.danger ? M.danger[zSec(M, x, y)] || 1 : 1), zgCtx = dg => { if (typeof zgRunInit === 'function') ZG_CTX = { exped: run.kind !== 'scout', dg }; };
   // содержимое контейнеров и настоящие тайники — по зерну, сразу при создании (повторный вход не перебрасывает)
   const L = s.fighters[0].lvl;
   if (M.santa) zSantaLoot(s, M);
-  else for (const b of M.boxes) s.zhid.loot[b.id] = zLootBox(s, L, b.t === 'car' ? 2 : b.rare ? 3 : b.t === 'house' ? 1 + (zr(s) < 0.5 ? 1 : 0) : 1 + (zr(s) < 0.35 ? 1 : 0), (b.rare ? 2 : b.t === 'car' ? 1 : 0) + (b.tier || 0), !!M.ny);
-  const cand = M.caches.slice(); for (let i = 0; i < (M.cacheN || 2) && cand.length; i++) { const c = cand.splice(Math.floor(zr(s) * cand.length), 1)[0], id = 'cache' + i; s.zhid.caches.push({ id, x: c[0], y: c[1] }); s.zhid.loot[id] = zLootBox(s, L, 2, 2, !!M.ny); }
+  else for (const b of M.boxes) zgCtx(zgDg(b.x, b.y)), s.zhid.loot[b.id] = zLootBox(s, L, b.t === 'car' ? 2 : b.rare ? 3 : b.t === 'house' ? 1 + (zr(s) < 0.5 ? 1 : 0) : 1 + (zr(s) < 0.35 ? 1 : 0), (b.rare ? 2 : b.t === 'car' ? 1 : 0) + (b.tier || 0), !!M.ny);
+  const cand = M.caches.slice(); for (let i = 0; i < (M.cacheN || 2) && cand.length; i++) { const c = cand.splice(Math.floor(zr(s) * cand.length), 1)[0], id = 'cache' + i; s.zhid.caches.push({ id, x: c[0], y: c[1] }); zgCtx(zgDg(c[0], c[1])); s.zhid.loot[id] = zLootBox(s, L, 2, 2, !!M.ny); }
   // события: из списка карты выбираются 2 (у зимней — метели всегда)
   const ev = M.events.slice(); while (ev.length > 2) ev.splice(Math.floor(zr(s) * ev.length), 1); run.events = ev;
+  zgCtx(1);
   if (ev.includes('courier')) { run.courier = { x: 9, y: 8, from: now + 4 * 60000, to: now + 6 * 60000 }; s.zhid.loot.courier = zLootBox(s, L, 2, 2, !!M.ny); }
   if (ev.includes('leak')) run.leak = { from: now + 5 * 60000, to: now + 9 * 60000 };
   if (M.trail) s.zhid.loot.trail = zLootBox(s, L, 2, 1, !!M.ny);
@@ -682,8 +691,8 @@ function zTrap(s, run, x, y, t) {
   s.zc = s.zc || {};
   if ((s.zc.zc_kit || 0) > 0) { s.zc.zc_kit--; run.zcUsed = run.zcUsed || {}; run.zcUsed.zc_kit = (run.zcUsed.zc_kit || 0) + 1; zLog(run, t, 'Набор сапёра: ' + ZTRAP[kind].name.toLowerCase() + ' обезврежена.'); return 0; }
   zLog(run, t, ZTRAP[kind].text);
-  if (kind === 'mine') { for (const id in run.hp) if (run.hp[id] > 0) run.hp[id] = Math.max(0.05, Math.round((run.hp[id] - 0.12) * 1000) / 1000); return 0; }
-  if (kind === 'gas') { if (!zInf(run)) run.supplies = Math.max(0, run.supplies - 10); return 0; }
+  if (kind === 'mine') { const dm = 0.12 * (run.kit ? 1 - zgAnom(run) : 1); for (const id in run.hp) if (run.hp[id] > 0) run.hp[id] = Math.max(0.05, Math.round((run.hp[id] - dm) * 1000) / 1000); if (run.kit) zgWear(run, t, ZG.veh.mineDur, 'растяжка'); return 0; }
+  if (kind === 'gas') { if (!zInf(run)) run.supplies = Math.max(0, run.supplies - Math.round(10 * (run.kit ? 1 - zgChem(run) : 1))); return 0; }
   return 6000;   // капкан
 }
 /* ---------- встречи и события по пути ---------- */
@@ -704,15 +713,16 @@ function zEnter(s, M, run, x, y, t) {
   for (const c of s.zhid.caches) {   // скрытый тайник: проверка один раз на клетку за поход
     if (run.caches.some(k => k.id === c.id) || zMan([c.x, c.y], [x, y]) > 1) continue;
     const key = c.id + '@' + x + ',' + y; if (s.zhid.rolled[key]) continue; s.zhid.rolled[key] = 1;
-    if (zr(s) < ZONE_CFG.cacheChance || (c.x === x && c.y === y)) { run.caches.push({ id: c.id, x: c.x, y: c.y }); zLog(run, t, 'Найден скрытый тайник!'); }
+    if (zr(s) < Math.min(0.9, ZONE_CFG.cacheChance + (run.kit ? (run.kit.st.cache || 0) / 100 : 0)) || (c.x === x && c.y === y)) { run.caches.push({ id: c.id, x: c.x, y: c.y }); zLog(run, t, 'Найден скрытый тайник!'); }
   }
   for (const c of (s.zhid.prc || [])) if (!c.got && c.x === x && c.y === y) {   // тайник «Состава Р»: только если наступить
     c.got = 1; (run.prc = run.prc || []).push([x, y]); const n = 1 + (zr(s) < 0.5 ? 1 : 0);
     if (!zPrGive(s, run, M, x, y, t, n, 'Под ногами — тайник «Состава Р»')) zLog(run, t, 'Тайник «Состава Р» пуст: на этот поход вы собрали всё, что могли.');
   }
-  if (run.leak && t >= run.leak.from && t < run.leak.to && M.grid[y][x] === '~') {   // аварийный выброс: затопленные дворы отравлены
-    for (const id in run.hp) if (run.hp[id] > 0) run.hp[id] = Math.max(0.05, Math.round((run.hp[id] - 0.06) * 1000) / 1000);
-    zLog(run, t, 'Аварийный выброс: отряд надышался химикатов (−6% здоровья).');
+  if (run.leak && t >= run.leak.from && t < run.leak.to && M.grid[y][x] === '~' && !(run.kit && run.kit.noLeak)) {   // аварийный выброс: затопленные дворы отравлены (комплект «Омега» — защищает)
+    const dm = Math.round(0.06 * (run.kit ? 1 - zgChem(run) : 1) * 1000) / 1000;
+    for (const id in run.hp) if (run.hp[id] > 0) run.hp[id] = Math.max(0.05, Math.round((run.hp[id] - dm) * 1000) / 1000);
+    zLog(run, t, 'Аварийный выброс: отряд надышался химикатов (−' + Math.round(dm * 100) + '% здоровья).');
   }
   if (run.courier && !run.flags.courier && t >= run.courier.from && t < run.courier.to && run.courier.x === x && run.courier.y === y) {
     run.flags.courier = 1; (s.zhid.loot.courier || []).forEach(e => zGive(run, e, x, y)); zLog(run, t, 'Дрон-курьер перехвачен — груз ваш!');
@@ -734,6 +744,7 @@ const zPrRoll = (s, ch) => !!(s.zhid && s.zhid.prCap) && zr(s) < ch;
 // последняя находка (обыск, победа над охраной) — клиент показывает её окном с иконками
 function zFind(run, t, title, items, ground) { run.lastFind = { n: (run.lastFind ? run.lastFind.n : 0) + 1, t, title, items: items.map(e => ({ k: e.k, key: e.key, res: e.res, n: e.n, name: e.name, w: e.w, ground: ground.has(e) ? 1 : 0 })) }; }
 function zGive(run, e, x, y) {
+  if (run.kit) { const left = zgAdd(run, e); if (!left.length) return e; zgGround(run, x, y, left); return null; }   /* Зона 2.0: слоты и стопки; лишнее — на землю, не теряется */
   if (zWeight(run) + e.w <= ZONE_CFG.cap) return zCargoAdd(run, e);
   const k = x + ',' + y; (run.ground[k] = run.ground[k] || []).push(e); return null;
 }
@@ -755,18 +766,22 @@ function zoneMove(s, p, now) {
     if (!zIn(x, y, M) || zMan([x, y], cur) !== 1) throw new GameError('Ходить можно только на соседнюю клетку.');
     if (!zWalk(M, run, x, y, cur[0], cur[1])) { if (!i) throw new GameError('Туда не пройти: ' + (M.secGrid && zSec(M, x, y) !== zSec(M, cur[0], cur[1]) ? 'граница сектора — нужен переход.' : M.gates && M.gates[M.grid[y][x]] ? 'проход закрыт.' : zTerr(M, x, y).n + '.')); break; }
     let ms = zTerr(M, x, y).hard ? ZONE_CFG.hardMs : ZONE_CFG.stepMs;
-    if (zWeight(run) > ZONE_CFG.cap * ZONE_CFG.slowAt) ms *= ZONE_CFG.slowMul;
+    if (run.kit) ms = zgStepMs(run, M, x, y, t, ms);   /* Зона 2.0 */
+    else if (zWeight(run) > ZONE_CFG.cap * ZONE_CFG.slowAt) ms *= ZONE_CFG.slowMul;
     if (M.ny && !M.indoor) { const H = ZONE_CFG.heat; if (run.heat <= 0) ms *= H.zeroMul; else if (run.heat < H.slow) ms *= H.slowMul; }
     t += Math.round(ms);
     if (t > run.endsAt) break;
     run.prev = cur; cur = [x, y]; run.cell = cur.slice(); steps.push({ x, y, t });
     if (!zInf(run)) run.supplies = Math.max(0, run.supplies - ZONE_CFG.cost.move);
+    if (run.kit) zgStepWear(run, M, x, y);
     if (M.ny && !M.indoor && !zTerr(M, x, y).in) run.heat = Math.max(0, run.heat - (zStorm(run, t) ? ZONE_CFG.heat.storm : ZONE_CFG.heat.open));
     zEnter(s, M, run, x, y, t);
     { const cp = zCpAt(M, x, y); if (cp && !(run.cpOk && run.cpOk[cp.id])) { run.cpAt = { id: cp.id, from: run.prev.slice() }; zLog(run, t, cp.name + ': охрана требует остановиться.'); break; } }
     const G = zGuardAt(M, run, x, y); if (G) { zMeet(run, 'poi', G.guard, G.id, t); break; }
-    const P = zPatrolNear(M, run, x, y, t); if (P) { zMeet(run, 'patrol', P, P.id, t); break; }
+    const P = zPatrolNear(M, run, x, y, t); if (P) { if (run.kit && zgAvoid(s, run, M, x, y, t, 'patrol')) { (run.calm = run.calm || {})[P.id] = t + 2 * ZONE_CFG.patrolStepMs; zLog(run, t, P.name + ' прошёл рядом и не заметил отряд.'); } else { zMeet(run, 'patrol', P, P.id, t); break; } }
     const hold = zTrap(s, run, x, y, t); if (hold) { run.held = { start: t, until: t + hold }; t += hold; break; }   // капкан: отряд стоит, маршрут прерван (клиент показывает таймер)
+    if (run.kit && zgStepEvents(s, run, M, x, y, t) === 'stop') break;   /* Зона 2.0: засада, торговец — отряд останавливается */
+    if (run.state === 'done') break;
   }
   run.busyUntil = t; run.path = steps; run.rev++;
   return { steps: steps.length };
@@ -809,7 +824,7 @@ function zoneAct(s, p, now) {
     if (box.x !== x || box.y !== y) throw new GameError('Контейнер не здесь.');
     if (run.searched[id]) throw new GameError('Уже обыскано.');
     if (!zInf(run) && run.supplies < ZONE_CFG.cost.search) throw new GameError('Не хватает снабжения для поиска.');
-    const t = box.t || 'cache', ms = ZONE_CFG.searchMs[t] || 3000;
+    const t = box.t || 'cache', ms = Math.round((ZONE_CFG.searchMs[t] || 3000) * (run.kit ? 1 - Math.min(0.4, (run.kit.st.search || 0) / 100) / 2 : 1));
     run.act = { kind: 'search', id, name: box.nm ? 'Обыск: ' + box.nm.toLowerCase() : t === 'car' ? 'Обыск машины' : t === 'house' ? 'Обыск дома' : t === 'cache' || id.startsWith('cache') ? 'Вскрытие тайника' : 'Обыск контейнера', finishAt: now + ms, start: now };
     run.rev++; return { ms };
   }
@@ -823,7 +838,7 @@ function zoneAct(s, p, now) {
   }
   const A = id.endsWith(':2') ? q.act2 : q.act; if (!A) throw new GameError('Здесь нечего делать.');
   if (A.flag && run.flags[A.flag] || A.item && run.items[A.item]) throw new GameError('Уже сделано.');
-  if (A.tp && run.cargo && zWeight(run) > ZONE_CFG.cap) throw new GameError('Рюкзак перегружен — выбросьте лишнее перед переходом.');
+  if (A.tp && run.cargo && (run.kit ? zgUsed(run) > zgCapOf(run).tot : zWeight(run) > ZONE_CFG.cap)) throw new GameError('Рюкзак переполнен — выбросьте лишнее перед переходом.');
   for (const n of A.need || []) if (!run.items[n] && !run.flags[n]) throw new GameError('Нужно: ' + (ZQ_ITEM[n] || n) + '.');
   if (A.fight && id.endsWith(':2') && run.cleared[q.id + ':2']) throw new GameError('Уже сделано.');
   if (A.cost === 'special' && !zInf(run) && run.supplies < ZONE_CFG.cost.special && !(A.flag || A.item || A.also)) throw new GameError('Не хватает снабжения (нужно ' + ZONE_CFG.cost.special + ').');   // шаги заданий — всегда можно (2026-11-24)
@@ -836,12 +851,14 @@ function zFinishAct(s, run, M, t) {
   const A0 = run.act; run.act = null; const [x, y] = run.cell;
   if (A0.kind === 'search') {
     if (!zInf(run)) run.supplies = Math.max(0, run.supplies - ZONE_CFG.cost.search); run.searched[A0.id] = 1;
-    const items = s.zhid.loot[A0.id] || []; run.found[A0.id] = items.length;
+    const items = (s.zhid.loot[A0.id] || []).slice();
+    if (run.kit && (run.kit.st.search || 0) > 0 && zr(s) < Math.min(0.4, run.kit.st.search / 100)) { ZG_CTX = { exped: run.kind !== 'scout', dg: M.danger ? M.danger[zSec(M, x, y)] || 1 : 1 }; const ex = zLootRoll(s, s.fighters[0].lvl, 0, !!M.ny); ex.extra = 1; items.push(ex); }   /* Зона 2.0: параметр «поиск» */
+    run.found[A0.id] = items.length;
     for (const e of items) if (e.k === 'quest' && e.key) run.items[e.key] = 1;   // ключ от гаража, звезда — сразу в задания
     let lost = 0; const gr = new Set(); for (const e of items) if (!zGive(run, e, x, y)) { lost++; gr.add(e); }
     zFind(run, t, A0.name, items, gr);
     if (zPrRoll(s, PR.zone.search)) zPrGive(s, run, M, x, y, t, 1, A0.name);
-    zLog(run, t, A0.name + ': ' + (items.map(e => e.name).join(', ') || 'пусто') + (lost ? ' (не влезло: ' + lost + ' — лежит здесь)' : ''));
+    zLog(run, t, A0.name + ': ' + (items.map(e => e.name + (e.extra ? ' (внимательный поиск)' : '')).join(', ') || 'пусто') + (lost ? ' (рюкзак полон: ' + lost + ' — лежит здесь)' : ''));
     return;
   }
   if (A0.kind === 'heat') { run.heat = Math.min(ZONE_CFG.heat.start, run.heat + ZONE_CFG.heat.heater); zLog(run, t, 'Отряд отогрелся у обогревателя (+' + ZONE_CFG.heat.heater + ' тепла).'); return; }
@@ -870,6 +887,7 @@ function zActDone(run, A, t, x, y) {
 function zoneTake(s, p) {
   const run = s.zone, k = run.cell[0] + ',' + run.cell[1], g = run.ground[k] || [], i = p.i | 0;
   if (!g[i]) throw new GameError('Здесь этого нет.');
+  if (run.kit) { const e = g[i]; if (!zgFits(run, Object.assign({}, e))) throw new GameError('Рюкзак полон (' + zgUsed(run) + '/' + zgCapOf(run).tot + ' слотов). Выбросьте что-нибудь.'); g.splice(i, 1); const left = zgAdd(run, e); if (left.length) g.push(...left); if (!g.length) delete run.ground[k]; run.rev++; return {}; }
   if (zWeight(run) + g[i].w > ZONE_CFG.cap) throw new GameError('Рюкзак похода полон (' + zWeight(run) + '/' + ZONE_CFG.cap + '). Выбросьте что-нибудь.');
   zCargoAdd(run, g.splice(i, 1)[0]); if (!g.length) delete run.ground[k]; run.rev++; return {};
 }
@@ -960,9 +978,10 @@ function zoneEnd(s, now, how) {
   const M = ZONE_MAPS[run.map], L = s.fighters[0].lvl, ok = how === 'extract';
   run.extracted = ok;
   const R = { how, ok, items: [], res: {}, parts: 0, credits: 0, keep: 0, lost: [], quests: [], spark: 0, xp: 0, buffer: 0, dur: Math.round((Math.min(now, run.endsAt) - run.started) / 1000), fights: run.fights };
-  const loot = run.cargo.filter(c => c.k === 'mat' || c.k === 'item' || c.k === 'spec'), value = loot.reduce((a, c) => a + c.v, 0);
+  const loot = run.cargo.filter(c => c.k === 'mat' || c.k === 'item' || c.k === 'spec' || c.k === 'zm'), value = loot.reduce((a, c) => a + c.v, 0);
   if (ok) {
     for (const c of loot) {
+      if (c.k === 'zm') continue;   // материалы Зоны — zgRunEnd
       if (c.k === 'mat') { s.res[c.res] = (s.res[c.res] || 0) + c.n; R.res[c.res] = (R.res[c.res] || 0) + c.n; }
       else if (c.k === 'spec') { for (const r in c.res) { if (r === 'parts') { s.parts += c.res[r]; R.parts += c.res[r]; } else { s.res[r] = (s.res[r] || 0) + c.res[r]; R.res[r] = (R.res[r] || 0) + c.res[r]; } } }
       else if (invUsed(s) < invCap(s) || (ITEMS[c.key].slot === 'use' && s.inv.some(x => x.key === c.key && x.n < STACK_MAX))) { for (let q = 0; q < (ITEMS[c.key].slot === 'use' ? c.n || 1 : 1); q++) addItem(s, c.key, true); R.items.push(c.key); }   // стопка (чертежи ×n) — все штуки
@@ -974,6 +993,7 @@ function zoneEnd(s, now, how) {
     R.keep = Math.floor(value * ZONE_CFG.keepFail); R.credits += R.keep; R.lost = loot.map(c => c.name);
     for (const Q of M.quests) if (!Q.onExtract && Q.done(run)) { const c = Math.round(lvlC(L) * Q.rew * 0.25); R.credits += c; R.quests.push(Q.name + ' (½)'); }
   }
+  if (typeof zgRunEnd === 'function') zgRunEnd(s, run, ok, R);   /* Зона 2.0 */
   R.spark += run.spark;
   if (run.pr) R.ps = prAdd(s, 'ps', ok ? run.pr : Math.floor(run.pr / 2));   // «Состав Р»: при неудаче — половина
   if (M.ny && R.spark) addItems(s, 'ny_spark', R.spark);   // искры праздника — предметом в рюкзак (продаются за снежинки)
@@ -1004,7 +1024,7 @@ function zoneSync(s, now) {
     else zFinishAct(s, run, M, A.finishAt);
   }
   if (run.state === 'active' && !run.act && now >= run.busyUntil) {   // патруль подошёл к стоящему отряду
-    const P = zPatrolNear(M, run, run.cell[0], run.cell[1], now); if (P) { zMeet(run, 'patrol', P, P.id, now); run.rev++; }
+    const P = zPatrolNear(M, run, run.cell[0], run.cell[1], now); if (P) { if (run.kit && zgAvoid(s, run, M, run.cell[0], run.cell[1], now, 'patrol')) { (run.calm = run.calm || {})[P.id] = now + 2 * ZONE_CFG.patrolStepMs; zLog(run, now, P.name + ' прошёл рядом и не заметил отряд.'); run.rev++; } else { zMeet(run, 'patrol', P, P.id, now); run.rev++; } }
   }
   if (now >= run.endsAt && run.state !== 'inCombat' && !(run.act && run.act.kind === 'extract')) zoneEnd(s, now, 'time');
   else if (now >= run.endsAt + ZONE_CFG.fightGrace) zoneEnd(s, now, 'time');
@@ -1019,7 +1039,8 @@ function zoneBattleInfo(s, now) {
   // сила врагов: новичкам (Зона открывается сразу после обучения) мягче — к 10 уровню выходит на полную
   const base = 0.9 + 0.025 * Math.min(10, L);
   const dz = (M.danger ? M.danger[zSec(M, run.cell[0], run.cell[1])] || 1 : 1) * (1 - 0.06 * zHgt(M, run.cell[0], run.cell[1])), rg = zRegion(M, run.cell[0], run.cell[1]), reg = rg && rg.art ? rg.art : M.region;   /* на высоте враги слабее (−6% за уровень высоты) */
-  const enemies = []; for (const [t, n] of F.units) for (let i = 0; i < n; i++) enemies.push(zoneUnit(t, L, (base + 0.06 * Math.min(5, run.fights)) * (F.boss ? 1.2 : F.mini ? 1.0 : 1) * (fs.length >= 5 ? 1.15 : 1) * dz));
+  const pm = run.kit ? zgEnemyMul(run) : 1;   /* Зона 2.0: защита экипировки Зоны — только в боях Зоны */
+  const enemies = []; for (const [t, n] of F.units) for (let i = 0; i < n; i++) enemies.push(zoneUnit(t, L, (base + 0.06 * Math.min(5, run.fights)) * (F.boss ? 1.2 : F.mini ? 1.0 : 1) * (fs.length >= 5 ? 1.15 : 1) * dz * pm));
   return { title: (rg ? rg.name : M.short) + ': ' + F.name, cost: 0, enemies, reward: null, first: false, drop: null, gain: 0, scene: 20 + reg * 6, fs,
     map: { region: reg, type: (F.boss || F.mini) ? 6 : 2, waves: F.waves || 1, seed: (run.seed ^ (run.fights * 7919)) | 0, guard: false } };
 }
@@ -1037,7 +1058,8 @@ function zoneAfterBattle(s, a, b, now) {
   if (won) {
     run.cleared[F.ref] = 1; run.state = 'active'; run.fight = null;
     const [x, y] = run.cell, n = F.boss ? 3 : F.mini ? 2 : 1, tier = F.boss ? 3 : F.mini ? 2 : 0;
-    const got = zLootBox(s, L, n, tier, !!(ZONE_MAPS[run.map] || {}).ny); if (F.boss) got.push({ k: 'spec', n: 1, w: 2, v: 800 + 60 * L, name: run.map === 'newyear' ? 'Ядро Поляриса' : run.map === 'orinia' ? 'Печать командира гвардии' : 'Сердце Садовника', res: { chips: 14, parts: 8 } });
+    if (run.kit) ZG_CTX = { exped: run.kind !== 'scout', dg: M.danger ? M.danger[zSec(M, x, y)] || 1 : 1 };
+    const got = zLootBox(s, L, n, F.kind === 'amb' ? Math.max(tier, 1) : tier, !!(ZONE_MAPS[run.map] || {}).ny); if (F.boss) got.push({ k: 'spec', n: 1, w: 2, v: 800 + 60 * L, name: run.map === 'newyear' ? 'Ядро Поляриса' : run.map === 'orinia' ? 'Печать командира гвардии' : 'Сердце Садовника', res: { chips: 14, parts: 8 } });
     const gr = new Set(); for (const e of got) { if (!zGive(run, e, x, y)) gr.add(e); rw.zone.loot.push(e.name); }
     zFind(run, now, 'Победа: ' + F.name, got, gr);
     if (zPrRoll(s, PR.zone.fight * (F.boss ? 2 : 1))) zPrGive(s, run, M, x, y, now, F.boss ? 2 : 1, 'Победа: ' + F.name);
@@ -1046,6 +1068,7 @@ function zoneAfterBattle(s, a, b, now) {
     if (F.boss && run.map === 'overgrowth') run.flags.gardener = 1;
     zLog(run, now, 'Победа: ' + F.name + '. Добыча: ' + rw.zone.loot.join(', '));
   } else if (retreated && alive) {
+    if (run.kit) zgWear(run, now, ZG.veh.lostDur, 'отступление');
     if (F.kind === 'patrol') {   // патруль простоял весь бой — продолжает маршрут с того же места; пару шагов не нападает снова
       run.pHold = run.pHold || {}; run.pHold[F.ref] = (run.pHold[F.ref] || 0) + Math.max(0, now - F.at);
       run.calm = run.calm || {}; run.calm[F.ref] = now + 2 * ZONE_CFG.patrolStepMs;
@@ -1120,7 +1143,8 @@ function zonePvpInternal(s, action, p, now) {
 /* ---------- команды ---------- */
 function zoneHandle(s, action, p, now) {
   if (/^zonePvp/.test(action)) return zonePvpInternal(s, action, p || {}, now);
-  if (action === 'zoneStart') return zoneStart(s, p.map, now, p.__zp === true);
+  if (action === 'zoneStart') return zoneStart(s, p.map, now, p.__zp === true, p.kind);
+  if (typeof ZG_ACTIONS !== 'undefined' && ZG_ACTIONS.includes(action)) return zgHandle(s, action, p || {}, now);   /* Зона 2.0: склад, гараж, мастерская */
   if (action === 'zoneRaidSnap' || action === 'zoneRaidApply') return zoneRaidInternal(s, action, p || {}, now);
   if (action === 'zoneAck') { if (s.zone && s.zone.state === 'done') s.zone = null; return {}; }
   if (action === 'zoneBuy') return zoneBuy(s, p);
@@ -1133,6 +1157,7 @@ function zoneHandle(s, action, p, now) {
   if (!s.zone || s.zone.state === 'done') throw new GameError('Поход не идёт.');
   if (s.zone.mode === 'pvp') throw new GameError('Это PvP-поход: управление — на экране полигона.');
   zoneSync(s, now); if (!s.zone || s.zone.state === 'done') return { over: true };
+  if (typeof ZG_RUN_ACTIONS !== 'undefined' && ZG_RUN_ACTIONS.includes(action)) { if (!s.zone.kit) throw new GameError('Этот поход начат до обновления — рюкзак старого образца.'); return zgRunHandle(s, action, p || {}, now); }
   switch (action) {
     case 'zoneMove': return zoneMove(s, p, now);
     case 'zoneCp': return zoneCp(s, p, now);

@@ -481,7 +481,7 @@ export async function start(G3, ctx) {
     },
     ctx: e => e.preventDefault(),
     wheel: e => { e.preventDefault(); R.zoom = clamp(R.zoom * (e.deltaY > 0 ? 1.08 : 0.93), 0.4, 2.2); },
-    dbl: () => { R.yawT = 0; R.zoom = 1; }
+    dbl: () => { R.yawT = 0; R.zoom = 1; R.panAt = 0; }
   };
   cv.addEventListener('contextmenu', R.on.ctx); cv.addEventListener('pointerdown', R.on.down); cv.addEventListener('pointermove', R.on.move); cv.addEventListener('pointerup', R.on.up); cv.addEventListener('pointercancel', R.on.up);
   cv.addEventListener('wheel', R.on.wheel, { passive: false }); cv.addEventListener('dblclick', R.on.dbl);
@@ -585,7 +585,7 @@ function placeCamera(dt) {
   const fc = camFocus(), kk = Math.min(1, dt * 1.6); R.camX += (fc.x - R.camX) * kk; R.camZ += (fc.z - R.camZ) * kk; R.camW = (R.camW || fc.w) + (fc.w - (R.camW || fc.w)) * kk;
   // сдвиг обзора игроком: держится, пока тянут, и плавно возвращается к бою через 3 с без касаний
   if (!R.panX) R.panX = 0; if (!R.panZ) R.panZ = 0;
-  if (performance.now() - (R.panAt || 0) > 3000) { const k2 = Math.min(1, dt * 2.2); R.panX -= R.panX * k2; R.panZ -= R.panZ * k2; }
+  if (performance.now() - (R.panAt || 0) > 15000) {   /* 2026-12-06: было 3 с — игрок не успевал рассмотреть (жалоба тестировщика); двойной щелчок возвращает сразу */ const k2 = Math.min(1, dt * 2.2); R.panX -= R.panX * k2; R.panZ -= R.panZ * k2; }
   const B2 = R.map && R.map.bounds; if (B2) { R.panX = clamp(R.panX, B2.x0 - 10 - R.camX, B2.x1 + 10 - R.camX); R.panZ = clamp(R.panZ, B2.z0 - 10 - R.camZ, B2.z1 + 10 - R.camZ); }
   const t = Math.tan(FOV * Math.PI / 360), hf = Math.atan(t * R.camera.aspect), PU = R.peekU && R.units[R.peekU], PP = R.peekP, vw = PU || PP ? R.peekW : R.camW * R.zoom;
   const D = (vw / 2) / Math.tan(hf);

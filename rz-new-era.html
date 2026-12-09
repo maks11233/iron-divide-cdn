@@ -299,7 +299,10 @@ input{-webkit-user-select:text;user-select:text}
 .chm{flex:0 0 200px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:3px 8px;border-radius:3px;background:linear-gradient(#5c5d45,#46473a);border:1px solid #2a2b20;color:#f2efe2;font-size:12px;line-height:1.2;cursor:pointer}
 .chm b{font:600 12.5px var(--font-d);letter-spacing:.02em;color:#fff6d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chm b i{font-style:normal;color:#ffcf5a;margin-right:3px}
 .chm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e6e2cf}
-.chm.mega{background:linear-gradient(#a8561a,#6e320a);border-color:#ffb347;box-shadow:0 0 8px #ffb34755}.chm.me b{color:#b6e38a}
+.chm.mega{background:linear-gradient(#a8561a,#6e320a);border-color:#ffb347;box-shadow:0 0 8px #ffb34755}.chm.mega.nws{background:linear-gradient(#1f5a8a,#0f3354);border-color:#6fc3ff;box-shadow:0 0 8px #6fc3ff55}.chm.nws{flex:0 0 min(440px,70%);flex-direction:row;align-items:center;gap:8px}.chm.nws .nwt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.chm.nws .chnews{margin:0;flex:none;padding:1px 7px;font-size:10.5px;line-height:1.5;min-height:0;height:auto;letter-spacing:.02em}
+.sheet.wide.nwsheet{width:min(760px,96%)!important;max-width:none!important;max-height:94%}.nwhead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.nwhead small{color:#8fc8ff;text-transform:uppercase;font-size:11px;letter-spacing:.06em}.nwhead h3{margin:2px 0 0;font-size:20px;line-height:1.25}
+.nwcov{width:100%;max-height:260px;object-fit:cover;border-radius:4px}.nwbody{font-size:14px;line-height:1.55;color:#eae6d6}.nwbody h4{font:600 16px var(--font-d);color:#ffd27a;margin:14px 0 4px}.nwbody p{margin:0 0 8px}.nwbody ul,.nwbody ol{margin:0 0 8px;padding-left:20px}.nwbody li{margin:2px 0}.nwbody blockquote{margin:0 0 8px;padding:6px 10px;border-left:3px solid #6fc3ff;background:#0003}.nwfig{margin:6px 0 10px}.nwfig img{width:100%;border-radius:4px}.nwfig figcaption{font-size:12px;color:#a9a493;margin-top:3px}
+.chnews{margin:4px 0 0;padding:3px 10px;font-size:12px;display:inline-block;text-decoration:none}.chnsum{display:block;font-size:12px;opacity:.9;margin-top:2px;line-height:1.3}.chl .chnsum{display:inline}.chl .chnews{margin-left:6px;vertical-align:middle}.chm.me b{color:#b6e38a}
 .chtog{flex:none;padding:0 12px;border:0;border-radius:4px;background:#2a2b22;color:#cfcbb8;font:500 12px var(--font-d);letter-spacing:.04em;cursor:pointer}
 .chfull{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:60;display:flex;flex-direction:column;gap:6px;max-height:min(60vh,420px);padding:10px;border-radius:7px;background:#1b1c15f5;border:1px solid #4a4b38;box-shadow:0 10px 30px #000b}
 .chfull[hidden]{display:none}
@@ -503,6 +506,74 @@ input{-webkit-user-select:text;user-select:text}
 .clprev{display:flex;align-items:center;gap:10px;margin:6px 0 10px;font:700 17px var(--font-d)}
 @media (max-width:900px){.clm{grid-template-columns:12px minmax(0,1fr) 96px 48px auto}.clm>span:nth-of-type(3),.clm>span:nth-of-type(4){display:none}.clm .clmact select{max-width:120px}.clbank{grid-template-columns:1fr}.clrow{grid-template-columns:40px minmax(0,1fr) 60px;}.clrow .clplace,.clrow .clst:nth-of-type(n+2){display:none}.clrow .btn{grid-column:1/-1}}
 /* экран входа в Зону */
+/* ---- Зона 2.0 (js/zone-ui.js) ---- */
+.zgicons{display:flex;justify-content:flex-end;gap:6px;margin-bottom:-4px}
+.zgib{width:34px;height:34px;border-radius:50%;border:1px solid #5a4e3c;background:radial-gradient(circle at 50% 35%,#3a3326,#1a1713);font-size:16px;line-height:1;cursor:pointer;opacity:.85}
+.zgib:hover,.zgib.on{opacity:1;border-color:#f59a33;box-shadow:0 0 0 2px rgba(245,154,51,.25)}
+.znavb{font-style:normal;margin-left:auto;min-width:20px;padding:1px 6px;border-radius:10px;background:#f59a33;color:#1a1208;font:700 11px/16px var(--font-d);text-align:center}
+.zg2 .zgnote{font-size:12.5px;margin:0 0 8px}
+.zgtop{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;align-items:start}
+.zgdoll{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#3a3528,#16140f 75%);border:1px solid #4a4237;
+  grid-template-areas:"head nvg mask" "body pack camo" "legs det acc" "boots . ."}
+.zgsl{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:8px;border:2px solid var(--qc);background:linear-gradient(#25211b,#15130f);cursor:pointer;padding:6px;color:#8c826e}
+.zgsl.on{box-shadow:inset 0 0 18px color-mix(in srgb,var(--qc) 35%,transparent)}.zgsl.sel{outline:2px solid #ffd27a;outline-offset:2px}
+.zgsl small{position:absolute;left:0;right:0;bottom:2px;font-size:10px;text-align:center;color:#a99d86;pointer-events:none}
+.zgsl img,.zgsl .zgsv{width:74%;height:74%;object-fit:contain}.zgsl .zgsv.empty{opacity:.35}
+.zgsl.s-head{grid-area:head}.zgsl.s-body{grid-area:body}.zgsl.s-legs{grid-area:legs}.zgsl.s-boots{grid-area:boots}.zgsl.s-pack{grid-area:pack}.zgsl.s-camo{grid-area:camo}.zgsl.s-mask{grid-area:mask}.zgsl.s-det{grid-area:det}.zgsl.s-nvg{grid-area:nvg}.zgsl.s-acc{grid-area:acc}
+.zgsv.tmp{opacity:.8;color:#c9b78a}
+.zgsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.zgsum1{display:grid;grid-template-columns:22px 1fr;grid-template-rows:auto auto;column-gap:6px;padding:6px 8px;border-radius:6px;background:#1c1915;border:1px solid #3a342a}
+.zgsum1 i{grid-row:span 2;font-style:normal;font-size:17px;align-self:center}.zgsum1 small{font-size:11px;color:#a99d86}.zgsum1 b{font:700 16px var(--font-d)}.zgsum1 em.r{font-style:normal;color:#ff6a4a;margin-left:3px}
+.zgsets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.zgset{padding:3px 9px;border-radius:12px;border:1px solid #6a5a3a;background:#2a2418;font-size:12px}.zgset.full{border-color:#f59a33;color:#ffd27a}
+.zgcard,.zgup{display:flex;gap:12px;margin-top:10px;padding:10px;border-radius:8px;border:1px solid var(--qc,#4a4237);background:#1c1915}
+.zgcp{flex:none;width:92px;height:92px;display:grid;place-items:center;border-radius:8px;background:radial-gradient(circle at 50% 40%,#3a3428,#15130f);border:2px solid var(--qc,#4a4237)}
+.zgcp img,.zgcp .zgsv{width:84%;height:84%;object-fit:contain}
+.zgct{display:flex;flex-direction:column;gap:4px;min-width:0}.zgct small{color:#a99d86}.zgct p{margin:0;font-size:12.5px}
+.zgsts{display:flex;flex-wrap:wrap;gap:4px}.zgst{padding:1px 7px;border-radius:10px;background:#26301c;color:#b8e29a;font-size:11.5px}.zgst.neg{background:#3a1f1a;color:#ff9a7a}
+.zgstore{display:flex;flex-wrap:wrap;gap:6px}
+.zgit{position:relative;width:62px;height:62px;display:grid;place-items:center;border-radius:6px;border:2px solid var(--qc);background:linear-gradient(#25211b,#15130f);cursor:pointer;padding:4px}
+.zgit img,.zgit .zgsv{width:84%;height:84%;object-fit:contain}.zgit.sel{outline:2px solid #ffd27a;outline-offset:1px}.zgit.worn{box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.zgw{position:absolute;left:-2px;right:-2px;bottom:-2px;font:600 9px/14px var(--font-d);font-style:normal;text-transform:uppercase;letter-spacing:.04em;background:rgba(0,0,0,.75);color:#cfc5ae;border-radius:0 0 5px 5px}.zgw.wk{color:#ffd27a}
+.zgmats{display:flex;flex-wrap:wrap;gap:6px}
+.zgmat{display:grid;grid-template-columns:30px auto;grid-template-rows:auto auto;column-gap:6px;align-items:center;padding:5px 9px 5px 5px;border-radius:6px;background:#1c1915;border:1px solid #3a342a}
+.zgmat>img,.zgmat>.zgemo,.zgmat>.zgsv{grid-row:span 2;width:30px;height:30px;font-size:22px;display:grid;place-items:center;object-fit:contain}.zgmat b{font:700 15px var(--font-d)}.zgmat small{font-size:11px;color:#a99d86}.zgmat.rare{border-color:#8a5ad8}
+.zgemo{font-style:normal}
+.zgseg{margin:4px 0 6px;flex-wrap:wrap}.zgseg button{flex:0 0 auto;padding:6px 10px;border-bottom:1px solid var(--edge);border-radius:4px}.zgseg button.on{color:#fff;border-color:#f59a33}
+.zgshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.zgsh{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--edge);border-radius:8px;background:#1c1915}.zgsh.lock{opacity:.6}
+.zgshi{flex:none;width:58px;height:58px;display:grid;place-items:center;border-radius:6px;border:2px solid var(--qc);background:#15130f}.zgshi img,.zgshi .zgsv{width:84%;height:84%;object-fit:contain}
+.zgsht{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.zgsht small{color:#a99d86;font-size:11.5px}.zgsh .btn{flex:none;min-width:96px}
+.zgfuel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;padding:8px 10px;border-radius:8px;background:#1c1915;border:1px solid #3a342a}.zgfuel>span{margin-right:auto}
+.zgvehs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+.zgveh{display:flex;gap:12px;padding:10px;border-radius:10px;border:1px solid var(--edge);background:#1c1915}.zgveh.on{border-color:#f59a33;box-shadow:0 0 0 1px rgba(245,154,51,.35)}
+.zgvp{position:relative;flex:none;width:150px;height:110px;display:grid;place-items:center;border-radius:8px;background:radial-gradient(circle at 50% 45%,#3a3428,#14120e)}.zgvp img{width:100%;height:100%;object-fit:contain}.zgvp .zgsv{width:60%;height:60%}
+.zgvt{display:flex;flex-direction:column;gap:5px;min-width:0}.zgvt p{margin:0;font-size:12px}
+.zgdur{position:relative;height:16px;border-radius:8px;background:#12100d;border:1px solid #3a342a;overflow:hidden}.zgdur i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#5fa03a,#9fd06a)}.zgdur i.low{background:#d0902a}.zgdur i.bad{background:#d0402a}.zgdur span{position:relative;display:block;text-align:center;font-size:11px;line-height:14px}
+.zgjobs{display:grid;gap:6px}.zgjob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;background:#1c1915;border:1px solid #3a342a}
+.zgneed{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.zgneed>span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 3px;border-radius:12px;background:#12100d;border:1px solid #3a342a}.zgneed>span img,.zgneed>span .zgemo,.zgneed>span .zgsv{width:22px;height:22px;font-size:16px}
+.zgneed .ok b{color:#9fe09a}.zgneed .no b{color:#ff8a6a}
+.zgcmp{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}
+.zgrec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.zgr{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px;border-radius:8px;border:1px solid var(--edge);background:#1c1915;cursor:pointer;color:var(--ink)}.zgr.sel{border-color:#ffd27a}.zgr img,.zgr .zgsv{width:64px;height:48px;object-fit:contain}.zgr small{font-size:11px;color:#a99d86;text-align:center}
+.zgqs{display:flex;flex-wrap:wrap;gap:6px}.zgqs span{display:flex;flex-direction:column;padding:5px 10px;border-radius:6px;border:1px solid var(--qc);background:#1c1915}.zgqs b{color:var(--qc);font-size:13px}.zgqs small{font-size:11px;color:#a99d86}
+.zgprep{margin:6px 0;padding:8px;border-radius:8px;background:#1c1915;border:1px solid #3a342a}.zgkind{margin-bottom:6px}.zgkind button{border-bottom:1px solid var(--edge);border-radius:4px;font-size:13px}.zgkind button.on{color:#fff;border-color:#f59a33;background:#2a2418}
+.zgsup{margin:2px 0 10px}.zgsup button{font-size:13.5px;padding:7px 12px}
+.zgprepk{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px}
+.zpack.full{box-shadow:0 0 0 2px #ff6a4a}.zpack em.r{left:calc(var(--n) * 100%);right:0;width:auto;background:rgba(255,90,72,.35);height:3px}
+.zgpop{width:min(560px,95%)}
+.zgbag{display:grid;gap:8px}
+.zggrp small{display:block;font-size:11px;color:#a99d86;margin-bottom:3px}
+.zgslots{display:flex;flex-wrap:wrap;gap:5px}
+.zgslot{position:relative;width:52px;height:52px;border-radius:6px;border:1px solid #4a4237;background:linear-gradient(#211d17,#15130f)}
+.zgslot.r{border-color:#8a3a2a;background:linear-gradient(#2a1714,#160d0b)}.zgslot.veh{border-style:dashed}.zgslot.q{display:grid;place-items:center;border-color:#c9a14a}
+.zgc{position:absolute;inset:2px;display:grid;place-items:center;border-radius:5px;cursor:grab;touch-action:none}.zgc.drag{opacity:.4}
+.zgc .ic,.zgslot.q .ic{width:80%;height:80%;display:grid;place-items:center;font-size:24px}.zgc .ic img,.zgc .ic svg,.zgslot.q .ic img{width:100%;height:100%;object-fit:contain}
+.zgc .ct{position:absolute;right:2px;bottom:1px;font:700 11px var(--font-d);font-style:normal;text-shadow:0 1px 2px #000}
+.zgact{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:6px;background:#1c1915;border:1px solid #3a342a}.zgact>b{width:100%;font-size:13px}.zgact input{width:60px;margin-left:4px}
+.zgtrade{width:min(520px,95%)}.zgoffers{display:grid;gap:6px}
+.zgoff{display:grid;grid-template-columns:40px 1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:6px 8px;border-radius:6px;background:#1c1915;border:1px solid #3a342a}.zgoff.sold{opacity:.5}
+.zgoi{grid-row:span 2;width:40px;height:40px;display:grid;place-items:center;font-size:26px}.zgoi img{width:100%;height:100%;object-fit:contain}.zgoff small{font-size:11px;color:#a99d86}.zgoff .btn{grid-row:1 / span 2;grid-column:3}
+@media (max-width:900px){.zgtop{grid-template-columns:1fr}.zgdoll{max-width:340px;margin:0 auto;width:100%}.zgvehs,.zgshop{grid-template-columns:1fr}.zgvp{width:110px;height:84px}.zgjob{grid-template-columns:1fr}.zgslot{width:46px;height:46px}}
 .zhub{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;flex:1;min-height:0}
 .zhub>.znavs{align-self:start}
 .zhub>.zmain{min-height:0;overflow:auto;align-content:start;padding-right:2px;scrollbar-width:thin}
@@ -599,6 +670,7 @@ body.zlock #nav,body.zlock #hud{display:none!important}
 .zbc{min-width:0;justify-content:center;overflow:hidden}.zbc>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.zclock{flex:none}
 .zbar{flex:none;height:46px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:0 10px;background:linear-gradient(#2a2620,#191612);border-bottom:1px solid #000;box-shadow:0 2px 10px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.05)}
 .zbl,.zbr{display:flex;align-items:center;gap:6px;min-width:0}.zbr{justify-content:flex-end}
+.zbl{overflow-x:auto;scrollbar-width:none}.zbar{grid-template-columns:auto minmax(170px,1fr) auto}@media (max-height:520px),(max-width:900px){.zbar{grid-template-columns:auto minmax(110px,1fr) auto}}.zpop:has(.zgpop),.zpop:has(.zgtrade){z-index:8}.zbl::-webkit-scrollbar{display:none}.zbl>.zchip{flex:none}
 .zbc{display:flex;align-items:center;gap:12px}.zbc>b{font:700 18px var(--font-d);letter-spacing:.06em;text-transform:uppercase;color:#f3ead8}
 .zclock{display:flex;flex-direction:column;align-items:center;line-height:1;padding:3px 10px;border-radius:6px;background:#0d0c0a;border:1px solid #3a342a}
 .zclock small{font:600 9px var(--font-d);letter-spacing:.08em;text-transform:uppercase;color:#a99d86}.zclock b{font-size:17px;color:#ffd27a}
@@ -2499,10 +2571,13 @@ img.pri{width:1.3em;height:1.3em;object-fit:contain;vertical-align:middle}.prbig
 <script src="js/core.js"></script>
 <script src="js/story.js"></script>
 <script src="js/zone.js"></script>
+<script src="js/zone-gear.js"></script>
 <script src="js/social.js"></script>
 <script src="js/item-art.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/ctwide-art.js"></script><script src="js/bag-ui.js"></script>
+<script src="js/zone-art.js"></script>
+<script src="js/zone-ui.js"></script>
 <script src="js/clan-art.js"></script>
 <script src="js/clan2-ui.js"></script>
 <script src="js/camp2-ui.js"></script>
@@ -2927,10 +3002,20 @@ const Chat = {
     this.msgs.push(m); if (this.msgs.length > 200) this.msgs.shift(); if (m.mega && !this.pin.some(p => p.id === m.id)) { this.pin.push(m); this.pin = this.pin.slice(-3); } this.draw();
   },
   addClan(m) { if (!m || this.clan.some(x => x.id === m.id)) return; if (m.aTo && m.aTo === this.myName() && m.name !== this.myName() && !(this.open && this.tab === 'clan')) toast('[Клан] ' + m.name + ' обращается к вам: ' + m.text); this.clan.push(m); if (this.clan.length > 100) this.clan.shift(); if (!(this.open && this.tab === 'clan') && !m.sys && m.name !== this.myName()) this.unread.clan++; this.draw(); },
-  card(m) { return `<div class="chm mega" title="${esc(m.name + ': ' + m.text)}"><b><i>📣</i>${m.clan ? '[' + esc(m.clan) + '] ' : ''}${esc(m.name)}</b><span>${chatTxt(m.text)}</span></div>`; },
+  card(m) { const nid = this.nid(m);
+    if (nid) return `<div class="chm mega nws" data-nid="${nid}" title="${esc(m.text + (m.sum ? ' — ' + m.sum : ''))}"><div class="nwt"><b><i>📣</i>Новости: ${esc(m.text)}</b>${m.sum ? `<span>${esc(m.sum)}</span>` : ''}</div><button class="btn hot sm chnews" type="button" data-nid="${nid}">Читать</button></div>`;
+    return `<div class="chm mega" title="${esc(m.name + ': ' + m.text)}"><b><i>📣</i>${m.clan ? '[' + esc(m.clan) + '] ' : ''}${esc(m.name)}</b><span>${chatTxt(m.text)}</span></div>`; },
+  nid(m) { const l = this.nlink(m); return l ? l.slice(l.indexOf('=') + 1) : ''; },
+  /* последняя новость сайта для ленты: публичный api/news, раз в 10 минут */
+  newsTop: null, newsAt: 0,
+  newsLoad() { if (!Online.on || Date.now() - this.newsAt < 600000) return; this.newsAt = Date.now();
+    fetch('api/news?limit=1', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { const n = j && j.news && j.news[0]; if (n && /^[a-f0-9]{6,24}$/.test(n.id) && (!this.newsTop || this.newsTop.id !== n.id || this.newsTop.title !== n.title)) { this.newsTop = n; this.draw(); } }).catch(() => {}); },
+  /* рупор новостей (2026-12-06): кнопка открывает новость на сайте в новой вкладке; ссылка — только на страницу новостей */
+  nlink(m) { return m && m.news && /^site\/news\.html\?id=[a-f0-9]{6,24}$/.test(m.link || '') ? m.link : ''; },
+  nbtn(m) { const n = this.nid(m); return n ? `<button class="btn hot sm chnews" type="button" data-nid="${n}">Читать новость</button>` : ''; },   /* новость открывается окном в игре: в приложениях Android/Windows новые вкладки не открывались */
   hm(at) { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); },
   line(m) { if (m.sys) return `<div class="chl sys"><small>${this.hm(m.at)}</small><span class="chsys">${chatTxt(m.text)}</span></div>`;   // системное (вручение медали)
-    const me = m.name === this.myName(); return `<div class="chl${m.mega ? ' mega' : ''}${m.aTo && m.aTo === this.myName() ? ' tome' : ''}"><small>${this.hm(m.at)}</small>${m.mega ? '📣 ' : ''}${m.clan ? '<em>[' + esc(m.clan) + ']</em>' : ''}<b class="plk${me ? ' me' : ''}" role="button" tabindex="0" data-chn="1"${m.uid ? ` data-uid="${m.uid}"` : ''} data-name="${esc(m.name)}" title="Нажмите — написать игроку, удерживайте — профиль">${esc(m.name)}</b> <span class="mono muted" style="font-size:11px">${m.lvl || ''}</span>${this.nick(m, me)}: ${chatTxt(m.text)}${me && typeof m.id === 'number' ? `<button class="chdel" data-del="${m.id}" data-k="all" title="Удалить сообщение">✕</button>` : ''}</div>`; },
+    const me = m.name === this.myName(); return `<div class="chl${m.mega ? ' mega' : ''}${m.aTo && m.aTo === this.myName() ? ' tome' : ''}"><small>${this.hm(m.at)}</small>${m.mega ? '📣 ' : ''}${m.clan ? '<em>[' + esc(m.clan) + ']</em>' : ''}<b class="plk${me ? ' me' : ''}" role="button" tabindex="0" data-chn="1"${m.uid ? ` data-uid="${m.uid}"` : ''} data-name="${esc(m.name)}" title="Нажмите — написать игроку, удерживайте — профиль">${esc(m.name)}</b> <span class="mono muted" style="font-size:11px">${m.lvl || ''}</span>${this.nick(m, me)}: ${chatTxt(m.text)}${m.news && m.sum ? ` <span class="chnsum">${esc(m.sum)}</span>` : "" }${this.nbtn(m)}${me && typeof m.id === 'number' ? `<button class="chdel" data-del="${m.id}" data-k="all" title="Удалить сообщение">✕</button>` : ''}</div>`; },
   // личное (как в Riot): [отправитель] → [получатель] текст; свой ник — золотом, собеседник — красным, клик по нику собеседника — ответить
   pline(m) { const me = this.myName(), out = m.fromName === me, who = out ? m.toName : m.fromName, nk = (n, mine) => `<b class="pmn${mine ? ' me' : ''}"${mine ? '' : ` data-pm="${esc(n)}" title="Ответить ${esc(n)}"`}>[${esc(n)}]</b>`;
     return `<div class="chl pm"><small>${this.hm(m.at)}</small>${nk(m.fromName, out)}<i class="pma">➜</i>${nk(m.toName, !out)} <span class="pmt">${chatTxt(m.text)}</span>${out && typeof m.id === 'number' ? `<button class="chdel" data-del="${m.id}" data-k="priv" title="Удалить сообщение">✕</button>` : ''}</div>`; },
@@ -2938,7 +3023,8 @@ const Chat = {
   draw() {
     const el = $('#chat'); if (!el) return; el.hidden = !Online.on || !S;
     const now = Date.now(), megas = this.msgs.filter(m => m.mega).concat(this.pin.filter(p => !this.msgs.some(m => m.id === p.id))).sort((a, b) => b.at - a.at);
-    // нижняя лента — только рупоры (свежие — первыми)
+    // нижняя лента — только рупоры (свежие — первыми); свежая новость сайта (до 7 дней) всегда стоит первой (2026-12-06)
+    this.newsLoad(); const NT = this.newsTop; if (NT) { const lk = 'site/news.html?id=' + NT.id; for (let i = megas.length - 1; i >= 0; i--) if (megas[i].news && megas[i].link === lk) megas.splice(i, 1); if (now - NT.at < 7 * 864e5) megas.unshift({ id: 'nt' + NT.id, news: 1, mega: true, name: 'Новости', text: NT.title, sum: NT.sum || '', link: lk, at: NT.at }); }
     $('#chFeed').innerHTML = megas.slice(0, 8).map(m => this.card(m)).join('') || '<div class="chm"><b>📣 Рупоры</b><span>Здесь появляются сообщения с рупором. Рупоры — в Nexus market.</span></div>';
     const pmi = $('#chPm'); pmi.hidden = !this.unread.priv || (this.open && this.tab === 'priv'); $('#chPmN').textContent = this.unread.priv;
     // новое личное или клановое сообщение, а чат свёрнут — у «Развернуть чат» красная рамка
@@ -4114,6 +4200,7 @@ const UiCfg = {
   apply(c) {
     if (!c || typeof c !== 'object') return; UICFG.v = c.v;
     if (c.ev) { try { evCfgApply(c.ev); } catch (e) { console.warn('шкала: настройки не применились', e); } UICFG.gfx = c.ev.gfx || null; }
+    if (typeof zgCfgApply === 'function') { try { zgCfgApply(c.zg || null); } catch (e) { console.warn('Зона: настройки не применились', e); } }
     if (c.ban && c.ban.sets) UICFG.ban = c.ban; if (c.bg) UICFG.bg = c.bg; bgApply();
   }
 };
@@ -4943,14 +5030,20 @@ function zoneSelectView() {
   if (!ZONE_MAPS[zonePick]) zonePick = ZONE_ORDER[0];
   const M = ZONE_MAPS[zonePick], why = zoneAccess(S, M.id), pvp = M.type === 'pvp', E = ZONE_CFG.entry, st = S.zst || {};
   const tag = m => m.type === 'pvp' || m.pvp ? '<span class="ztag pvp">⚔ PvP</span>' : m.ny ? '<span class="ztag ny">❄ Новогодняя</span>' : '<span class="ztag pve">PvE</span>';
-  const nav = [['enter', RAD_SVG, 'Вход в Зону'], ['supply', '🧰', 'Снабжение'], ['guide', '📖', 'Руководство'], ['log', '🗒', 'Журнал походов']]
+  const zgG = typeof zgOf === 'function' ? zgOf(S) : null, zgJobs = zgG ? zgG.wq.length : 0;
+  const nav = [['enter', RAD_SVG, 'Вход в Зону'], ['pack', '🎒', 'Рюкзак'], ['veh', '🚙', 'Транспорт'], ['work', '🔧', 'Мастерская' + (zgJobs ? ` <i class="znavb">${zgJobs}</i>` : '')], ['supply', '🛒', 'Снабжение']]
     .map(([k, i, t]) => `<button class="znav${zoneTab === k ? ' on' : ''}" data-act="zoneTab" data-id="${k}"><span>${i}</span>${t}</button>`).join('');
+  const icons = `<div class="zgicons"><button class="zgib${zoneTab === 'guide' ? ' on' : ''}" data-act="zoneTab" data-id="guide" title="Руководство по Зоне" aria-label="Руководство">📖</button><button class="zgib${zoneTab === 'log' ? ' on' : ''}" data-act="zoneTab" data-id="log" title="Журнал походов" aria-label="Журнал походов">🗒</button></div>`;
   const buf = (S.zbuf || []).length;
   const bufMsg = buf ? `<p class="banner" style="margin-bottom:10px">В буфере получения ${buf} предм. — рюкзак был полон. <button class="btn sm" data-act="zoneClaim">Забрать</button></p>` : '';
   let main;
-  if (zoneTab === 'supply') {
+  if (zoneTab === 'pack' && typeof zgPackView === 'function') main = zgPackView();
+  else if (zoneTab === 'veh' && typeof zgVehView === 'function') main = zgVehView();
+  else if (zoneTab === 'work' && typeof zgWorkView === 'function') main = zgWorkView();
+  else if (zoneTab === 'supply' && typeof zgShopView === 'function' && zgSupSub !== 'cons') main = zgShopView();
+  else if (zoneTab === 'supply') {
     const L = S.fighters[0].lvl, zc = S.zc || {};
-    main = `<div class="panel zguide"><h2 class="pt">Снабжение Зоны</h2>
+    main = `<div class="panel zguide"><h2 class="pt">Снабжение — магазин Зоны</h2>${typeof zgSupSeg === 'function' ? zgSupSeg() : ''}
       <p class="muted" style="font-size:13px">Особая расходка для походов: в бою она не тратится, работает только на карте Зоны. Берите до входа — в Зоне магазин закрыт. Внизу экрана похода — панель с этими предметами.</p>
       <div class="zshop">${ZC_ORDER.map(k => { const d = ZCONS[k], n = zc[k] || 0, pr = zcPrice(k, L), full = n >= d.max;
         return `<article class="zsh"><span class="zshi">${zImg(k)}<i class="ct">${n}</i></span><div class="zsht"><b>${d.name}</b><p>${d.text}</p><small>в запасе ${n} из ${d.max}${d.passive ? ' · срабатывает сам' : ''}${d.ny ? ' · только «Полярная ночь»' : ''}</small></div>
@@ -4962,7 +5055,11 @@ function zoneSelectView() {
       <ul class="zrules"><li><b>Вход</b> — ${E ? E + ' энергии' : 'энергия не тратится'}. Отряд идёт в текущем составе и снаряжении, раненых брать нельзя.</li>
         <li><b>Расписание</b>: Зона открывается ${ZONE_SCHED.hours.length} раз в сутки на 1 час, поход заканчивается вместе с открытием. Первый вход за открытие бесплатный (с VIP — ${VIP.zoneFree}), дальше ${ZONE_SCHED.price.join(' и ')} Nexus.</li>
         <li><b>Снабжение ${ZONE_CFG.supplies}</b>: шаг −${ZONE_CFG.cost.move}, обыск −${ZONE_CFG.cost.search}, особое действие −${ZONE_CFG.cost.special}. На нуле можно ходить и уйти, но не обыскивать.</li>
-        <li><b>Рюкзак похода</b> — ${ZONE_CFG.cap} ед. веса; выше ${Math.round(ZONE_CFG.slowAt * 100)}% шаг медленнее. Лишнее можно выбросить.</li>
+        <li><b>Рюкзак похода</b> — слоты: обычные не замедляют, <b style="color:#ff6a4a">красные</b> — перегрузка (+${ZG.over.per}% к времени шага за каждый, до ${ZG.over.max}%, и −${ZG.over.redStealth} скрытности). Рюкзак и транспорт добавляют слоты. Полный рюкзак — добыча остаётся на земле, не пропадает.</li>
+        <li><b>Снаряжение Зоны</b> (раздел «Рюкзак»): шлем, броня, маскхалат, противогаз, детектор, ПНВ… Действует только в Зоне. Комплекты дают бонус за 2 и 4 части. Качество повышается в «Мастерской» из материалов Зоны.</li>
+        <li><b>Скрытность</b>: маскхалат по местности, погода, перегрузка и шумный транспорт. Чем выше — тем чаще патрули проходят мимо и реже засады. Неуязвимости нет.</li>
+        <li><b>Тип похода</b>: «Разведка» — до 20 минут, спокойнее; «Экспедиция» — всё открытие, больше опасностей, кристаллы и редкие схемы.</li>
+        <li><b>В пути</b>: засады, аномалии, радиоактивные пятна, заброшенные склады, тайный торговец, поломки транспорта; погода меняется каждые 15 минут.</li>
         <li><b>Туман войны</b>: видно только рядом с отрядом. Разведка открывает больше и находит тайники.</li>
         <li><b>Бои настоящие</b>, здоровье отряда переходит между боями. Время похода не останавливается.</li>
         <li><b>Эвакуация</b> — в клетке выхода. Неудача в PvE: сохраняется ${Math.round(ZONE_CFG.keepFail * 100)}% стоимости добычи кредитами. Надетое снаряжение не теряется никогда.</li>
@@ -4982,7 +5079,7 @@ function zoneSelectView() {
       : `<button class="zgo" data-act="zonePrep" data-id="${M.id}" ${enough ? '' : 'disabled'}><span class="zgoi">${RAD_SVG}</span>Вход в Зону<small>${!TK.open || !payOk ? price + (TK.open ? ', у вас ' + (S.nx || 0) : '') : S.energy < E ? 'нужно ' + E + ' энергии, у вас ' + S.energy : price}</small></button>`;
     const quests = M.quests.length ? `<div class="zq"><b>Задания</b>${M.quests.map(q => `<span>• ${q.name}</span>`).join('')}</div>` : '';
     main = `${bufMsg}<section class="zhero z-${M.pal}" style="--zimg:url('assets/zone/${M.id}.jpg?v=2')">
-        <div class="zhtop"><h1>ЗОНА</h1><button class="zguidebtn" data-act="zoneTab" data-id="guide">Руководство ➜</button></div>
+        <div class="zhtop"><h1>ЗОНА</h1></div>
         <p class="zent">Вход в Зону <b>без энергии</b></p>${zTimerHtml(TK)}
         <div class="zhinfo">${tag(M)}<h2>${M.name}</h2><p>${M.text}</p></div>
         <div class="zcta">${cta}</div>
@@ -4994,6 +5091,7 @@ function zoneSelectView() {
       const cons = BAT_ITEMS.map(k => [k, batHave(S, k)]).filter(x => x[1] > 0);
       main += `<div class="panel zprep" id="zprep"><h2 class="pt">Подготовка: ${P.short}</h2>
         <p class="muted" style="font-size:13px">Отряд идёт в текущем составе и снаряжении. Расходка рюкзака резервируется на поход; неиспользованное останется у вас.</p>
+        ${typeof zgPrepBox === 'function' ? zgPrepBox() : ''}
         <div class="zsq">${fs.map(f => `<span class="zsqf"><span class="face">${face(lookOf(f))}</span><b>${esc(f.name)}</b><small>${CLROLE[f.cls]} · ${f.lvl}</small></span>`).join('')}</div>
         <p class="muted" style="font-size:12.5px;margin:6px 0 4px">Расходники для боёв: ${cons.length ? cons.map(([k, n]) => esc(ITEMS[k].sn || ITEMS[k].name) + ' ×' + n).join(', ') : 'нет'}</p>
         <div class="zprepzc">${ZC_ORDER.filter(k => (S.zc || {})[k] > 0).map(k => `<span class="zslot" title="${esc(ZCONS[k].name)}">${zImg(k)}<i class="ct">${S.zc[k]}</i></span>`).join('') || '<span class="muted" style="font-size:12.5px">Снаряжения Зоны нет.</span>'}<button class="btn dim sm" data-act="zoneTab" data-id="supply">Снабжение Зоны</button></div>
@@ -5002,7 +5100,7 @@ function zoneSelectView() {
     }
     main += about + `<div class="panel"><h2 class="pt" style="font-size:18px">Легенда: ${M.short}</h2>${zLegend(M)}</div>`;
   }
-  return `<div class="zhub"><nav class="panel znavs">${nav}</nav><div class="zmain">${main}</div></div>`;
+  return `<div class="zhub"><nav class="panel znavs">${nav}</nav><div class="zmain">${icons}${main}</div></div>`;
 }
 // маленькая схема карты на карточке выбора (без скрытого содержимого)
 function zMiniMap(M) {
@@ -5120,6 +5218,7 @@ function zSquadFoot(ids, hp, pct) {
 }
 const zPatSeen = (Z, p, cx, cy, vis, drone) => drone || zMan(p, [cx, cy]) <= vis;
 function zoneRunView(Z) {
+  if (typeof zgNotes === 'function') zgNotes(Z);
   const M = ZONE_MAPS[Z.map], now = zoneNow(), [cx, cy] = zCellOf(Z), vis = zVis(Z, now), seen = new Set(Z.seen);
   const hpv = Z.squad.map(id => Z.hp[id] || 0), hpAvg = Math.round(hpv.reduce((a, x) => a + x, 0) / Math.max(1, hpv.length) * 100);
   const w = zWeight(Z), storm = zStorm(Z, now), stormSoon = M.ny && !M.indoor && !storm && ZONE_CFG.storms.some(([a]) => { const d = Z.started + a - now; return d > 0 && d < ZONE_CFG.stormWarn; });
@@ -5174,6 +5273,7 @@ function zoneRunView(Z) {
     + (camo ? `<span class="zchip fx" title="Маскировочный плащ: патрули не замечают">🌫<b data-until="${Z.camoUntil}"></b></span>` : '')
     + (drone ? `<span class="zchip fx" title="Дрон-разведчик: видны все патрули">🛸<b data-until="${Z.droneUntil}"></b></span>` : '')
     + (now < (Z.nvgUntil || 0) ? `<span class="zchip fx" title="ПНВ: обзор дальше">🥽<b data-until="${Z.nvgUntil}"></b></span>` : '')
+    + (typeof zgRunChips === 'function' ? zgRunChips(Z, M, now) : '')
     + (Z.pr ? `<span class="zchip pr" title="Р-осколки в походе: выносятся при эвакуации (при неудаче — половина)">${ic(RI.ps)}<b>${Z.pr}</b></span>` : '');
   const right = zInfoBtn() + `<button class="zbtn" data-act="zPop" data-id="log" title="Журнал похода">${ZBI.log}<span>Журнал</span></button>`
     + (armed === 'zoneAb' ? `<button class="zbtn hot" data-act="zoneAbandon" title="Добыча похода будет потеряна, сохранится ${Math.round(ZONE_CFG.keepFail * 100)}% её стоимости">Точно выйти?</button><button class="zbtn" data-act="disarm">Нет</button>`
@@ -5185,11 +5285,15 @@ function zoneRunView(Z) {
   const slots = ZC_ORDER.filter(k => !ZCONS[k].ny || M.ny).map(k => { const d = ZCONS[k], n = zc[k] || 0;
     return `<button class="zslot${n ? '' : ' empty'}${d.passive ? ' passive' : ''}" data-act="zcUse" data-id="${k}" title="${esc(d.name)}: ${esc(d.text)}${n ? '' : ' Нет в запасе — покупается в разделе «Снабжение» до входа.'}">${zImg(k)}<i class="ct">${n}</i>${d.passive ? '<small>авто</small>' : ''}</button>`; }).join('')
     + `<button class="zslot med${medN ? '' : ' empty'}${zPop === 'meds' ? ' on' : ''}" data-act="zPop" data-id="meds" title="Аптечки из рюкзака: лечат отряд между боями">${meds.length ? itemIcon(meds[0][0]) : zImg('zc_med')}<i class="ct">${medN}</i><span class="zarr">▲</span></button>`;
-  const pack = `<button class="zpack${zPop === 'cargo' ? ' on' : ''}${w > ZONE_CFG.cap * ZONE_CFG.slowAt ? ' warn' : ''}" data-act="zPop" data-id="cargo" title="Рюкзак похода: добыча станет вашей после эвакуации">🎒<b>${w}/${ZONE_CFG.cap}</b><em style="--p:${Math.min(1, w / ZONE_CFG.cap)}"></em></button>`;
+  const zgU = Z.kit ? zgUsed(Z) : 0, zgC = Z.kit ? zgCapOf(Z) : null, zgR = Z.kit ? zgRed(Z) : 0;
+  const pack = Z.kit ? `<button class="zpack${zPop === 'cargo' ? ' on' : ''}${zgR ? ' warn' : ''}${zgU >= zgC.tot ? ' full' : ''}" data-act="zPop" data-id="cargo" title="Рюкзак похода: ${zgU} из ${zgC.tot} слотов${zgR ? ', перегрузка +' + zgOverPct(Z) + '%' : ''}. Добыча станет вашей после эвакуации">🎒<b>${zgU}/${zgC.tot}</b><em style="--p:${Math.min(1, zgU / Math.max(1, zgC.tot))}"></em><em class="r" style="--n:${zgC.n / Math.max(1, zgC.tot)}"></em></button>`
+    : `<button class="zpack${zPop === 'cargo' ? ' on' : ''}${w > ZONE_CFG.cap * ZONE_CFG.slowAt ? ' warn' : ''}" data-act="zPop" data-id="cargo" title="Рюкзак похода: добыча станет вашей после эвакуации">🎒<b>${w}/${ZONE_CFG.cap}</b><em style="--p:${Math.min(1, w / ZONE_CFG.cap)}"></em></button>`;
   const foot = `${pack}${zSquadFoot(Z.squad, id => Z.hp[id] || 0, hpAvg)}<div class="zmainb">${zPrimary(Z, M, now)}</div><div class="zslots">${slots}</div>`;
   // всплывающие окна
   let pop = '';
-  if (zPop === 'cargo') pop = `<div class="zpop"><div class="zpopb"><h3>Рюкзак похода · ${w}/${ZONE_CFG.cap}</h3><p class="muted" style="font-size:12px">Добыча станет вашей после эвакуации через выход.${w > ZONE_CFG.cap * ZONE_CFG.slowAt ? ' Рюкзак тяжёлый — шаг медленнее.' : ''}</p>
+  if (zPop === 'cargo' && Z.kit) pop = zgCargoPop(Z);
+  else if (Z.trader && zgTraderHide !== Z.id + ':' + Z.trader.until && !zPop && typeof zgTraderPop === 'function' && zgTraderPop(Z)) pop = zgTraderPop(Z);
+  else if (zPop === 'cargo') pop = `<div class="zpop"><div class="zpopb"><h3>Рюкзак похода · ${w}/${ZONE_CFG.cap}</h3><p class="muted" style="font-size:12px">Добыча станет вашей после эвакуации через выход.${w > ZONE_CFG.cap * ZONE_CFG.slowAt ? ' Рюкзак тяжёлый — шаг медленнее.' : ''}</p>
     ${Z.cargo.length ? `<div class="zloots zbagl">${Z.cargo.map(c => zCargoTile(c, `<small class="zkg">${c.w} кг</small>${c.k === 'quest' ? '' : `<button class="lnk" data-act="zoneDrop" data-id="${c.id}">выбросить</button>`}`)).join('')}</div>` : '<p class="muted">Рюкзак пуст.</p>'}<button class="btn dim full" data-act="zPop" data-id="">Закрыть</button></div></div>`;
   else if (zFindUnseen(Z) && !zPop) { const F = Z.lastFind, inBag = F.items.filter(e => !e.ground), gr = F.items.filter(e => e.ground);
     pop = `<div class="zpop"><div class="zpopb zfindb"><h3>${esc(F.title)}</h3>${F.items.length ? `<p class="muted" style="font-size:12px">Найдено — в рюкзак похода. Станет вашим после эвакуации.</p><div class="zloots">${inBag.map(e => zCargoTile(e)).join('')}</div>` : '<p class="muted">Пусто — здесь уже всё вынесли.</p>'}
@@ -5265,7 +5369,7 @@ function zCellPanel(Z, M, now) {
   if (Z.events.includes('scout') && !Z.flags.scout && x === 2 && y === 9) btns.push(`<button class="btn hot sm" data-act="zoneScout" data-id="1" ${busy ? 'disabled' : ''}>Отдать аптечку<small>сведения о тайниках</small></button><button class="btn dim sm" data-act="zoneScout" data-id="0" ${busy ? 'disabled' : ''}>Пройти мимо<small>&nbsp;</small></button>`);
   if (ex) btns.push(`<button class="btn hot sm" data-act="zoneExtract" ${busy || (ex.need && !Z.flags[ex.need]) ? 'disabled' : ''}>Эвакуация<small>${ex.need && !Z.flags[ex.need] ? 'выход закрыт' : (M.extractMs || ZONE_CFG.extractMs) / 1000 + ' с · вынести добычу'}</small></button>`);
   const gr = Z.ground[x + ',' + y] || [];
-  const grH = gr.length ? `<ul class="zcargo">${gr.map((e, i) => `<li><span>${esc(e.name)}</span><small>${e.w} кг</small><button class="lnk" data-act="zoneTake" data-id="${i}" ${busy ? 'disabled' : ''}>взять</button></li>`).join('')}</ul>` : '';
+  const grH = gr.length ? `<ul class="zcargo">${gr.map((e, i) => `<li><span>${esc(e.name)}</span><small>${Z.kit ? '1 слот' : e.w + ' кг'}</small><button class="lnk" data-act="zoneTake" data-id="${i}" ${busy ? 'disabled' : ''}>взять</button></li>`).join('')}</ul>` : '';
   const sel = zoneSel && (zoneSel[0] !== x || zoneSel[1] !== y) ? zSelInfo(Z, M, zoneSel) : '';
   return `<div class="zhere"><h3 class="sqsub">Клетка ${x}, ${y} · ${zTerr(M, x, y).n}${q ? ' · ' + esc(q.name) : ex ? ' · ' + esc(ex.name || 'выход') : ''}</h3>${q && q.info ? `<p class="muted" style="font-size:12px">${q.info}</p>` : ''}
     ${btns.length ? `<div class="btnrow zbtns">${btns.join('')}</div>` : ''}${grH}${sel}</div>`;
@@ -5309,7 +5413,7 @@ function zoneResultView(Z) {
   const M = ZONE_MAPS[Z.map], R = Z.result || {}, how = { extract: 'Эвакуация — добыча вынесена', defeat: 'Отряд разбит', time: 'Время похода вышло', abandon: 'Отказ от похода', lost: 'поход прерван сбоем сервера, энергия возвращена' }[R.how] || R.how;
   const keepPct = Math.round((Z.mode === 'pvp' ? 0.3 : ZONE_CFG.keepFail) * 100);
   return `<div class="panel zres zres2 ${R.ok ? 'ok' : 'bad'}"><h2 class="pt">${M.short}: ${how}</h2><div class="zrb">
-    ${R.ok ? `<h3 class="sqsub">Вынесено из Зоны</h3>${zLootTiles(R)}${R.buffer ? `<p class="zbufn">${R.buffer} — в буфере получения: рюкзак был полон. Заберите в разделе Зоны.</p>` : ''}` : ''}
+    ${R.ok ? `<h3 class="sqsub">Вынесено из Зоны</h3>${zLootTiles(R)}${R.zm && Object.keys(R.zm).length ? `<h3 class="sqsub">Материалы Зоны — на склад</h3><div class="zgmats">${Object.entries(R.zm).map(([k, n]) => `<span class="zgmat${ZGM[k] && ZGM[k].rare ? ' rare' : ''}">${zgPic(k)}<b>${n}</b><small>${ZGM[k] ? ZGM[k].n : k}</small></span>`).join('')}</div>` : ''}${R.buffer ? `<p class="zbufn">${R.buffer} — в буфере получения: рюкзак был полон. Заберите в разделе Зоны.</p>` : ''}` : ''}
     <dl class="zdl"><dt>Длительность</dt><dd>${Math.floor((R.dur || 0) / 60)} мин ${(R.dur || 0) % 60} с · боёв: ${R.fights || 0}</dd>
     <dt>Задания</dt><dd>${(R.quests || []).join(', ') || '—'}</dd>
     ${R.ok ? '' : R.how === 'lost' ? '' : `<dt>Потеряно</dt><dd>${(R.lost || []).map(esc).join(', ') || '—'}</dd><dt>Компенсация</dt><dd>${R.keep || 0} кр (${keepPct}% стоимости добычи)</dd>`}
@@ -5786,14 +5890,14 @@ function raidTab(mode) {
     const f1 = x => (+x).toFixed(1).replace('.0', ''), DEFX = { mg: l => 'урон защитников +' + f1(1.75 * Math.max(l, OE.mg)) + '%', bunker: l => 'здоровье защитников +' + 2 * Math.max(l, OE.bunker) + '%', radar: l => 'меткость защитников +' + Math.max(l, OE.radar), mine: l => 'нападающие начинают с −' + f1(Math.min(30, 1.25 * Math.max(l, OE.mine))) + '% здоровья' };   // этап 6: с гарантией прежнего эффекта
     const art = (k, l) => `<svg viewBox="0 0 220 140" class="bsvg bart2${l ? '' : ' off'}" preserveAspectRatio="xMidYMid slice"><image href="assets/camp/bg.webp" x="-170" y="-12" width="560" height="262" preserveAspectRatio="xMidYMid slice"/><rect width="220" height="140" fill="#0003"/><image class="bspr" href="assets/raid/d_${k}.webp" x="52" y="14" width="116" height="122"/></svg>`;
     if (defSel && DEF_B[defSel]) {
-      const k = defSel, D = DEF_B[k], l = O[k] | 0, max = l >= DEF_MAX, C0 = defCostUI(l + 1), lock = (S.b.hq | 0) < defHq(l + 1), lack = !max && !lock && !(S.credits >= C0.c && S.supplies >= C0.s && Object.entries(C0.res).every(([r, n]) => ((S.res || {})[r] || 0) >= n)), DB = S.dbuild, mine = DB && DB.id === k, busy = DB && !mine;
+      const k = defSel, D = DEF_B[k], l = O[k] | 0, max = l >= DEF_MAX, C0 = defCostUI(l + 1), lock = (S.b.hq | 0) < defHq(l + 1), lack = !max && !lock && !(S.credits >= C0.c && S.supplies >= C0.s && Object.entries(C0.res).every(([r, n]) => ((S.res || {})[r] || 0) >= n)), DB = dbqOf(S).find(x => x.id === k), mine = !!DB, busy = false;   /* 2026-12-06: постройки обороны строятся одновременно */
       const cost = rwH({ c: C0.c }) + ' · ' + Object.entries(C0.res).map(([r, n]) => `<span class="${((S.res || {})[r] || 0) < n ? 'lack' : ''}">${fmt(n)} ${RES[r] ? RES[r].name.toLowerCase() : r}</span>`).join(', ');
       return `<div class="mcol"><div class="panel bint"><div class="bih"><button class="btn dim sm" data-act="defBack">‹ Оборона</button><h2 class="pt" style="flex:1;margin:0">${D.name} <span class="mono muted" style="font-size:13px">${l ? 'ур. ' + l + ' / ' + DEF_MAX : 'не построено'}</span></h2></div>
         <div class="bmain"><div class="bart">${art(k, l)}</div><div class="binfo"><p style="font-size:14px">${D.text}. Каждый уровень даёт +${D.pts} к обороне лагеря.</p><p class="muted" style="font-size:13px">${l ? 'Сейчас: ' + DEFX[k](l) : 'После постройки: ' + DEFX[k](1)}</p>${max ? '' : `<p class="muted" style="font-size:13px">Дальше: ${DEFX[k](l + 1)}</p>`}
-        ${mine ? `<div class="ub"><p class="dbt">${DB.to === 1 ? 'Строится' : 'Улучшается до ' + DB.to + ' ур.'} · осталось <b class="mono" data-until="${DB.end}"></b></p><button class="btn hot ub-main" data-act="defRush">Ускорить<small>${rwH({ nx: rushCost(DB.end - Date.now()).nx })}</small></button></div>` : max ? '<span class="tag ok">Максимальный уровень</span>' : `<div class="ub${lock || lack || busy ? ' off' : ''}"><button class="btn hot ub-main" data-act="defUp" data-id="${k}" ${lock || lack || busy ? 'disabled' : ''}>${l ? 'Улучшить' : 'Построить'}<small>${lock ? 'Нужен Штаб ' + defHq(l + 1) + ' ур.' : busy ? 'Сейчас строится «' + DEF_B[DB.id].name + '»' : cost + ' · ' + mmss(Math.round(buildMs(l + 2) * 0.8))}</small></button></div>`}</div></div></div></div>`;
+        ${mine ? `<div class="ub"><p class="dbt">${DB.to === 1 ? 'Строится' : 'Улучшается до ' + DB.to + ' ур.'} · осталось <b class="mono" data-until="${DB.end}"></b></p><button class="btn hot ub-main" data-act="defRush" data-id="${k}">Ускорить<small>${rwH({ nx: rushCost(DB.end - Date.now()).nx })}</small></button></div>` : max ? '<span class="tag ok">Максимальный уровень</span>' : `<div class="ub${lock || lack || busy ? ' off' : ''}"><button class="btn hot ub-main" data-act="defUp" data-id="${k}" ${lock || lack || busy ? 'disabled' : ''}>${l ? 'Улучшить' : 'Построить'}<small>${lock ? 'Нужен Штаб ' + defHq(l + 1) + ' ур.' : busy ? 'Сейчас строится «' + DEF_B[DB.id].name + '»' : cost + ' · ' + mmss(Math.round(buildMs(l + 2) * 0.8))}</small></button></div>`}</div></div></div></div>`;
     }
     const tiles = Object.entries(DEF_B).map(([k, D]) => { const l = O[k] | 0, lock = l === 0 && hqCap < 1;
-      return `<button class="btile${l ? '' : ' ghost'}" data-act="defOpen" data-id="${k}">${art(k, l)}<span class="btb"><b>${D.name}</b><em>${S.dbuild && S.dbuild.id === k ? 'Строится · <span data-until="' + S.dbuild.end + '"></span>' : lock ? 'Нужен Штаб 2' : l ? 'ур. ' + l : 'Не построено'}</em><small>${l ? DEFX[k](l) : D.text}</small></span></button>`; }).join('');
+      return `<button class="btile${l ? '' : ' ghost'}" data-act="defOpen" data-id="${k}">${art(k, l)}<span class="btb"><b>${D.name}</b><em>${dbqOf(S).some(x => x.id === k) ? 'Строится · <span data-until="' + dbqOf(S).find(x => x.id === k).end + '"></span>' : lock ? 'Нужен Штаб 2' : l ? 'ур. ' + l : 'Не построено'}</em><small>${l ? DEFX[k](l) : D.text}</small></span></button>`; }).join('');
     return `<div class="mcol"><div class="panel"><h2 class="pt">Оборона <span class="muted mono" style="font-size:14px">${M.def}</span>${M.shield ? ' <span class="tag ok" style="font-size:12px">щит ещё ' + clLeft(M.shield) + '</span>' : ''}</h2><p class="muted" style="font-size:12.5px;margin:4px 0 8px">Постройки усиливают защитников вашего лагеря, когда на вас нападают. После удачного налёта на вас — щит на 4 часа.</p><div class="btiles">${tiles}</div>
       <h2 class="pt" style="margin-top:12px">Журнал рейдов</h2>${logBox}</div></div>`;
   }
@@ -6491,6 +6595,30 @@ $('#chTog').addEventListener('click', () => Chat.toggle());
 $('#chX').addEventListener('click', () => Chat.toggle(false));
 document.addEventListener('pointerdown', e => { if (Chat.open && !e.target.closest('#chat, #modal')) Chat.toggle(false); });   // нажатие мимо чата — свернуть
 $('#chFeed').addEventListener('click', () => Chat.toggle(true));
+/* рупор новостей: «Открыть новость» — сайт в новой вкладке (не раскрывает чат) */
+/* новость — окном прямо в игре (2026-12-06): в приложениях Android и Windows ссылки в новой вкладке не открывались */
+const NewsV = { list: null, busy: false, err: '',
+  load() { if (this.busy) return; this.busy = true; this.err = '';
+    fetch('api/news?limit=30', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(j => { this.list = (j && j.news) || []; }).catch(e => { this.err = 'Не удалось загрузить новость. Проверьте связь и попробуйте ещё раз.'; }).finally(() => { this.busy = false; if (modal && modal.type === 'news') renderModal(); }); },
+  open(id) { if (!/^[a-f0-9]{6,24}$/.test(id)) return; modal = { type: 'news', id }; this.load(); renderModal(); } };
+function newsMd(t) {   // простая разметка новостей сайта: ## заголовки, списки, > цитаты, ![подпись](img/...) картинки, **жирный**
+  const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  return String(t || '').split(/\n{2,}/).map(bl => { const L = bl.split('\n');
+    const im = /^!\[([^\]]*)\]\((img\/[A-Za-z0-9_\/.-]+?)(#\w+)?\)$/.exec(bl.trim()); if (im) return `<figure class="nwfig"><img src="site/${im[2]}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${inl(im[1])}</figcaption></figure>`;
+    if (/^## /.test(L[0])) return `<h4>${inl(L[0].slice(3))}</h4>` + (L.length > 1 ? newsMd(L.slice(1).join('\n')) : '');
+    if (L.every(x => /^- /.test(x))) return '<ul>' + L.map(x => `<li>${inl(x.slice(2))}</li>`).join('') + '</ul>';
+    if (L.every(x => /^\d+\. /.test(x))) return '<ol>' + L.map(x => `<li>${inl(x.replace(/^\d+\. /, ''))}</li>`).join('') + '</ol>';
+    if (L.every(x => /^> ?/.test(x))) return `<blockquote>${L.map(x => inl(x.replace(/^> ?/, ''))).join('<br>')}</blockquote>`;
+    return `<p>${L.map(inl).join('<br>')}</p>`; }).join('');
+}
+function newsModal() {
+  const n = NewsV.list && NewsV.list.find(x => x.id === modal.id), d = n ? new Date(n.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const body = n ? `${n.img && /^img\/[A-Za-z0-9_\/.-]+$/.test(n.img) ? `<img class="nwcov" src="site/${esc(n.img)}" alt="" onerror="this.remove()">` : ''}<div class="nwbody">${newsMd(n.text)}</div>`
+    : `<p class="muted">${NewsV.busy || !NewsV.list ? 'Загрузка…' : NewsV.err || 'Новость не найдена.'}</p>`;
+  return `<div class="sheet wide nwsheet" role="dialog" aria-label="Новость"><div class="nwhead"><div><small>${n ? 'Новости · ' + esc(d) : 'Новости'}</small><h3>${n ? esc(n.title) : ''}</h3></div><button class="btn dim sm" data-act="closeModal" aria-label="Закрыть">✕</button></div>
+    ${body}<div class="list" style="margin-top:6px"><button class="btn dim full" data-act="closeModal">Закрыть</button></div></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-nid]'); if (!b) return; e.preventDefault(); e.stopPropagation(); NewsV.open(b.dataset.nid); }, true);   /* лента и чат не раскрываются — сразу окно новости */
 document.querySelector('.chtabs').addEventListener('click', e => { const b = e.target.closest('[data-ct]'); if (b) Chat.setTab(b.dataset.ct); });
 $('#chList').addEventListener('click', e => { const r = e.target.closest('[data-re]'); if (r) { e.stopPropagation(); return Chat.re(r.dataset.re); } const b = e.target.closest('[data-pm]'); if (b) Chat.pm(b.dataset.pm); });
 /* ник в чате: нажать — обратиться к игроку (в приватном — ответить лично), удерживать 0,5 с или правая кнопка — профиль */
@@ -6639,7 +6767,7 @@ function lobbyBox() {
   const waited = LQ.wait != null ? LQ.wait + (Date.now() - (LQ.at || Date.now())) : 0;
   const info = LQ.priv ? `<p class="muted" style="font-size:12px;margin:6px 0">Ждём ответа друга (до ${lqT(Math.max(0, LQ.endLocal - Date.now()))}). Товарищеская дуэль — без наград и рейтинга.</p>`
     : `<p class="muted" style="font-size:12px;margin:6px 0">Ждём ${lqT(waited)}${LQ.est != null ? ' · обычно — около ' + lqT(LQ.est) : ''}${LQ.queue && LQ.queue[LQ.key] ? ' · ищут этот бой: ' + LQ.queue[LQ.key] : ''}${LQ.win ? '<br>Подбор: уровень ±' + LQ.win.lvl + (LQ.win.mmr ? ', сила ±' + LQ.win.mmr : '') + ' — чем дольше ждёте, тем шире' : ''}</p>
-      ${LQ.p && MODE_TXT[LQ.p.id] ? `<p class="muted" style="font-size:12px;margin:0 0 6px">${esc(MODE_TXT[LQ.p.id].q)}</p>` : ''}<p class="muted" style="font-size:12px;margin:0 0 6px">${real ? 'Только живые игроки: бой начнётся, когда наберётся полный состав. Ботов нет.' : LQ.bots ? 'Минуту ждём живых игроков, потом недостающих заменят бойцы гарнизона. Такой бой не идёт в рейтинг.' : 'Ждём живых игроков 15 секунд. Если не зайдут — бой начнётся, недостающих заменят бойцы гарнизона.'}</p>`;
+      ${LQ.p && MODE_TXT[LQ.p.id] ? `<p class="muted" style="font-size:12px;margin:0 0 6px">${esc(MODE_TXT[LQ.p.id].q)}</p>` : ''}<p class="muted" style="font-size:12px;margin:0 0 6px">${real ? 'Только живые игроки: бой начнётся, когда наберётся полный состав. Ботов нет.' : LQ.bots ? 'Ждём живых игроков 15 секунд, потом недостающих заменят бойцы гарнизона. Рейтинг — только за бой с живыми соперниками.' : 'Ждём живых игроков 15 секунд. Если не зайдут — бой начнётся, недостающих заменят бойцы гарнизона.'}</p>`;
   const lead = !PARTY || PARTY.leader === PARTY.you;
   return `<div id="lqbox" class="lqbox"><div class="lqh"><span class="lqspin"></span><b>${LQ.priv ? 'Вызов на дуэль' : 'Поиск игроков: ' + (LQ.have || 0) + ' из ' + (LQ.need || '…')}</b>${real || LQ.priv ? '' : `<span class="mono">${lqT(left * 1000)}</span>`}</div>
     <div class="lqps">${slots}</div>${info}
@@ -6730,7 +6858,7 @@ function viewBattles(asFest) {
     ${hurt ? '<p class="banner" style="margin-bottom:8px">В отряде есть раненые — вылечите их.</p>' + healAllBtn(false, 'full', 'margin-bottom:8px') : ''}
     ${LQ ? '' : `<div class="mgo"><button class="btn hot full" data-act="btlGo" ${can ? '' : 'disabled'}>${noClan ? 'Только для игроков клана' : festOff ? 'Откроется в новогодний сезон' : fdone ? 'На сегодня всё — приходите завтра' : S.energy < 1 ? 'Не хватает энергии' : 'В бой'}</button></div>`}</div>`;
   const center = `<div class="panel"><h2 class="pt">${bTab === 'pvp' ? 'Битвы с игроками' : 'Особые битвы'}</h2>
-    <p class="muted" style="font-size:12.5px;margin:0 0 8px">${bTab === 'pvp' ? 'Нажмите «В бой» — игра ищет живых игроков вашего уровня (±10), которые тоже ждут бой. Бой начнётся, когда наберётся полный состав, — только реальные игроки, без ботов.' : 'Праздничные битвы: игра 15 секунд собирает живых игроков, недостающих заменят бойцы гарнизона. Награда — снежинки, ' + FEST_DAY + ' победы в день в каждой битве.'}</p>
+    <p class="muted" style="font-size:12.5px;margin:0 0 8px">${bTab === 'pvp' ? 'Нажмите «В бой» — игра ищет живых игроков вашего уровня (±10), которые тоже ждут бой. Если за 15 секунд полный состав не наберётся, недостающих заменят бойцы гарнизона. Рейтинг — только за бой с живыми соперниками.' : 'Праздничные битвы: игра 15 секунд собирает живых игроков, недостающих заменят бойцы гарнизона. Награда — снежинки, ' + FEST_DAY + ' победы в день в каждой битве.'}</p>
     <div class="btll">${cards}</div>${ladder}${bTab === 'pvp' && BTL_ON.length ? pqBox() : ''}${bTab === 'pvp' ? partyBox() : ''}</div>`;
   const nav = BTL_TABS.map(([id, nm, ic]) => `<button class="vt${bTab === id ? ' on' : ''}" data-act="btlTab" data-id="${id}" ${bTab === id ? 'aria-current="true"' : ''}>${ico(ic, 24)}<span>${nm}</span></button>`).join('');
   if (asFest) return right;   // групповые миссии: только правая панель выбранного боя
@@ -6932,12 +7060,19 @@ function sbSpectEnd() {
 }
 function showBox(r) { modal = { type: 'box', r }; renderModal(); render(); }
 /* открыто ли окно — классом на body (раньше body:has(#modal…) в CSS: из-за него любая правка страницы пересчитывала стили всей страницы) */
-function renderModal() { renderModal0(); const m = document.getElementById('modal'); document.body.classList.toggle('mopen', !!(m && !m.hidden)); }
+/* 2026-12-06: перерисовка окна (забрать награду и т. п.) не сбрасывает прокрутку — то же окно возвращается на прежнее место (жалоба тестировщика) */
+let mScrollType = null;
+function renderModal() { const m0 = document.getElementById('modal'), ty = modal && (modal.type + '|' + (modal.tab || modal.id || '')), keep = m0 && !m0.hidden && ty === mScrollType ? [m0, ...m0.querySelectorAll('*')].map(e => e.scrollTop) : null;
+  renderModal0(); mScrollType = ty;
+  if (keep && keep.some(Boolean)) { const m1 = document.getElementById('modal'); [m1, ...m1.querySelectorAll('*')].forEach((e, i) => { if (keep[i]) e.scrollTop = keep[i]; }); }
+  renderModal1(); }
+function renderModal1() { const m = document.getElementById('modal'); document.body.classList.toggle('mopen', !!(m && !m.hidden)); }
 function renderModal0() {
   const el = $('#modal');
   if (!modal) { el.hidden = true; el.innerHTML = ''; return; }
   const f = FI(selF);
   if (modal.type === 'tasks') { el.innerHTML = tasksModal(); el.hidden = false; return; }
+  if (modal.type === 'news') { el.innerHTML = newsModal(); el.hidden = false; return; }
   if (modal.type === 'settings') {
     const LQD = { low: 'Без теней и пост-обработки, свет фонарей и костров — запечённый (почти не нагружает). Для слабых телефонов.', med: 'Простые тени, свечение и цветокоррекция, один живой костёр, ореолы фонарей. Для телефонов и ноутбуков.', high: 'Мягкие тени высокого разрешения, заслонение света стенами, несколько живых костров. Для ПК.', ultra: 'Всё из «Высокого» плюс тени 4096, экранное затенение (SSAO) и больше живых источников. Для мощных ПК.' };
     const GD = { auto: 'Само снижает качество, если бой тормозит. Рекомендуется.', vlow: 'Для самых слабых телефонов и ПК: всё как «Низкое», плюс пониженная чёткость, без погоды и декора, минимум эффектов.', low: 'Для слабых телефонов: облегчённые модели бойцов, без теней, без пост-обработки, без декоративного забора, меньше эффектов, 30 кадров/с. Интерфейс — без анимаций снега и мигания.', med: 'Облегчённые модели бойцов (загрузка втрое меньше), простые тени, сглаживание и свечение, чёткость до 1,25.', high: 'Мягкие тени высокого разрешения, полная чёткость и эффекты. Для мощных ПК.' }, g = gfxQ(), snow = uiSnow();
@@ -7775,8 +7910,7 @@ const Live = {
     return all.map((c, i) => [c, i]).sort((x, y) => (x[0].o < y[0].o ? -1 : x[0].o > y[0].o ? 1 : x[1] - y[1])).map(x => x[0]); }
 };
 function liveWait(on) { const st = $('#stage'); if (!st) return; let w = $('#lvwait');
-  if (on && !w) { st.insertAdjacentHTML('beforeend', '<div id="lvwait" class="lvwait" role="status"><i></i>Ждём ход соперника…</div>'); }
-  else if (!on && w) w.remove(); }
+  if (w) w.remove(); }   /* 2026-12-06: надпись «Ждём ход соперника» убрана везде по требованию владельца — бой просто продолжается, когда придут ходы */
 /* ---- автономные бои (этап 2, 2026-11-26) ----
    Бой идёт на сервере и без клиента: клиент отправляет свои команды (api/battle/sync), сообщает, свёрнут ли (канал, vis),
    после сворачивания догоняет бой по часам, после перезагрузки или с другого устройства возвращается в идущий бой.
@@ -7853,8 +7987,10 @@ function stepBattle() {
     if (!Live.ready(battle.cb.tick)) { if (!battle.live.waitAt) battle.live.waitAt = performance.now(); liveWait(performance.now() - battle.live.waitAt > 900); battle.timer = setTimeout(stepBattle, 40); return; }
     battle.live.waitAt = 0; liveWait(false);
     if (battle.info.spect) { const L = battle.live, cb = battle.cb, fr = L.owners.filter(o => o !== L.me && L.gone[o] == null).map(o => L.up[o] == null ? -1 : L.up[o]), front = fr.length ? Math.min(...fr) : cb.tick;
-      if (front - cb.tick > 20) { let n = 0; while (n < 400 && cb.tick < front - 8 && !cb.over && Live.ready(cb.tick)) { battleTick(cb, Live.cmdsAt(cb.tick)); n++; }
-        if (n) { if (b.pull) b.pull(); battle.shown = b.ev.length; battle.fxDelay = {}; battle.hpHold = {}; battle.deadHold = {}; } } }
+      /* 2026-12-06: догон зрителя виден — до 4 лишних ходов за шаг (бой идёт ×5 с выстрелами и уроном); рывок без показа — только при отставании > 150 ходов (жалоба: «ход летит, всё стоит, потом бац — победа») */
+      if (front - cb.tick > 150) { let n = 0; while (n < 400 && cb.tick < front - 40 && !cb.over && Live.ready(cb.tick)) { battleTick(cb, Live.cmdsAt(cb.tick)); n++; }
+        if (n) { if (b.pull) b.pull(); battle.shown = b.ev.length; battle.fxDelay = {}; battle.hpHold = {}; battle.deadHold = {}; } }
+      else if (front - cb.tick > 12) { let n = 0; while (n < 4 && cb.tick < front - 8 && !cb.over && Live.ready(cb.tick)) { battleTick(cb, Live.cmdsAt(cb.tick)); n++; } if (n && b.pull) b.pull(); } }
   }
   if (!battle.live) { if (battle.ffTo) { battleCatchUp(battle.ffTo); battle.ffTo = 0; } else battleCatchUp(); }
   if (battle.info.spect) sbSpectInfo();   // этап 2: бой шёл, пока клиент был свёрнут или закрыт
@@ -7902,7 +8038,7 @@ async function endBattle(retreat) {
     try { r = await Api.call('finishBattle', fp); S = r.state; if (S) { S._t = Date.now(); setCamp(campB(S), S.fighters && S.fighters[0] ? S.fighters[0].lvl : null, vipOn(S, Date.now())); if (Online.on) Online.connect(); } break; }
     catch (e) { const temp = Online.on && (e.net || e.status >= 500 || e.code === 'maintenance');
       if (!temp || Date.now() - t0 > 180000) { toast(e instanceof GameError ? e.message : 'Что-то пошло не так.', true); r = null; if (Maint.pend) { const p = Maint.pend; Maint.pend = false; Maint.show(p === true ? '' : p); } break; }
-      if (e.code === 'live_wait') { if (n === 0) toast('Ждём ходы других участников — итог появится через несколько секунд.'); await delay(2000); continue; }
+      if (e.code === 'live_wait') { await delay(2000); continue; }
       if (n === 0) toast('Связь с сервером прервалась — итог боя отправится, как только сервер ответит.'); await delay(4000); }
   }
   if (!r) { closeBattle(); return; }
@@ -8102,7 +8238,7 @@ const H = {
     toast(D.name + ': ищите в Зоне — в контейнерах, тайниках и у курьеров.'); },
   treeGo: () => { modal = null; renderModal(); cTab = 'special'; cBld = null; goTo('camp'); render(); },
   treeHang: async d => { const r = await doAct('treeHang', { key: d.key }); if (r) { render(); toast(TOYS[d.key].name + ' на ёлке! Уровень ' + r.lvl + ', снега: ' + TREE.snow[r.lvl] + ' в час.'); } },
-  defRush: async () => { const r = await doAct('defRush', {}); if (r) toast('Стройка завершена!'); },
+  defRush: async d => { const r = await doAct('defRush', { id: d && d.id }); if (r) toast('Стройка завершена!'); },
   defOpen: d => { defSel = d.id; render(); },
   defBack: () => { defSel = ''; render(); },
   heroCraft: async d => { const r = await doAct('heroCraft', { hero: d.id, slot: d.sl }); if (r && r.name) toast('Собрано: ' + r.name + '!', 0, 1); },
@@ -8350,7 +8486,7 @@ const H = {
     const r = await keepScroll(() => doAct('zoneBuy', { key: d.id, n })); if (r) toast('Куплено: ' + ZCONS[d.id].name + ' ×' + (r.n || n) + '.'); },
   zonePick: d => { zonePick = d.id; zonePrep = null; render(); },
   zFindOk: () => { const Z = S.zone; if (Z && Z.lastFind) { try { localStorage.setItem(zFindKey(Z), '1'); } catch (e) { zFindSeen.add(zFindKey(Z)); } } render(); },
-  zoneGo: async d => { const r = await doAct('zoneStart', { map: d.id }); if (r) { zonePrep = null; zoneSel = null; toast('Поход начался. Удачи!'); } },
+  zoneGo: async d => { const r = await doAct('zoneStart', { map: d.id, kind: typeof zgKind !== 'undefined' ? zgKind : undefined }); if (r) { zonePrep = null; zoneSel = null; toast('Поход начался. Удачи!'); } },
   zoneCell: d => {
     const Z = S.zone; if (!Z || Z.state === 'done') return;
     const M = ZONE_MAPS[Z.map], to = [+d.x, +d.y];
@@ -8443,6 +8579,7 @@ const H = {
 if (typeof BagUI !== 'undefined') Object.assign(H, BagUI.acts);
 if (typeof C2_H !== 'undefined') Object.assign(H, C2_H);   // кланы 2.0 (js/clan2-ui.js)
 if (typeof RT_H !== 'undefined') Object.assign(H, RT_H);   // Центр рейтингов 3.0 (js/rating-ui.js)
+if (typeof ZG_H !== 'undefined') Object.assign(H, ZG_H);   // Зона 2.0 (js/zone-ui.js)
 if (typeof CW_H !== 'undefined') Object.assign(H, CW_H);   // лагерь 2.0: Контейнерный цех (js/camp2-ui.js)   // рюкзак 2.0 (js/bag-ui.js)
 document.addEventListener('click', e => {
   if (e.target.id === 'modal') { H.closeModal(); return; }

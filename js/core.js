@@ -1219,7 +1219,7 @@ function mkFighter(u, side, i) {
     eva: s.eva, armor: s.armor, pierce: s.pierce, abPow: s.abPow, spd: s.spd, cd: CLASSES[u.cls].cd, meter: 20 + ((i * 37 + (side === 'E' ? 11 : 0)) % 40),
     charge: 1, queued: false, shield: 0, stimUntil: 0, ammoUntil: 0, stunUntil: 0, alive: true, look: u.look || {}, boss: !!u.boss, rat: !!u.rat,
     ap: 0, dr: 0, sup: 0, focus: 0, reg: 0, mvk: u.mv || 1, bf: {}, burn: null, ...(u.mon ? { mon: true } : {}), ...(u.bab ? { bab: u.bab } : {}),
-    ...(u.hpf != null ? { hp: Math.max(1, Math.round(s.hp * u.hpf)) } : {}), ...(u.fx ? { fx: u.fx } : {}), ...(u.wv ? { wv: u.wv } : {}), ...(u.own ? { own: u.own } : {}) };   // own — хозяин бойца в живой битве (p0, p1…)   // wv — номер волны праздничной битвы (выходит позже)   // fx — роль в праздничной битве (snowman, vip, ball)   // «Море волн»: здоровье переходит из прошлой волны
+    ...(u.hpf != null ? { hp: Math.max(1, Math.round(s.hp * u.hpf)) } : {}), ...(u.fx ? { fx: u.fx } : {}), ...(u.wv ? { wv: u.wv } : {}), ...(u.own ? { own: u.own, bot: u.bot ? 1 : undefined } : {}) };   // own — хозяин бойца в живой битве (p0, p1…)   // wv — номер волны праздничной битвы (выходит позже)   // fx — роль в праздничной битве (snowman, vip, ball)   // «Море волн»: здоровье переходит из прошлой волны
   if (u.tb) {   // боевые черты наёмника
     f.tr = u.tb; f.dr = Math.min(0.4, u.tb.dr || 0); f.reg = u.tb.reg || 0;
     if (u.tb.first) f.meter = Math.min(99, f.meter + u.tb.first);
@@ -1298,8 +1298,8 @@ const MAP_STORY = {
   s8m1: { lm: 'checkpoint', hand: 's8m1' }, s8m2: { lm: 'pylon', t: 'overcast', hand: 's8m2' }, s8m3: { lm: 'bunker', t: 'morning', hand: 's8m3' }, s8m4: { lm: 'tower', t: 'evening', div: 1, hand: 's8m4' }, s8m5: { lm: 'radar', div: 1, hand: 's8m5' }, s8m6: { lm: 'fort', hand: 's8m6' },
   s9m1: { lm: 'bunker', t: 'overcast', div: 1, hand: 's9m1' }, s9m2: { lm: 'reactor', t: 'night', hand: 's9m2' }, s9m3: { lm: 'tankfarm', t: 'night', hand: 's9m3', lp: 'hall' }, s9m4: { lm: 'minehead', t: 'night', hand: 's9m4' }, s9m5: { lm: 'radar', t: 'overcast', hand: 's9m5' }, s9m6: { lm: 'reactor', t: 'night', div: 1, hand: 's9m6', lp: 'hall' },
   s10m1: { lm: 'crane', riv: 1, t: 'night', hand: 's10m1' }, s10m2: { lm: 'crane', hand: 's10m2' }, s10m3: { r: 6, lm: 'tower', w: 'mist', t: 'night', hand: 's10m3' }, s10m4: { lm: 'tankfarm', t: 'night', hand: 's10m4' }, s10m5: { lm: 'tower', t: 'overcast', hand: 's10m5' }, s10m6: { lm: 'crane', riv: 1, t: 'evening', hand: 's10m6' },
-  s11m1: { lm: 'skyscraper', hand: 's11m1' }, s11m2: { lm: 'overpass', t: 'night', lp: 'hall', div: 1, hand: 's11m2' }, s11m3: { lm: 'skyscraper', t: 'evening', lp: 'sunset', hand: 's11m3' }, s11m4: { r: 12, lm: 'monument', t: 'overcast', lp: 'overcast', hand: 's11m4' }, s11m5: { lm: 'mall' }, s11m6: { r: 12, lm: 'palace' },
-  s12m1: { lm: 'citadel', div: 1 }, s12m2: { lm: 'fort', div: 1 }, s12m3: { lm: 'palace', t: 'evening' }, s12m4: { lm: 'bunker', t: 'overcast' }, s12m5: { lm: 'citadel', div: 1 }, s12m6: { lm: 'citadel', t: 'evening', div: 1 }
+  s11m1: { lm: 'skyscraper', hand: 's11m1' }, s11m2: { lm: 'overpass', t: 'night', lp: 'hall', div: 1, hand: 's11m2' }, s11m3: { lm: 'skyscraper', t: 'evening', lp: 'sunset', hand: 's11m3' }, s11m4: { r: 12, lm: 'monument', t: 'overcast', lp: 'overcast', hand: 's11m4' }, s11m5: { lm: 'skyscraper', lp: 'day', hand: 's11m5' }, s11m6: { r: 12, lm: 'skyscraper', t: 'evening', lp: 'sunset', hand: 's11m6' },
+  s12m1: { lm: 'tower', div: 1, t: 'overcast', lp: 'overcast', hand: 's12m1' }, s12m2: { lm: 'fort', div: 1, t: 'overcast', lp: 'overcast', hand: 's12m2' }, s12m3: { lm: 'palace', t: 'evening', lp: 'sunset', hand: 's12m3' }, s12m4: { lm: 'bunker', t: 'overcast', lp: 'overcast', hand: 's12m4' }, s12m5: { lm: 'citadel', div: 1, lp: 'overcast', hand: 's12m5' }, s12m6: { lm: 'citadel', t: 'evening', div: 1, lp: 'sunset', hand: 's12m6' }
 };
 function mapSpec(kind, m) {
   if (kind === 'surge') return { region: 3, type: 1, waves: 1, seed: 5151, guard: false, surge: true, fence: 2 };   // fence — сплошное заграждение (враги не заходят за него)
@@ -1417,9 +1417,16 @@ function navGrid(M) {
       for (let j = Math.max(0, Math.floor(o.z - rr - oz)); j <= Math.min(H - 1, Math.ceil(o.z + rr - oz)); j++)
         if (RZMAP.dist(o, i + 0.5 + ox, j + 0.5 + oz) < 0.6) g[j * W + i] = 1;
   }
+  if (M.walk) for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) if (!walkOk(M, i + 0.5 + ox, j + 0.5 + oz)) g[j * W + i] = 1;   /* трясина — не ходить */
   return (M.grid = { g, W, H, ox, oz });
 }
-function clearLine(M, ax, az, bx, bz) { for (const o of M.obs) if (RZMAP.hitsSeg(o, ax, az, bx, bz, 0.5)) return false; return true; }
+/* 2026-12-06: M.walk — зоны, по которым можно ходить ([{ pts: [[x, z]…], r }]: полоса шириной 2r вдоль ломаной или круг); вне них (трясина) — нельзя */
+function walkD(pts, x, z) { if (pts.length === 1) return Math.hypot(x - pts[0][0], z - pts[0][1]); let b = 1e9;
+  for (let i = 0; i + 1 < pts.length; i++) { const [a0, b0] = pts[i], [a1, b1] = pts[i + 1], du = a1 - a0, dv = b1 - b0, L2 = du * du + dv * dv || 1, t = Math.max(0, Math.min(1, ((x - a0) * du + (z - b0) * dv) / L2)); b = Math.min(b, Math.hypot(x - a0 - du * t, z - b0 - dv * t)); } return b; }
+const walkOk = (M, x, z) => !M.walk || M.walk.some(w => walkD(w.pts, x, z) <= w.r);
+function clearLine(M, ax, az, bx, bz) { for (const o of M.obs) if (RZMAP.hitsSeg(o, ax, az, bx, bz, 0.5)) return false;
+  if (M.walk) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.8); for (let k = 1; k <= n; k++) if (!walkOk(M, ax + (bx - ax) * k / n, az + (bz - az) * k / n)) return false; }
+  return true; }
 function findPath(M, sx, sz, tx, tz) {
   const G = navGrid(M), { g, W, H, ox, oz } = G, cell = (x, z) => [Math.max(0, Math.min(W - 1, Math.floor(x - ox))), Math.max(0, Math.min(H - 1, Math.floor(z - oz)))];
   let [si, sj] = cell(sx, sz), [ti, tj] = cell(tx, tz);
@@ -1490,7 +1497,7 @@ function moveAll(b) {
     // 2026-11-23: есть танк в отряде — остальные не обгоняют его, держатся на TANK_BACK м позади (ближе к врагу, чем танк, не идут)
     const tanks = (f.side === 'A' || f.sym) && !isTank(f) ? b.f.filter(o => o.alive && o !== f && isTank(o) && o.side === f.side && (!b.sb || o.sq === f.sq)) : null;
     // только если танк сам ведёт бой и враг поднят по тревоге — иначе все ждали бы друг друга (s6m5: отряд стоял на месте)
-    const tEng = !og && tanks && tanks.filter(o => o.tgt); if (tEng && tEng.length && tgt && tgt.active) { let td = 1e9; for (const o of tEng) td = Math.min(td, dist2(o, tgt)); if (bd < td + TANK_BACK) continue; }
+    const tEng = !og && tanks && tanks.filter(o => o.tgt); if (tEng && tEng.length && tgt && tgt.active) { let td = 1e9; for (const o of tEng) td = Math.min(td, dist2(o, tgt)); if (bd < td + TANK_BACK && canShoot(b, f, tgt)) continue; }   /* 2026-12-06: держится за танком, только если сам достаёт врага — за стенкой/углом не стоит без дела (жалоба: «Вершина дозора», зона) */
     if (!og && f.cls === 'sniper' && f.side === 'E' && !f.sym && tgt && bd <= rg * 0.6 && los(b, f, tgt)) continue;                         // вражеский — подходит ближе, под ответный огонь
     /* «Захват точки»: враг далеко — к ближайшей не своей точке; уже на ней — держит её */
     const cg = !og && b.cap && (!tgt || bd > CAP.seek) ? capGoal(b, f) : null;
@@ -1521,8 +1528,10 @@ function moveAll(b) {
     for (const o of b.f) { if (o === f || !o.alive) continue; const ox = f.x - o.x, oz = f.z - o.z, od = Math.hypot(ox, oz); if (od < 1.4 && od > 0.01) { dx += ox / od * 0.5; dz += oz / od * 0.5; } }
     dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
     const sp = (f.rat ? 0.74 : MOVE[f.cls] || 0.45) * f.mvk * (f.bf.supd ? 0.7 : 1);   // крыса бегает ~3.2 м/с; стимулятор «Рывок» — быстрее, подавленный — медленнее
+    const px0 = f.x, pz0 = f.z;
     f.x += dx * sp; f.z += dz * sp;
     for (const o of M.obs) { const p = RZMAP.pushOut(o, f.x, f.z, 0.45); if (p) { f.x = p[0]; f.z = p[1]; } }
+    if (M.walk && !walkOk(M, f.x, f.z) && walkOk(M, px0, pz0)) { const wx = wp.x - px0, wz = wp.z - pz0, wl = Math.hypot(wx, wz) || 1; f.x = px0 + wx / wl * sp; f.z = pz0 + wz / wl * sp; if (!walkOk(M, f.x, f.z)) { f.x = px0; f.z = pz0; } }   /* с мостков в трясину не сходит */
     if (FN) fenceClamp(FN, f);
     f.x = Math.max(M.bounds.x0, Math.min(M.bounds.x1, f.x)); f.z = Math.max(M.bounds.z0, Math.min(M.bounds.z1, f.z));
     f.x = Math.round(f.x * 1000) / 1000; f.z = Math.round(f.z * 1000) / 1000;   // одинаково на клиенте и при пересчёте
@@ -1973,6 +1982,8 @@ const buildCap = (id, b, lvl) => (id === 'hq' ? ((lvl || 1) >= 40 ? 60 : Math.mi
 const hqGate = (b, to) => { const i = C3.stages.findIndex(x => x.hq === to); if (i <= 0) return null; const S = C3.stages[i], n = BUILD_ORDER.filter(id => (b[id] | 0) >= S.at).length;
   return n >= S.n ? null : 'Для Штаба ' + to + ' (стадия «' + STAGE_NAMES[i] + '») нужно ' + S.n + ' зданий не ниже ' + S.at + '-го уровня (сейчас ' + n + ').'; };
 const buildCost = (L, id) => c3cost(L + 1, id || 'x');   // этап 6: «Лагерь 3.0», детали в стоимость зданий не входят
+/* стройки обороны (очередь s.dbq; старое одиночное поле s.dbuild читается тоже) */
+const dbqOf = s => (s.dbq || []).concat(s.dbuild ? [s.dbuild] : []);
 const BUILD_SLOTS = 5;   // сколько зданий лагеря строится одновременно; 6-я бригада — со Штаба 50 (bSlots)
 const bSlots = s => BUILD_SLOTS + ((s && s.b && s.b.hq) >= C3.slot6 ? 1 : 0);
 const buildMs = (to, id) => c3ms(to, id || 'x');
@@ -2400,7 +2411,7 @@ function stage6Migrate(s) {
     up('trade', 60 * Math.min(1, 0.03 * (b.trade | 0))); up('workshop', 100 * Math.min(0.6, 0.03 * (b.workshop | 0)));
     for (const id of ['stall_food', 'stall_mech', 'stall_gun', 'stall_ex']) up(id, 200 * Math.min(0.3, 0.03 * Math.max(0, (b[id] | 0) - 1)));
     const reg = 1 + Math.min(2.4, 0.08 * (b.radio | 0)) + Math.min(0.9, 0.06 * (b.solar | 0)); if (reg > 1 + 0.02 * (b.solar | 0) + 1e-9) bf._reg = Math.round(reg * 1000) / 1000;
-    const D = Object.assign({}, defOf(s)); if (s.dbuild && s.dbuild.to > (D[s.dbuild.id] | 0)) D[s.dbuild.id] = s.dbuild.to; for (const k in DEF_B) if ((D[k] | 0) > 0) bf['d_' + k] = Math.min(DEF_MAX, 2 * (D[k] | 0));
+    const D = Object.assign({}, defOf(s)); for (const q of dbqOf(s)) if (q.to > (D[q.id] | 0)) D[q.id] = q.to; for (const k in DEF_B) if ((D[k] | 0) > 0) bf['d_' + k] = Math.min(DEF_MAX, 2 * (D[k] | 0));
     const sc = Object.values(b).reduce((a, x) => a + (x | 0), 0) + Object.entries(DEF_B).reduce((a, [k, d]) => a + (D[k] | 0) * d.pts, 0) / 3; let st = 1; STAGE_OLD.forEach((t, i) => { if (sc >= t) st = i + 2; });
     s.bf = Object.assign(bf, s.bf || {}); s.cst = st; if (st >= 5) s.vet = 1; s.mod = s.mod || {}; s.cit = s.cit | 0; s.campV = 3;
   }
@@ -2847,7 +2858,7 @@ const GUARD_K = [0.15, 0.04, 0.08];   /* [2] — надбавка за кажд�
 function guardSides(L) {
   const T = [], owners = [], cons = {}, Lv = Math.max(1, ...L.members.map(m => m.lvl || 1)), seed = L.seed | 0;
   L.members.forEach((m, i) => { const o = 'p' + i; owners.push(o); cons[o] = m.cons || {}; T.push(Object.assign({}, m.team[0], { own: o, fid: o + ':0', help: undefined })); });
-  const base = L.members[0].team[0]; for (let j = 0; T.length < 4; j++) T.push(Object.assign({}, base, { own: undefined, fid: null, help: undefined, bot: 1, name: BOT_NAMES[j % 2] + ' · союзник' }));
+  const base = L.members[0].team[0]; for (let j = 0; T.length < 4; j++) T.push(Object.assign({}, base, { own: 'p' + (j % L.members.length), fid: null, help: undefined, bot: 1, name: BOT_NAMES[j % 2] + ' · союзник' }));   /* 2026-12-06: союзник слушает приказы игрока */
   const obj = enemyUnit('Узел связи', 'medic', Lv, 16); obj.fid = 'guard'; obj.fx = 'vip'; T.push(obj);
   const cl = ['assault', 'scout', 'heavy', 'assault'], E = [];
   for (let w = 0; w < 3; w++) for (let i = 0; i < (w === 2 ? 4 : 3); i++) { const boss = w === 2 && i === 0; const e = enemyUnit(boss ? 'Командир налётчиков' : 'Налётчик', cl[(i + w) % 4], Lv, (GUARD_K[0] + GUARD_K[1] * w) * (1 + GUARD_K[2] * Math.max(0, L.members.length - 2)), boss);   /* живых игроков больше — налётчики сильнее */ e.wv = w; E.push(e); }
@@ -2860,7 +2871,7 @@ const CIT_K = { foe: 0.105, perP: 0.07, bossHp: 5, bossDmg: 1.2, n: 9 };
 function citSides(L) {
   const T = [], owners = [], cons = {}, Lv = Math.max(1, ...L.members.map(m => m.lvl || 1)), seed = L.seed | 0;
   L.members.forEach((m, i) => { const o = 'p' + i; owners.push(o); cons[o] = m.cons || {}; T.push(Object.assign({}, m.team[0], { own: o, fid: o + ':0', help: undefined })); });
-  const base = L.members[0].team[0]; for (let j = 0; T.length < 4; j++) T.push(Object.assign({}, base, { own: undefined, fid: null, help: undefined, bot: 1, name: BOT_NAMES[j % 2] + ' · союзник' }));
+  const base = L.members[0].team[0]; for (let j = 0; T.length < 4; j++) T.push(Object.assign({}, base, { own: 'p' + (j % L.members.length), fid: null, help: undefined, bot: 1, name: BOT_NAMES[j % 2] + ' · союзник' }));   /* 2026-12-06: союзник слушает приказы игрока */
   const k = CIT_K.foe * (1 + CIT_K.perP * Math.max(0, L.members.length - 2)), cl = ['assault', 'heavy', 'scout', 'assault', 'sniper', 'heavy', 'assault', 'scout'], E = [];
   for (let i = 0; i < CIT_K.n - 1; i++) E.push(enemyUnit('Гарнизон', cl[i % cl.length], Lv, k));
   const B = enemyUnit('Комендант цитадели', 'heavy', Lv, k * CIT_K.bossDmg, true); B.st.hp = Math.round(B.st.hp * CIT_K.bossHp / CIT_K.bossDmg); B.st.maxHp = B.st.hp; B.cit = 1; E.push(B);
@@ -2872,7 +2883,7 @@ const CAMP_K = [0.11, 0.03, 0.09];
 function campSides(L) {
   const T = [], owners = [], cons = {}, Lv = Math.max(1, ...L.members.map(m => m.lvl || 1)), seed = L.seed | 0;
   L.members.forEach((m, i) => { const o = 'p' + i; owners.push(o); cons[o] = m.cons || {}; T.push(Object.assign({}, m.team[0], { own: o, fid: o + ':0', help: undefined })); });
-  const base = L.members[0].team[0]; for (let j = 0; T.length < 4; j++) T.push(Object.assign({}, base, { own: undefined, fid: null, help: undefined, bot: 1, name: BOT_NAMES[j % 2] + ' · союзник' }));
+  const base = L.members[0].team[0]; for (let j = 0; T.length < 4; j++) T.push(Object.assign({}, base, { own: 'p' + (j % L.members.length), fid: null, help: undefined, bot: 1, name: BOT_NAMES[j % 2] + ' · союзник' }));   /* 2026-12-06: союзник слушает приказы игрока */
   const obj = enemyUnit('Штаб лагеря', 'medic', Lv, 18); obj.fid = 'camp'; obj.fx = 'vip'; T.push(obj);
   const cl = ['assault', 'scout', 'heavy', 'assault'], E = [];
   for (let w = 0; w < 4; w++) for (let i = 0; i < (w < 2 ? 3 : 4); i++) { const boss = w === 3 && i === 0;
@@ -2891,7 +2902,7 @@ function modeAfter(s, a, b, won, mySide, rw, p) {
   const st = {}, last = {}, one = id => st[id] || (st[id] = { d: 0, h: 0, k: 0 });
   for (const e of b.ev) { if (e.k === 'hit' && e.s) { one(e.s).d += e.v; last[e.d] = e.s; } else if (e.k === 'heal' && e.s) one(e.s).h += e.v; else if (e.k === 'down' && last[e.d]) one(last[e.d]).k++; }
   const FL = b.f.filter(x => x.fx !== 'vip' && !x.rat);
-  rw.stats = FL.map(x => Object.assign({ id: x.id, name: x.name, mine: x.side === mySide, me: !!(a.live && x.own === a.live.me) }, st[x.id] || { d: 0, h: 0, k: 0 }));
+  rw.stats = FL.map(x => Object.assign({ id: x.id, name: x.name, mine: x.side === mySide, me: !!(a.live && x.own === a.live.me && !x.bot) }, st[x.id] || { d: 0, h: 0, k: 0 }));
   const sc = x => x.d + 2 * x.h + 150 * x.k, best = rw.stats.slice().sort((x, y) => sc(y) - sc(x))[0]; if (best && sc(best) > 0) rw.best = best.name;
   if (p.__gone) { if (!COOP_IDS.includes(a.mode)) s.pvpS = 0; return; }   /* ушёл из боя — ни серии, ни заданий */
   if (!COOP_IDS.includes(a.mode)) { s.pvpS = won ? (s.pvpS | 0) + 1 : 0; rw.streak = s.pvpS; }
@@ -2990,7 +3001,11 @@ function goOrder(b, o, go) {
     g = { x: Math.round(Math.max(x0 - 25, Math.min(x1 + 25, go[0])) * 2) / 2, z: Math.round(Math.max(z0 - 25, Math.min(z1 + 25, go[1])) * 2) / 2 };
     for (let k = 0; k < 3; k++) for (const ob of b.map.obs) if (ob.h > 0) { const q = RZMAP.pushOut(ob, g.x, g.z, 0.8); if (q) { g.x = Math.round(q[0] * 2) / 2; g.z = Math.round(q[1] * 2) / 2; } } }   /* точка внутри дома/машины — к его краю */
   else if (b.cap && Number.isInteger(go) && go >= 0 && go < b.cap.pts.length) g = { i: go };
-  for (const f of b.f) if (f.own === o && f.alive) { f.go = g; f.route = null; }
+  const mine = b.f.filter(f => f.own === o && f.alive);
+  mine.forEach((f, k) => { let gk = g;
+    if (g && g.i == null && k > 0) { const a = (k - 1) / Math.max(1, mine.length - 1) * Math.PI * 2 + 0.6; gk = { x: Math.round((g.x + Math.cos(a) * 2.4) * 2) / 2, z: Math.round((g.z + Math.sin(a) * 2.4) * 2) / 2 };
+      for (let q = 0; q < 3; q++) for (const ob of b.map.obs) if (ob.h > 0) { const p = RZMAP.pushOut(ob, gk.x, gk.z, 0.8); if (p) { gk.x = Math.round(p[0] * 2) / 2; gk.z = Math.round(p[1] * 2) / 2; } } }
+    f.go = gk; f.route = null; });   /* 2026-12-06: идёт весь отряд игрока, кругом у точки */
   b.ev.push({ t: b.tick, k: 'go', o, go: g });
 }
 function goPt(b, f) { const g = f.go, p = g.i != null && b.cap ? b.cap.pts[g.i] : g; return { x: p.x, z: p.z, r: g.i != null ? CAP.r * 0.6 : 1.5, d: Math.hypot(p.x - f.x, p.z - f.z) }; }
@@ -3227,10 +3242,12 @@ const Game = {
   },
   sync(s, now) {
     if (s && s.fighters && typeof fwOf === 'function') fwOf(s, now);
+    if (s && s.zg && typeof zgSync === 'function') zgSync(s, now);   /* Зона 2.0: работы мастерской доводятся при любом запросе */
     if (s && (s.xpb > now || s.xpl > now) && !(s.buffs && s.buffs.drug && s.buffs.drug.until > now)) {   // 2026-11-30: купленный по-старому препарат — в ячейку бафа (виден таймер)
       const k = s.xpl > now ? 'drug_xpl' : 'drug_xpb'; (s.buffs = s.buffs || {}).drug = { k, until: k === 'drug_xpl' ? s.xpl : s.xpb, from: now }; s.xpb = 0; s.xpl = 0; }   // призы колеса удачи готовы заранее (видны до первого вращения)
     for (const id of BUILD_ORDER) if (s.b[id] == null) s.b[id] = 0;
-    if (s.dbuild && now >= s.dbuild.end) { const B = s.dbuild; defOf(s)[B.id] = B.to; s.dbuild = null; pushLog(s, B.end, DEF_B[B.id].name + (B.to === 1 ? ': построено.' : ': уровень ' + B.to + '.')); }   // оборона: стройка закончилась
+    if (s.dbuild) { (s.dbq = s.dbq || []).push(s.dbuild); s.dbuild = null; }   // 2026-12-06: одна стройка обороны → очередь (все постройки одновременно)
+    if (s.dbq && s.dbq.length) s.dbq = s.dbq.filter(B => { if (now < B.end) return true; defOf(s)[B.id] = B.to; pushLog(s, B.end, DEF_B[B.id].name + (B.to === 1 ? ': построено.' : ': уровень ' + B.to + '.')); return false; });   // оборона: стройка закончилась
     // очередь стройки (2026-11-23): до BUILD_SLOTS зданий одновременно; старое поле s.build — в очередь
     if (s.build) { s.bq = (s.bq || []).concat([s.build]); s.build = null; }
     if (!Array.isArray(s.bq)) s.bq = [];
@@ -3385,9 +3402,9 @@ const Game = {
         return { got };
       }
       case 'defRush': {   // ускорить стройку обороны за Nexus
-        if (!s.dbuild) throw new GameError('Сейчас оборона не строится.');
-        const rc = rushCost(s.dbuild.end - now).nx; if ((s.nx || 0) < rc) throw new GameError('Не хватает алмазов: нужно ' + rc + '.');
-        s.nx -= rc; s.dbuild.end = now; Game.sync(s, now); return {};
+        const B = dbqOf(s).find(x => !p.id || x.id === p.id); if (!B) throw new GameError('Сейчас оборона не строится.');
+        const rc = rushCost(B.end - now).nx; if ((s.nx || 0) < rc) throw new GameError('Не хватает алмазов: нужно ' + rc + '.');
+        s.nx -= rc; B.end = now; Game.sync(s, now); return {};
       }
       case 'rush': {
         const B = (s.bq || []).find(x => !p.id || x.id === p.id); if (!B) throw new GameError('Сейчас ничего не строится.');   // p.id — какое здание ускорить
@@ -3473,10 +3490,11 @@ const Game = {
         const D = DEF_B[p.id]; if (!D) throw new GameError('Нет такой постройки.');
         const O = defOf(s), l = (O[p.id] | 0) + 1; if (l > DEF_MAX) throw new GameError('Постройка уже максимального уровня.');
         if ((s.b.hq | 0) < defHq(l)) throw new GameError('Нужен Штаб ' + defHq(l) + ' уровня.');
-        if (s.dbuild) throw new GameError('Уже строится: ' + DEF_B[s.dbuild.id].name + '. Дождитесь окончания или ускорьте.');
+        if (dbqOf(s).some(x => x.id === p.id)) throw new GameError('Эта постройка уже строится. Дождитесь окончания или ускорьте.');
         pay(s, defCost(l));   // этап 6: стоимость «Лагеря 3.0» (вес 0,7)
-        s.dbuild = { id: p.id, to: l, start: now, end: now + buildMs(l, 'def') };
-        return { id: p.id, lvl: l, end: s.dbuild.end, def: defPts(s) };
+        if (s.dbuild) { (s.dbq = s.dbq || []).push(s.dbuild); s.dbuild = null; }
+        const nb = { id: p.id, to: l, start: now, end: now + buildMs(l, 'def') }; (s.dbq = s.dbq || []).push(nb);   // 2026-12-06: все постройки обороны строятся одновременно
+        return { id: p.id, lvl: l, end: nb.end, def: defPts(s) };
       }
       case 'slotTake': { if (s.slot) s.slot.dbl = 0; return {}; }   // забрать выигрыш без удвоения
       case 'claimAch': {
@@ -4084,12 +4102,13 @@ const Game = {
         else if (p.kind === 'raid') info = raidBattle(s, p, now);
         else if (p.kind === 'cop') info = p.__live ? { reward: { c: Math.round(150 + 45 * s.fighters[0].lvl), s: Math.round(25 + 6 * s.fighters[0].lvl), xp: Math.round((26 + 8 * s.fighters[0].lvl) * XP_PACE) }, gain: 0, scene: 30 } : copBattle(s, p);           // бой операции клана    // рейд на лагерь другого игрока
         else throw new GameError('Неизвестный тип боя.');
+        const liveEco = (() => { const e = buffSum(s, now).eco; return Object.keys(e).length ? e : null; })();   // бафы к наградам (опыт/кредиты) — и в живых боях
         // живая битва (2026-11-22): общий бой всей комнаты — одинаковый у всех игроков (liveSides), свои — по хозяину p<номер>
         if (p.kind === 'cop' && p.__live) {   // групповой бой операции: энергию уже списал старт офицера (copPay)
           const L = p.__live, me = L.me | 0, LV = copSides(L), cons = LV.map.live.cons['p' + me], title = 'Операция: ' + String((L.cop && L.cop.name) || '').slice(0, 40);
           const gdmg = 30 + 9 * Math.max(...L.members.map(m => m.lvl || 1));
           s.active = { kind: 'cop', id: 'cop', title, allies: LV.allies, enemies: LV.enemies, seed: LV.seed, cons, gdmg, map: LV.map, reward: info.reward, first: false, drop: null, gain: 0, scene: info.scene, t: now,
-            live: { room: L.room, me: 'p' + me, side: 'A' } };
+            live: { room: L.room, me: 'p' + me, side: 'A' }, eco: liveEco };
           return { scene: info.scene, title, kind: 'cop', id: 'cop', allies: LV.allies, enemies: LV.enemies, seed: LV.seed, cons, gdmg, map: LV.map, live: s.active.live };
         }
         if (p.kind === 'coop' && p.__live) {   /* Битвы 2.0, этап 3: «Охрана» — групповая миссия, все игроки одной командой */
@@ -4100,7 +4119,7 @@ const Game = {
           s.energy -= 1;
           const title = MD.name, gdmg = 30 + 9 * Math.max(...L.members.map(m => m.lvl || 1)), cons = LV.map.live.cons['p' + me];
           s.active = { kind: 'coop', id: L.id, mode: L.id, title, allies: LV.allies, enemies: LV.enemies, seed: LV.seed, cons, gdmg, map: LV.map, reward: info.reward, first: false, drop: null, gain: 0, scene: info.scene, t: now,
-            live: { room: L.room, me: 'p' + me, side: 'A' } };
+            live: { room: L.room, me: 'p' + me, side: 'A' }, eco: liveEco };
           return { scene: info.scene, title, kind: 'coop', id: L.id, allies: LV.allies, enemies: LV.enemies, seed: LV.seed, cons, gdmg, map: LV.map, live: s.active.live };
         }
         if (p.kind === 'fest' && p.__live) {   // Битвы 2.0, этап 1: праздничная битва — один общий бой комнаты (festSides)
@@ -4110,7 +4129,7 @@ const Game = {
           s.energy -= 1;
           const title = (FEST[L.id] || {}).name || 'Праздничная битва', gdmg = 30 + 9 * Math.max(...L.members.map(m => m.lvl || 1)), cons = LV.map.live.cons['p' + me];
           s.active = { kind: 'fest', id: L.id, title, allies: LV.allies, enemies: LV.enemies, seed: LV.seed, cons, gdmg, map: LV.map, reward: info.reward, first: false, drop: null, gain: 0, scene: info.scene, t: now,
-            live: { room: L.room, me: 'p' + me, side }, fest: L.id, free: LV.free || null };
+            live: { room: L.room, me: 'p' + me, side }, fest: L.id, free: LV.free || null, eco: liveEco };
           return { scene: info.scene, title, kind: 'fest', id: L.id, allies: LV.allies, enemies: LV.enemies, seed: LV.seed, cons, gdmg, map: LV.map, live: s.active.live };
         }
         if (p.kind === 'pvp' && p.__live) {
@@ -4122,7 +4141,7 @@ const Game = {
           const opp = L.members.filter((m, i) => i % 2 !== me % 2).map(m => m.name).join(', ') || 'бойцы гарнизона';
           const title = (NM ? MD.name + ': ' : p.id === 'duel' ? 'Дуэль: ' : 'Стычка: ') + opp, gdmg = 30 + 9 * Math.max(...L.members.map(m => m.lvl || 1)), cons = LV.map.live.cons['p' + me];
           s.active = { kind: 'pvp', id: p.id, title, allies: LV.allies, enemies: LV.enemies, seed: LV.seed, cons, gdmg, map: LV.map, reward: info.reward, first: false, drop: null, gain: info.gain, scene: info.scene, t: now,
-            live: { room: L.room, me: 'p' + me, side }, ou: L.members.filter((m, i) => i % 2 !== me % 2 && m.uid).map(m => m.uid | 0).slice(0, 5) };
+            live: { room: L.room, me: 'p' + me, side }, ou: L.members.filter((m, i) => i % 2 !== me % 2 && m.uid).map(m => m.uid | 0).slice(0, 5), eco: liveEco };
           if (L.ch) { s.active.reward = { c: 0, s: 0, xp: 0 }; s.active.gain = 0; delete s.active.ou; s.active.title = 'Товарищеская дуэль: ' + opp; s.active.ch = 1; }   /* Битвы 2.0: вызов друга — без наград и рейтинга */
           if (NM) { s.active.mode = L.id; const mm = (L.members[me] || {}).mmr, fm = L.members.filter((m, i) => i % 2 !== me % 2 && typeof m.mmr === 'number').map(m => m.mmr);   /* потолок наград (BTL_DAY), сила соперника */
             if (typeof mm === 'number' && fm.length) s.active.mmr = { me: mm, foe: Math.round(fm.reduce((x, y) => x + y, 0) / fm.length) }; }
@@ -4296,7 +4315,7 @@ const Game = {
                 const k = modeMult(s, a); if (k > 1) { a.reward = { c: Math.round(a.reward.c * k), s: Math.round(a.reward.s * k), xp: Math.round(a.reward.xp * k) }; rw.mult = k; }
                 if (a.mode === 'cit' && a.live) {   /* рейд: награда по вкладу — доля урона вашего командира среди всех союзников */
                   const dm = {}; for (const e of b.ev) if (e.k === 'hit' && e.s) dm[e.s] = (dm[e.s] || 0) + e.v;
-                  const AL = b.f.filter(x => x.side === mySide && x.fx !== 'vip'), tot = AL.reduce((q, x) => q + (dm[x.id] || 0), 0), my = AL.filter(x => x.own === a.live.me).reduce((q, x) => q + (dm[x.id] || 0), 0);
+                  const AL = b.f.filter(x => x.side === mySide && x.fx !== 'vip'), tot = AL.reduce((q, x) => q + (dm[x.id] || 0), 0), my = AL.filter(x => x.own === a.live.me && !x.bot).reduce((q, x) => q + (dm[x.id] || 0), 0);
                   const sh = tot > 0 ? my / tot : 1 / Math.max(1, AL.length), kk = Math.round(Math.max(CIT_SHARE.min, Math.min(CIT_SHARE.max, CIT_SHARE.min + (1 - CIT_SHARE.min) * sh * AL.length)) * 100) / 100;
                   a.reward = { c: Math.round(a.reward.c * kk), s: Math.round(a.reward.s * kk), xp: Math.round(a.reward.xp * kk) }; rw.share = Math.round(sh * 100); rw.shareK = kk; } } }
             rw.c = a.reward.c; rw.s = a.reward.s; rw.xp = a.reward.xp; rw.rating = a.gain; s.rating += a.gain;

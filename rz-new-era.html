@@ -816,6 +816,14 @@ body.zg3dragging{cursor:grabbing;user-select:none}
 @media (max-height:500px) and (orientation:landscape){.zg3 .zg3r{padding:2px 5px 3px;row-gap:2px;column-gap:6px;grid-template-columns:20px minmax(0,1fr) auto !important}.zg3 .zg3r .zg3i{width:17px !important;height:17px !important}.zg3 .zg3r .n{font-size:11px !important}.zg3 .zg3r b{font-size:11.5px !important}.zg3 .zg3r .bar{height:6px !important}.zg3 .zg3rows{gap:2px;padding:2px}.zg3 .zg3h{font-size:12px}.zg3box{grid-template-columns:repeat(auto-fill,minmax(18px,1fr));gap:3px}}
 .zg3 .zg3rows{flex:none !important;align-content:start;grid-auto-rows:auto}.zg3 .zg3r{padding:3px 8px 5px;row-gap:3px}.zg3 .zg3r .n{font-size:14px !important}.zg3 .zg3r b{font-size:15px !important}.zg3 .zg3r .bar{height:9px !important}.zg3 .zg3r .zg3i{width:24px !important;height:24px !important}
 .zg3 .zg3rows{gap:2px;padding:3px}.zg3 .zg3r{padding:2px 6px 3px;row-gap:2px;column-gap:8px;grid-template-columns:24px minmax(0,1fr) auto !important}.zg3 .zg3r .n{font-size:12.5px !important;line-height:1.05}.zg3 .zg3r b{font-size:13px !important;line-height:1.05}.zg3 .zg3r .bar{height:7px !important}.zg3 .zg3r .zg3i{width:20px !important;height:20px !important}.zg3 .zg3h{font-size:15px;margin-bottom:5px}
+/* реалистичный масштаб: персонаж крупнее и левее, техника меньше и справа за ним */
+.zg3doll .zg3sk{left:38%;height:92%;max-width:52%;bottom:1%}
+.zg3doll .zg3car{left:62%;width:min(46%,420px);bottom:12%;opacity:.95}
+/* плашка техники: компактная, вплотную к колонке ботинок */
+.zg3doll{container-type:size}
+.zg3doll .zg3veh{left:auto;transform:none;right:calc(18px + min(124px, (100cqh - 41px) / 4));bottom:10px;max-width:46%;padding:3px 4px 3px 7px;gap:5px;border-radius:6px}
+.zg3doll .zg3veh .zg3i{width:14px;height:14px}.zg3doll .zg3veh small{font-size:9px}.zg3doll .zg3veh b{font-size:11.5px}.zg3doll .zg3veh .btn{padding:3px 8px;font-size:10.5px}
+@media (max-height:500px) and (orientation:landscape){.zg3doll .zg3veh{right:calc(10px + (100cqh - 12px) / 4);bottom:6px;padding:2px 3px 2px 5px}.zg3doll .zg3veh b{font-size:10px}.zg3doll .zg3veh small{display:none}}
 /* узкие экраны и короткая альбомная ориентация */
 @media (max-width:1100px){.zg3{grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr) minmax(210px,1fr);gap:7px}.zg3p{padding:7px}.zg3acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-height:500px) and (orientation:landscape){.zg3{height:calc(100dvh - 120px);min-height:240px;gap:6px}.zg3h{font-size:12px;margin-bottom:5px;padding-bottom:4px}.zg3r{padding:2px 5px}.zg3r .n{font-size:11.5px}
@@ -4448,7 +4456,7 @@ const UiCfg = {
   apply(c) {
     if (!c || typeof c !== 'object') return; UICFG.v = c.v;
     if (c.ev) { try { evCfgApply(c.ev); } catch (e) { console.warn('шкала: настройки не применились', e); } UICFG.gfx = c.ev.gfx || null; }
-    if (typeof zgCfgApply === 'function') { try { zgCfgApply(c.zg || null); } catch (e) { console.warn('Зона: настройки не применились', e); } }
+    if (typeof zgCfgApply === 'function') { try { zgCfgApply(Object.assign({}, c.zg || {}, { zc: c.zc || null })); } catch (e) { console.warn('Зона: настройки не применились', e); } }
     if (c.ban && c.ban.sets) UICFG.ban = c.ban; if (c.bg) UICFG.bg = c.bg; bgApply();
   }
 };
@@ -5327,7 +5335,7 @@ function zoneSelectView() {
       : pvp ? `<button class="zgo" data-act="zonePvp" data-id="${M.id}" ${enough ? '' : 'disabled'}><span class="zgoi">${RAD_SVG}</span>Встать в очередь<small>${price}</small></button>`
       : `<button class="zgo" data-act="zonePrep" data-id="${M.id}" ${enough ? '' : 'disabled'}><span class="zgoi">${RAD_SVG}</span>Вход в Зону<small>${!TK.open || !payOk ? price + (TK.open ? ', у вас ' + (S.nx || 0) : '') : S.energy < E ? 'нужно ' + E + ' энергии, у вас ' + S.energy : price}</small></button>`;
     const quests = M.quests.length ? `<div class="zq"><b>Задания</b>${M.quests.map(q => `<span>• ${q.name}</span>`).join('')}</div>` : '';
-    main = `${bufMsg}<section class="zhero z-${M.pal}" style="--zimg:url('assets/zone/${M.id}.jpg?v=2')">
+    main = `${bufMsg}<section class="zhero z-${M.pal}" style="--zimg:url('${typeof ZC_IMG !== 'undefined' && ZC_IMG['zone_' + M.id] || 'assets/zone/' + M.id + '.jpg?v=2'}')">
         <div class="zhtop"><h1>ЗОНА</h1></div>
         <p class="zent">Вход в Зону <b>без энергии</b></p>${zTimerHtml(TK)}
         <div class="zhinfo">${tag(M)}<h2>${M.name}</h2><p>${M.text}</p></div>

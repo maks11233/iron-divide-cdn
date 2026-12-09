@@ -206,6 +206,8 @@ function zgCfgApply(c) {
   const into = (dst, src) => { for (const k in src) dst[k] = src[k]; };
   into(ZG, D.ZG); for (const k in ZGI) into(ZGI[k], D.ZGI[k]); for (const k in ZGV) into(ZGV[k], D.ZGV[k]); for (const k in ZGM) into(ZGM[k], D.ZGM[k]); for (const k in ZGR) into(ZGR[k], D.ZGR[k]); into(ZGDROP, D.ZGDROP);
   zgSetZmShare(ZG_ZM0);
+  for (const k in ZGI) if (ZGI[k].add) delete ZGI[k]; for (const k in ZGV) if (ZGV[k].add) delete ZGV[k];   // добавленное из админки — заново ниже
+  zgUpgSlot(); zcApply(c && c.zc);
   if (!c || typeof c !== 'object') return;
   for (const k in c.items || {}) { const I = ZGI[k], o = c.items[k]; if (!I || !o) continue;
     if (num(o.price, 0, 1e8)) I.price = o.price; if (num(o.lvl, 1, 100)) I.lvl = o.lvl; if (I.slot === 'pack') { if (num(o.n, 1, 40)) I.n = o.n; if (num(o.r, 0, 20)) I.r = o.r; }
@@ -225,8 +227,46 @@ function zgCfgApply(c) {
 }
 function zgSetZmShare(p) { const L = ZONE_CFG.loot, z = L.find(x => x[0] === 'zm'), m = L.find(x => x[0] === 'mat'); if (!z || !m) return; const tot = z[1] + m[1]; z[1] = Math.min(tot, p); m[1] = tot - z[1]; }
 
-/* один слот «Улучшение» (2026-12-09): противогаз, детектор, ПНВ и аксессуар ставятся в него; kind — прежний вид предмета */
-for (const k in ZGI) if (['mask', 'det', 'acc', 'nvg'].includes(ZGI[k].slot)) { ZGI[k].kind = ZGI[k].slot; ZGI[k].slot = 'nvg'; }
+/* один слот «Улучшение» (2026-12-09): противогаз, детектор, ПНВ и аксессуар ставятся в него; kind — прежний вид предмета.
+   Вызывается и после сброса настроек в zgCfgApply (стандартные значения ZG_DEF сняты до переноса). */
+function zgUpgSlot() { for (const k in ZGI) if (['mask', 'det', 'acc', 'nvg'].includes(ZGI[k].slot)) { ZGI[k].kind = ZGI[k].kind || ZGI[k].slot; ZGI[k].slot = 'nvg'; } }
+zgUpgSlot();
+/* ---------- контент из админки (2026-12-09): новая экипировка и техника Зоны, свои картинки и фоны ----------
+   c.zc = { items: { zx_*: {...} }, veh: { zvx_*: {...} }, art: { bg_zone, bg_garage, zone: { <id карты>: путь } } }.
+   Сервер (server/src/uicfg.js) проверяет поля и пределы; здесь — второй фильтр: только известные поля и числа в пределах.
+   Добавленное не удаляется (у игроков могут быть вещи) — «off»: снято с продажи. */
+const ZC_SLOTS = ['head', 'body', 'legs', 'boots', 'pack', 'camo', 'nvg'], ZC_KIND = ['nvg', 'mask', 'det', 'acc'], ZC_GRP = ['soft', 'armor', 'dev'];
+const ZC_IMG = {};   // ключ → путь картинки (assets/…) — для предметов, техники и фонов
+const zcPath = p => typeof p === 'string' && /^assets\/[\w\/.-]+\.(webp|png|jpe?g)$/i.test(p) && !p.split('/').some(x => x === '..' || x.startsWith('.')) ? p : null;
+const zcStr = (v, max) => typeof v === 'string' ? v.replace(/[<>\r\n\t]/g, ' ').trim().slice(0, max) : '';
+function zcApply(zc) {
+  const num = (v, lo, hi, d) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : d;
+  for (const k in ZC_IMG) delete ZC_IMG[k];
+  if (!zc || typeof zc !== 'object') return;
+  for (const k in zc.items || {}) { const o = zc.items[k]; if (!/^zx_[a-z0-9_]{1,20}$/.test(k) || !o || ZGI[k]) continue;
+    const slot = ZC_SLOTS.includes(o.slot) ? o.slot : null, name = zcStr(o.name, 48); if (!slot || !name) continue;
+    const st = {}; for (const s in o.st || {}) if (ZG.stat[s]) { const v = num(o.st[s], -100, 100, 0); if (v) st[s] = v; }
+    const I = { slot, name, grp: ZC_GRP.includes(o.grp) ? o.grp : 'soft', lvl: num(o.lvl, 1, 100, 1), price: o.off ? 0 : num(o.price, 0, 1e8, 0), st, text: zcStr(o.text, 160), add: 1 };
+    if (slot === 'nvg') I.kind = ZC_KIND.includes(o.kind) ? o.kind : 'nvg';
+    if (slot === 'pack') { I.n = num(o.n, 1, 40, 7); I.r = num(o.r, 0, 20, 3); }
+    if (slot === 'camo') I.camo = ['forest', 'desert', 'winter', 'urban', 'uni'].includes(o.camo) ? o.camo : 'uni';
+    if (o.set && ZGSET[o.set]) I.set = o.set;
+    ZGI[k] = I; const im = zcPath(o.img); if (im) ZC_IMG[k] = im; }
+  for (const k in zc.veh || {}) { const o = zc.veh[k]; if (!/^zvx_[a-z0-9_]{1,20}$/.test(k) || !o || ZGV[k]) continue;
+    const name = zcStr(o.name, 48); if (!name) continue;
+    const V = { name, cls: zcStr(o.cls, 40) || 'Техника', text: zcStr(o.text, 160), n: num(o.n, 0, 20, 2), r: num(o.r, 0, 10, 1), spd: num(o.spd, -30, 60, 10), st: num(o.st, -60, 30, -10),
+      load: num(o.load, 0, 60, 0), prot: num(o.prot, 0, 20, 0), fuel: num(o.fuel, 0.01, 2, 0.2), tank: num(o.tank, 10, 400, 60), dur: num(o.dur, 20, 1000, 120), lvl: num(o.lvl, 1, 100, 1),
+      price: o.off ? 0 : num(o.price, 0, 1e9, 0), nx: o.off ? 0 : num(o.nx, 0, 1e6, 0), flk: 0, add: 1 };
+    if (num(o.winter, 0, 80, 0)) V.winter = o.winter;
+    if (o.track) V.track = 1; else V.wheel = 1;
+    if (!V.price && !V.nx) V.craft = 1;   // не продаётся — как сборная (в магазине «нет в продаже»)
+    ZGV[k] = V; const im = zcPath(o.img); if (im) ZC_IMG[k] = im; }
+  const A = zc.art || {};
+  for (const k of ['bg_zone', 'bg_garage']) { const im = zcPath(A[k]); if (im) ZC_IMG[k] = im; }
+  for (const id in A.zone || {}) { const im = zcPath(A.zone[id]); if (im && /^[a-z0-9_]{1,24}$/.test(id)) ZC_IMG['zone_' + id] = im; }
+  for (const k in A.img || {}) { const im = zcPath(A.img[k]); if (im && (ZGI[k] || ZGV[k])) ZC_IMG[k] = im; }   // своя картинка стандартному предмету/технике
+}
+
 /* ---------- состояние игрока ---------- */
 const zgQ = q => ZG.q[Math.max(0, Math.min(4, q | 0))];
 function zgOf(s) {

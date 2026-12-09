@@ -27,7 +27,7 @@ const zg3i = (k, cls) => `<svg class="zg3i${cls ? ' ' + cls : ''}" viewBox="0 0 
 const zgFree0 = () => !(S.zone && S.zone.state !== 'done');
 const zgRom = q => ['I', 'II', 'III', 'IV', 'V'][q | 0];
 const zgDur = ms => ms >= 3600000 ? (Math.round(ms / 360000) / 10) + ' ч' : Math.round(ms / 60000) + ' мин';
-const zgBg = k => ZG_ART.has(k) ? ` style="--bg:url('assets/zone2/${k}.webp?v=${typeof ZG_ART_V !== 'undefined' ? ZG_ART_V : 1}')"` : '';
+const zgBg = k => typeof ZC_IMG !== 'undefined' && ZC_IMG[k] ? ` style="--bg:url('${ZC_IMG[k]}')"` : ZG_ART.has(k) ? ` style="--bg:url('assets/zone2/${k}.webp?v=${typeof ZG_ART_V !== 'undefined' ? ZG_ART_V : 1}')"` : '';
 const zgVehImg = k => zgPic(k, 'veh');
 
 /* ---------- полоска характеристики ---------- */

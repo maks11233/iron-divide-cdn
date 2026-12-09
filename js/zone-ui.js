@@ -20,6 +20,7 @@ const ZG_SVG = {
 };
 const zgSvg = (k, cls) => `<svg class="zgsv${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ZG_SVG[k] || ZG_SVG.mat}</svg>`;
 function zgPic(key, fb) {   // fb — ключ временного значка
+  if (typeof ZC_IMG !== 'undefined' && ZC_IMG[key]) return `<img src="${ZC_IMG[key]}" alt="" draggable="false" loading="lazy">`;   // своя картинка из админки
   if (ZG_ART.has(key)) return `<img src="assets/zone2/${key}.webp${typeof ZG_ART_V !== 'undefined' ? '?v=' + ZG_ART_V : ''}" alt="" draggable="false" loading="lazy">`;
   if (ZGM[key] && !fb) return `<span class="zgemo" title="временный значок">${ZGM[key].ico}</span>`;
   return zgSvg(fb || 'mat', 'tmp');

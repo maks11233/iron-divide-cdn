@@ -99,7 +99,7 @@ function rtRow(x, cat) {
   const sc = cat === 'pvp' || cat === 'team';
   return `<div class="rtr${x.me ? ' me' : ''}${x.place <= 3 ? ' top' : ''}" role="button" tabindex="0" data-act="rtPl" data-uid="${x.uid}">
     ${rtMedal(x.place)}<span class="rtlg">${rtFace(x, 30)}</span>
-    <span class="rtnm"><b>${x.league ? rtBadge(x.league, 18) + ' ' : ''}${esc(x.name)}</b><small>ур. ${x.lvl}${x.tag ? ' · [' + esc(x.tag) + ']' : ''} · ${rtFacImg(x.fac, 14)} ${RT_FAC[x.fac] || ''}${x.online ? ' · <i class="rton">в сети</i>' : ''}</small></span>
+    <span class="rtnm"><b>${x.league ? rtBadge(x.league, 18) + ' ' : ''}${typeof nickH === 'function' ? nickH(x.name, x.sup) : esc(x.name)}</b><small>ур. ${x.lvl}${x.tag ? ' · [' + esc(x.tag) + ']' : ''} · ${rtFacImg(x.fac, 14)} ${RT_FAC[x.fac] || ''}${x.online ? ' · <i class="rton">в сети</i>' : ''}</small></span>
     ${cat === 'total' && x.parts ? `<span class="rtst"><small>PvP ${fmt((x.parts.pvp || 0) + (x.parts.team || 0))} · PvE ${fmt(x.parts.pve || 0)}</small><small>активность ${fmt(x.parts.act || 0)}</small></span>` : sc ? `<span class="rtst"><small>${x.cal ? 'квалификация' : esc(x.league ? x.league.name : '')}</small><small>${x.wins}/${x.games} · ${x.wr}%</small></span>` : `<span class="rtst"><small>${cat === 'act' ? 'действий' : cat === 'pve' ? 'улучшений' : 'боёв'}</small><small>${fmt(cat === 'pve' ? x.wins || 0 : x.games || 0)}</small></span>`}
     <span class="rtrp"><b>${x.cal ? '—' : fmt(x.rp)}</b><small>${sc ? 'RP' : 'очков'}</small></span></div>`;
 }

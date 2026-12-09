@@ -212,7 +212,7 @@ function zgCargoIco(c) {
 function zgTraderPop(Z) {
   const T = Z.trader; if (!T || zoneNow() > T.until || Z.cell[0] !== T.x || Z.cell[1] !== T.y) return '';
   return `<div class="zpop"><div class="zpopb zgtrade"><h3>🧥 Тайный торговец</h3><p class="muted" style="font-size:12.5px">«Свои люди, свои цены». Уйдёт через <b data-until="${T.until}"></b> — или как только вы двинетесь дальше.</p>
-    <div class="zgoffers">${T.offers.map((o, i) => `<div class="zgoff${o.left ? '' : ' sold'}"><span class="zgoi">${zgPic(o.k)}</span><b>${esc(ZGM[o.k].n)} ×${o.n}</b><small>${o.left ? 'осталось ' + o.left : 'продано'}</small><button class="btn ${o.left ? 'hot' : 'dim'} sm" data-act="zgTrade" data-id="${i}" ${o.left && S.credits >= o.price ? '' : 'disabled'}>${fmt(o.price)} кр</button></div>`).join('')}</div>
+    <div class="zgoffers">${T.offers.map((o, i) => `<div class="zgoff${o.left ? '' : ' sold'}"><span class="zgoi">${zgPic(o.k)}</span><b>${esc(ZGM[o.k].n)} ×${o.n}</b><small>${o.left ? 'осталось ' + o.left : 'продано'}</small><button class="btn ${o.left ? 'hot' : 'dim'} sm" data-act="zgTrade" data-id="${i}" ${o.left && invCount(S, 'pr_shard') >= zpPs(o.price) ? '' : 'disabled'}>${zpPs(o.price)} Р-оск.</button></div>`).join('')}</div>
     <button class="btn dim full" data-act="zgTraderOff">Уйти</button></div></div>`;
 }
 let zgTraderHide = '';
@@ -270,7 +270,7 @@ const ZG_H = {
   zgBuy: async d => { const r = await doAct('zoneGearBuy', { key: d.id }); if (r) { toast('Куплено: ' + ZGI[d.id].name); zgSel = r.id; } },
   zgEquip: async d => { const r = await doAct('zoneGearEquip', { id: d.id }); if (r) toast('Надето.'); },
   zgOff: d => doAct('zoneGearOff', { slot: d.id }),
-  zgSell: async d => { armed = null; const r = await doAct('zoneGearSell', { id: d.id }); if (r) { toast('Продано: +' + r.credits + ' кр'); zgSel = null; } },
+  zgSell: async d => { armed = null; const r = await doAct('zoneGearSell', { id: d.id }); if (r) { toast('Продано: +' + (r.ps || 0) + ' Р-оск.'); zgSel = null; } },
   zgVehBuy: async d => { const r = await doAct('zoneVehBuy', { key: d.id, cur: d.cur || 'c' }); if (r) toast('Новый транспорт: ' + ZGV[d.id].name); },
   zgVehSet: d => doAct('zoneVehSet', { id: d.id || null }),
   zgRepair: async d => { const r = await doAct('zoneVehRepair', { id: d.id }); if (r) toast('Транспорт отремонтирован.'); },
@@ -282,6 +282,6 @@ const ZG_H = {
   zgSplit: async d => { const n = Math.trunc(+(($('#zgsplitn') || {}).value) || 1); const r = await doAct('zoneSplit', { id: d.id, n }); if (r) zgSplitId = r.id; },
   zgMergeAll: async d => { const Z = S.zone, a = Z.cargo.find(c => c.id === d.id); if (!a) return; const b = Z.cargo.find(c => c !== a && zgItemKey(c) === zgItemKey(a) && c.n < zgStackOf(c)); if (b) { await doAct('zoneMerge', { a: a.id, b: b.id }); zgSplitId = null; } },
   zgUseC: async d => { const r = await doAct('zoneUseC', { id: d.id }); if (r && r.msg) toast(r.msg); zgSplitId = null; },
-  zgTrade: async d => { const r = await doAct('zoneTrade', { i: +d.id }); if (r) toast('Куплено за ' + r.cost + ' кр.'); },
+  zgTrade: async d => { const r = await doAct('zoneTrade', { i: +d.id }); if (r) toast('Куплено за ' + r.cost + ' Р-оск.'); },
   zgTraderOff: () => { zgTraderHide = S.zone && S.zone.trader ? S.zone.id + ':' + S.zone.trader.until : ''; render(); }
 };

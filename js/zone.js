@@ -798,8 +798,8 @@ function zoneCp(s, p, now) {
   const how = String(p.how || ''), O = zCpOffer(s, run, cp);
   if (how === 'leave') { zCpBack(run, cp, now, 'вы отошли.'); return { how }; }
   if (how === 'bribe') {
-    if (s.credits < O.bribe) throw new GameError('Охрана хочет ' + O.bribe + ' кредитов, а у вас ' + s.credits + '.');
-    s.credits -= O.bribe; zCpPass(run, M, cp, now, 'охрана взяла ' + O.bribe + ' кредитов и отвернулась.'); return { how, ok: true, cost: O.bribe };
+    const ps = zpPs(O.bribe); if (zpHaveS(s) < ps) throw new GameError('Охрана хочет ' + ps + ' Р-осколков, а у вас ' + zpHaveS(s) + '.');
+    zpPay(s, ps); zCpPass(run, M, cp, now, 'охрана взяла ' + ps + ' Р-осколков и отвернулась.'); return { how, ok: true, cost: ps };
   }
   if (how === 'sneak') {
     if (!zInf(run) && run.supplies < O.sneakCost) throw new GameError('Не хватает снабжения (нужно ' + O.sneakCost + ').');
@@ -916,8 +916,7 @@ function zoneBuy(s, p) {
   if (s.zone && s.zone.state !== 'done') throw new GameError('Снаряжение Зоны покупают до входа.');
   const n = Math.max(1, Math.min(10, p.n | 0)); s.zc = s.zc || {};
   const have = s.zc[k] || 0; if (have + n > d.max) throw new GameError('Больше ' + d.max + ' шт. «' + d.name + '» не унести.');
-  const cost = zcPrice(k, s.fighters[0].lvl) * n; if (s.credits < cost) throw new GameError('Не хватает кредитов (нужно ' + cost + ').');
-  s.credits -= cost; s.zc[k] = have + n; return { n, cost };
+  const cost = zpPs(zcPrice(k, s.fighters[0].lvl)) * n; zpPay(s, cost); s.zc[k] = have + n; return { n, cost };   // Р-осколки
 }
 function zoneUse(s, p, now) {
   const run = s.zone, M = ZONE_MAPS[run.map], k = String(p.key || ''), d = ZCONS[k];
@@ -996,6 +995,7 @@ function zoneEnd(s, now, how) {
   if (typeof zgRunEnd === 'function') zgRunEnd(s, run, ok, R);   /* Зона 2.0 */
   R.spark += run.spark;
   if (run.pr) R.ps = prAdd(s, 'ps', ok ? run.pr : Math.floor(run.pr / 2));   // «Состав Р»: при неудаче — половина
+  if (ok && typeof ZP !== 'undefined') R.ps = (R.ps || 0) + prAdd(s, 'ps', ZP.extract);   // Зона за Р: за удачную эвакуацию — осколки
   if (M.ny && R.spark) addItems(s, 'ny_spark', R.spark);   // искры праздника — предметом в рюкзак (продаются за снежинки)
   s.credits += R.credits;
   // опыт за поход: за бои и выполненные задания

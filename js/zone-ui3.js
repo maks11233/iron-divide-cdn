@@ -74,7 +74,7 @@ function zg3Slot(G, sl) {
 function zg3Doll(G, K) {
   const f = S.fighters[0], L = typeof lookOf === 'function' ? lookOf(f) : {}, sk = typeof wardSk === 'function' ? wardSk(L.ws && WARD.skin[L.ws] ? L.ws : 'base', L.cimg || 'crown_m') : '';
   const w = f.eq && f.eq.weapon && ITEMS[f.eq.weapon.key] ? f.eq.weapon.key : null, V = K.veh;
-  const wpn = `<div class="zg3wpn${w ? ' r' + ITEMS[w].tier : ''}"${w ? (typeof itemTip === 'function' ? tipAttr(itemTip(w, f.eq.weapon.plus || 0) + '<br><small>Оружие командира — меняется в основном рюкзаке</small>') : '') : ' title="Оружие командира — в основном рюкзаке"'}>${w ? weaponIconH(w) : (typeof slotSil === 'function' ? slotSil('weapon') : '<span class="muted">Оружие</span>')}<small>Оружие</small></div>`;
+  const wpn = `<div class="zg3wpn${w ? ' r' + ITEMS[w].tier : ''}"${w ? (typeof itemTip === 'function' ? tipAttr(itemTip(w, f.eq.weapon.plus || 0) + '<br><small>Оружие командира: ✕ — снять в основной рюкзак, надеть — из основного рюкзака</small>') : '') : ' title="Оружие командира — в основном рюкзаке"'}>${w ? '<button class="zg3wx" data-act="unequip" data-slot="weapon" data-fid="' + f.id + '" aria-label="Снять оружие" title="Снять в основной рюкзак">✕</button>' : ''}${w ? weaponIconH(w) : (typeof slotSil === 'function' ? slotSil('weapon') : '<span class="muted">Оружие</span>')}<small>Оружие</small></div>`;
   return `<div class="zg3doll"${zgBg('bg_zone')}>
     ${V ? `<div class="zg3car">${zgVehImg(V.k)}</div>` : ''}
     ${sk ? `<img class="zg3sk" src="${sk}" alt="" draggable="false">` : ''}

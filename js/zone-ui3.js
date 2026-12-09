@@ -33,7 +33,7 @@ const zgVehImg = k => zgPic(k, 'veh');
 /* ---------- полоска характеристики ---------- */
 function zg3Row(ico, name, val, frac, tip, neg) {
   const p = Math.max(0, Math.min(1, frac || 0));
-  return `<div class="zg3r${neg ? ' neg' : ''}"${tip ? zgTipA(tip) : ''}>${zg3i(ico)}<span class="n">${name}</span><b>${val}</b><i class="bar"><i style="width:${Math.round(p * 100)}%"></i></i></div>`;
+  return `<div class="zg3r k-${ico}${neg ? ' neg' : ''}"${tip ? zgTipA(tip) : ''}>${zg3i(ico)}<span class="n">${name}</span><b>${val}</b><i class="bar"><i style="width:${Math.round(p * 100)}%"></i></i></div>`;
 }
 /* итог снаряжения: левая колонка рюкзака */
 function zg3Stats(K) {
@@ -42,33 +42,31 @@ function zg3Stats(K) {
   const stl = Math.round((st.stealth || 0) + (K.camo ? K.camo.st : 0) + (V ? V.st : 0));
   const prot = Math.min(ZG.stat.prot.cap, (st.prot || 0) + (on ? V.prot || 0 : 0)), load = Math.min(ZG.stat.load.cap, (st.load || 0) + (on ? V.load : 0));
   const n = K.n + (V ? V.n : 0), r = K.r + (V ? V.r : 0);
-  const per = Math.round(ZG.over.per * (1 - load / 100) * 10) / 10, mul = 1 - spd / 100;
+  const per = Math.round(ZG.over.per * (1 - load / 100) * 10) / 10;
   const pct = x => (x > 0 ? '+' : '') + x + '%';
   let segs = ''; for (let i = 0; i < n; i++) segs += '<i class="g"></i>'; for (let i = 0; i < r; i++) segs += '<i class="r"></i>';
-  const route = [0, 1, 2, 3].filter(k => k <= r).map(k => { const m = mul * (1 + Math.min(ZG.over.max, per * k) / 100); return `<span${k ? ' class="r"' : ''}><small>${k ? k + ' красн.' : 'без перегр.'}</small><b>×${m.toFixed(2)}</b></span>`; }).join('');
   return `<div class="zg3h">${zg3i('kit')}Параметры</div>
     <div class="zg3rows">
+      ${zg3Row('prot', 'Защита', prot + '%', prot / ZG.stat.prot.cap, 'Враги в боях Зоны слабее. Предел ' + ZG.stat.prot.cap + '%. Вне Зоны не действует.')}
       ${zg3Row('spd', 'Скорость', pct(spd), (spd + 30) / (ZG.spdMax + 30), 'Скорость по Зоне: снаряжение' + (V ? ' и техника' : '') + '. Предел +' + ZG.spdMax + '%.', spd < 0)}
       ${zg3Row('stealth', 'Скрытность', stl, stl / 80, 'С маскхалатом на подходящей местности. Патрули чаще проходят мимо, засады реже. Перегрузка и шумная техника снижают.', stl < 0)}
-      ${zg3Row('prot', 'Защита', prot + '%', prot / ZG.stat.prot.cap, 'Враги в боях Зоны слабее. Предел ' + ZG.stat.prot.cap + '%. Вне Зоны не действует.')}
       ${zg3Row('anom', 'Защита от аномалий', (st.anom || 0) + '%', (st.anom || 0) / ZG.stat.anom.cap, 'Аномалии и растяжки ранят меньше. Предел ' + ZG.stat.anom.cap + '%.')}
       ${zg3Row('chem', 'Химзащита', (st.chem || 0) + '%', (st.chem || 0) / ZG.stat.chem.cap, 'Радиация, газ, выбросы. Предел ' + ZG.stat.chem.cap + '%.')}
-      ${zg3Row('cache', 'Тайники', (st.cache || 0) + '%', (st.cache || 0) / ZG.stat.cache.cap, 'Шанс заметить тайник и заброшенный склад.')}
-      ${zg3Row('search', 'Поиск', (st.search || 0) + '%', (st.search || 0) / ZG.stat.search.cap, 'Обыск быстрее, шанс найти ещё вещь.')}
-      ${zg3Row('det', 'Детектор', (st.det || 0) + ' кл.', (st.det || 0) / ZG.stat.det.cap, 'Показывает ловушки вокруг отряда.')}
-      ${zg3Row('vis', 'Обзор', '+' + (st.vis || 0) + ' кл.', (st.vis || 0) / ZG.stat.vis.cap, 'ПНВ: видно дальше.')}
       ${zg3Row('load', 'Разгрузка', load + '%', load / ZG.stat.load.cap, 'Насколько меньше штраф перегрузки. Предел ' + ZG.stat.load.cap + '%.')}
     </div>
-    <div class="zg3cap"${zgTipA('<b>Вместимость</b><br>Обычные слоты не замедляют. Каждый занятый <span style="color:#ff6a4a">красный</span> — +' + per + '% ко времени шага (с учётом разгрузки) и −' + ZG.over.redStealth + ' скрытности.' + (V ? '<br>Из них техника: ' + V.n + ' + ' + V.r : ''))}>
-      <div class="zg3caph">${zg3i('slots')}<span>Вместимость</span><b>${n}<em>+${r}</em></b></div><div class="zg3seg">${segs}</div>
-      <small><i class="g"></i> обычные ${n} · <i class="r"></i> перегрузочные ${r}</small></div>
-    <div class="zg3route"${zgTipA('Время перехода по маршруту относительно пешего шага без снаряжения: скорость и перегрузка. Чем больше красных слотов занято — тем дольше путь.')}><small>Время маршрута</small><div>${route}</div></div>
+    <div class="zg3chips">${[['vis', 'Обзор', '+' + (st.vis || 0) + ' кл.', 'ПНВ: видно дальше.'], ['cache', 'Тайники', (st.cache || 0) + '%', 'Шанс заметить тайник и заброшенный склад.'], ['search', 'Поиск', (st.search || 0) + '%', 'Обыск быстрее, шанс найти ещё вещь.'], ['det', 'Детектор', (st.det || 0) + ' кл.', 'Показывает ловушки вокруг отряда.']].map(([k, n, v, tip]) => `<span class="zg3chip"${zgTipA(tip)}>${zg3i(k)}<span>${n}</span><b>${v}</b></span>`).join('')}</div>
+    <div class="zg3load"${zgTipA('Обычные слоты не замедляют. Каждый занятый <span style="color:#ff6a4a">красный</span> слот — +' + per + '% ко времени шага (с учётом разгрузки) и −' + ZG.over.redStealth + ' скрытности.' + (V ? '<br>Из них техника: ' + V.n + ' + ' + V.r : ''))}>
+      <div class="h">${zg3i('slots')}<span>Нагрузка</span><b>${n} + ${r}</b></div>
+      <div class="sg">${segs}</div>
+      <div class="lg"><span><i class="g"></i>Обычные слоты: ${n}</span><span><i class="r"></i>Перегрузочные: ${r}</span></div>
+      <div class="ov">Перегрузка: <b>+${per}%</b> ко времени пути за каждый красный слот</div>
+    </div>
     ${K.sets.length ? `<div class="zgsets">${K.sets.map(x => `<span class="zgset${x.full ? ' full' : ''}"${zgTipA('<b>«' + ZGSET[x.id].n + '»</b> — ' + ZGSET[x.id].text + '<br>2 части: ' + zgSetB(ZGSET[x.id].b2) + '<br>4 части: ' + zgSetB(ZGSET[x.id].b4))}>«${ZGSET[x.id].n}» ${x.n}/4</span>`).join('')}</div>` : ''}`;
 }
 
 /* ---------- РЮКЗАК ---------- */
 let zgRt = 'store', zgStoreF = 'all', zgStoreSort = 'slot', zgCtx = null;
-const ZG_DOLL = { l: ['nvg', 'mask', 'camo', 'pack'], r: ['head', 'body', 'legs', 'boots', 'det', 'acc'] };
+const ZG_DOLL = { l: ['nvg', 'camo', 'pack'], r: ['head', 'body', 'legs', 'boots'], x: [] };
 function zg3Slot(G, sl) {
   const it = zgItem(G, G.eq[sl]);
   return `<div class="zg3sl s-${sl}${it ? ' on' : ''}" data-zgdrop="slot:${sl}" data-zgi="${it ? it.id : ''}" style="--qc:${it ? zgQc(it.q) : '#3d372d'}"${it ? zgTipA(zgItemTip(it)) : ` title="${ZG.slotN[sl]} — пусто: перетащите сюда предмет"`}>${it ? zgPic(it.k, sl) : zgSvg(sl, 'empty')}<small>${ZG.slotN[sl]}</small>${it && it.q ? `<i class="qb">${zgRom(it.q)}</i>` : ''}</div>`;
@@ -128,9 +126,9 @@ function zg3Kits(G) {
 function zgPackView() {
   const G = zgOf(S), K = zgKit(S), free = zgFree0();
   return `<div class="zg3 pack">
-    <section class="zg3p zg3left">${zg3Stats(K)}<div class="zg3h sm">Комплекты</div>${zg3Kits(G)}</section>
+    <section class="zg3p zg3left">${zg3Stats(K)}</section>
     <section class="zg3p zg3mid">${zg3Doll(G, K)}${free ? '' : '<p class="zg3lock">Идёт поход — снаряжение менять нельзя.</p>'}</section>
-    <section class="zg3p zg3rgt"${zgRt === 'store' ? ' data-zgdrop="store"' : ''}>${zg3Right(G)}</section>${zg3CtxHtml(G)}
+    <section class="zg3p zg3rgt"${zgRt === 'store' ? ' data-zgdrop="store"' : ''}>${zg3Right(G)}<div class="zg3h sm">Комплекты</div>${zg3Kits(G)}</section>${zg3CtxHtml(G)}
   </div>`;
 }
 /* меню предмета */
@@ -187,34 +185,31 @@ function zgVehView() {
   const miss = Math.ceil(VS.dur - v.dur), rcr = Math.round(miss * ZG.veh.repairCr), rme = Math.ceil(miss * ZG.veh.repairMech);
   const need = Math.max(0, VS.tank - v.fuel), fbuy = Math.max(0, need - (G.fuel || 0)), fcost = Math.round(fbuy * ZG.fuel.price / ZG.fuel.can);
   const i0 = own.indexOf(v), prev = own.length > 1 ? own[(i0 - 1 + own.length) % own.length].id : '', next = own.length > 1 ? own[(i0 + 1) % own.length].id : '';
-  const mods = ZVM_KEYS.map(m => { const q = zgModL(v, m); return `<button class="zg3mod${zgModSel === m ? ' sel' : ''}" data-act="zg3Mod" data-id="${m}" style="--qc:${zgQc(q)}"${zgTipA('<b>' + ZVM[m].n + '</b> · ' + ZG.q[q].n.toLowerCase() + '<br>' + ZVM[m].text)}>${zgPic('zv_' + m, 'veh')}<i class="qb">${zgRom(q)}</i><small>${ZVM[m].n}</small></button>`; }).join('');
+  const mods = ZVM_KEYS.map(m => { const q = zgModL(v, m); return `<button class="zg3mod${zgModSel === m ? ' sel' : ''}" data-act="zg3Mod" data-id="${m}" style="--qc:${zgQc(q)}"${zgTipA('<b>' + ZVM[m].n + '</b> · ' + ZG.q[q].n.toLowerCase() + '<br>' + ZVM[m].text)}><span class="sq">${zgPic('zv_' + m, 'veh')}</span><small>${ZVM[m].n}</small></button>`; }).join('');
   let modPop = '';
   if (zgModSel && ZVM[zgModSel]) { const m = zgModSel, q = zgModL(v, m), C = zgModCost(v, m), nx = C ? zgVehStats(Object.assign({}, v, { mods: Object.assign({}, v.mods, { [m]: C.to }) })) : null;
     const diff = nx ? ['spd', 'winter', 'prot', 'st', 'load', 'fuel', 'tank', 'dur', 'n', 'r', 'hard', 'cache', 'search', 'det'].filter(k => nx[k] !== VS[k]).map(k => { const d = Math.round((nx[k] - VS[k]) * 100) / 100, good = k === 'fuel' ? d < 0 : d > 0;
       return `<span class="${good ? 'up' : 'dn'}">${{ spd: 'Скорость', winter: 'Зимой', prot: 'Защита', st: 'Скрытность', load: 'Разгрузка', fuel: 'Расход', tank: 'Бак', dur: 'Прочность', n: 'Обычные слоты', r: 'Красные слоты', hard: 'Бездорожье', cache: 'Тайники', search: 'Поиск', det: 'Детектор' }[k]} ${d > 0 ? '+' : ''}${d}</span>`; }).join('') : '';
     modPop = `<div class="zg3modi" style="--qc:${zgQc(q)}"><div class="h"><b>${ZVM[m].n}</b> <span style="color:${zgQc(q)}">${ZG.q[q].n}</span>${C ? ` → <span style="color:${zgQc(C.to)}">${ZG.q[C.to].n}</span>` : ' · максимум'}</div><div class="d">${diff || `<span class="muted">${esc(ZVM[m].text)}</span>`}</div>${C ? `<button class="btn sm hot" data-act="zgTab" data-id="work" data-sel="m:${v.id}:${m}">${zgDur(C.ms)} →</button>` : ''}</div>`; }
+  const bSel = sel ? `<button class="btn sm ok" data-act="zgVehSet" data-id="" ${free ? '' : 'disabled'} title="Нажмите, чтобы идти пешком">✓ Выбрана</button>` : `<button class="btn sm hot" data-act="zgVehSet" data-id="${v.id}" ${free && !busy ? '' : 'disabled'}>${busy ? 'В мастерской' : 'Выбрать'}</button>`;
+  const bMod = `<button class="btn sm hot2" data-act="zgTab" data-id="work" data-sel="m:${v.id}:${zgModSel || (ZVM_KEYS.find(m => zgModL(v, m) < 4) || 'eng')}">${zg3i('kit')}Модернизация</button>`;
+  const bFuel = `<button class="btn sm" data-act="zg3Fuel" data-id="${v.id}" ${free && !busy && need > 0.01 && S.credits >= fcost ? '' : 'disabled'}${zgTipA('Сначала из резерва канистр (' + Math.floor(G.fuel) + ' л), недостающее — покупка: ' + ZG.fuel.price + ' кр за ' + ZG.fuel.can + ' л.')}>Заправить<small>${need <= 0.01 ? 'полный' : fcost ? fmt(fcost) + ' кр' : 'из резерва'}</small></button>`;
+  const bRep = `<button class="btn sm" data-act="zgRepair" data-id="${v.id}" ${free && !busy && miss > 0 && S.credits >= rcr && (G.mat.zm_mech || 0) >= rme ? '' : 'disabled'}>Ремонт<small>${miss > 0 ? fmt(rcr) + ' кр · ' + rme + ' мех.' : 'исправна'}</small></button>`;
   const mid = `<div class="zg3stage"${zgBg('bg_garage')}>
-      <div class="zg3vhead"><span class="zg3emb">${zgPic('ic_garage', 'veh')}</span><span class="t"><b>${esc(V.name)}</b><small>${esc(V.text)}</small></span>
-      <span class="zg3rank" style="--rc:${zgQc(rk - 1)}"${zgTipA('Ранг техники растёт с уровнями модулей (сумма уровней всех 7 модулей).')}><b>${zgRom(rk - 1)}</b><small>Ранг техники</small></span></div>
+      <div class="zg3vhead"><span class="zg3emb">${zgPic('ic_garage', 'veh')}</span><span class="t"><b>${esc(short(V.name))}</b><small>${esc(V.cls)} · ${esc(V.text)}</small></span>
+      <span class="zg3hb">${bSel}${bMod}</span><span class="zg3rank" style="--rc:${zgQc(rk - 1)}"${zgTipA('Ранг техники растёт с уровнями модулей (сумма уровней всех 7 модулей).')}><b>${zgRom(rk - 1)}</b><small>Ранг техники</small></span></div>
       ${busy ? '<i class="zg3busy">в мастерской</i>' : ''}
       <div class="zg3big">${zgVehImg(v.k)}</div>
       ${prev ? `<button class="zg3arr l" data-act="zg3Gar" data-id="${prev}" aria-label="Предыдущая">‹</button><button class="zg3arr r" data-act="zg3Gar" data-id="${next}" aria-label="Следующая">›</button>` : ''}
       ${modPop}
-      <div class="zg3bars"><span${zgTipA('Прочность')}>${zg3i('dur')}<em>Прочность: ${Math.round(v.dur)} / ${VS.dur}</em><i class="bar"><i style="width:${Math.round(v.dur / VS.dur * 100)}%" class="${v.dur < VS.dur * 0.3 ? 'low' : ''}"></i></i></span><span${zgTipA('Топливо в баке')}>${zg3i('fuel')}<em>Топливо: ${Math.floor(v.fuel)} / ${VS.tank} л</em><i class="bar f"><i style="width:${Math.round(v.fuel / VS.tank * 100)}%"></i></i></span></div>
+      <div class="zg3bars"><span${zgTipA('Прочность техники')}>${zg3i('dur')}<em>${Math.round(v.dur)} / ${VS.dur}</em><i class="bar"><i style="width:${Math.round(v.dur / VS.dur * 100)}%" class="${v.dur < VS.dur * 0.3 ? 'low' : ''}"></i></i>${bRep}</span><span${zgTipA('Топливо в баке')}>${zg3i('fuel')}<em>${Math.floor(v.fuel)} / ${VS.tank} л</em><i class="bar f"><i style="width:${Math.round(v.fuel / VS.tank * 100)}%"></i></i>${bFuel}</span></div>
     </div>
-    <div class="zg3mods"><small>Установленные модули</small><div>${mods}</div></div>`;
-  const acts = `<div class="zg3acts">
-      ${sel ? `<button class="btn ok" data-act="zgVehSet" data-id="" ${free ? '' : 'disabled'} title="Нажмите, чтобы идти пешком">✓ Выбрана</button>` : `<button class="btn hot" data-act="zgVehSet" data-id="${v.id}" ${free && !busy ? '' : 'disabled'}>${busy ? 'В мастерской' : 'Выбрать'}</button>`}
-      <button class="btn" data-act="zg3Fuel" data-id="${v.id}" ${free && !busy && need > 0.01 && S.credits >= fcost ? '' : 'disabled'}${zgTipA('Сначала из резерва канистр (' + Math.floor(G.fuel) + ' л), недостающее — покупка: ' + ZG.fuel.price + ' кр за ' + ZG.fuel.can + ' л.')}>${zg3i('fuel')}Заправить<small>${need <= 0.01 ? 'полный бак' : fcost ? fmt(fcost) + ' кр' : 'из резерва'}</small></button>
-      <button class="btn" data-act="zgRepair" data-id="${v.id}" ${free && !busy && miss > 0 && S.credits >= rcr && (G.mat.zm_mech || 0) >= rme ? '' : 'disabled'}>${zg3i('dur')}Ремонт<small>${miss > 0 ? fmt(rcr) + ' кр · ' + rme + ' мех.' : 'исправна'}</small></button>
-      <button class="btn hot2" data-act="zgTab" data-id="work" data-sel="m:${v.id}:${zgModSel || (ZVM_KEYS.find(m => zgModL(v, m) < 4) || 'eng')}">${zg3i('kit')}Модернизация</button>
-      <button class="btn" data-act="zg3Shop">${zg3i('slots')}Магазин техники</button>
-    </div>`;
+    <div class="zg3mods"><div>${mods}</div></div>`;
   return `<div class="zg3 gar">
     <section class="zg3p zg3list">${listHtml}</section>
     <section class="zg3p zg3mid">${mid}</section>
     <section class="zg3p zg3stat">${zg3VehStatsHtml(v)}</section>
-    ${acts}${zgShopOpen ? zg3ShopPop(G) : ''}
+    ${zgShopOpen ? zg3ShopPop(G) : ''}
   </div>`;
 }
 /* магазин техники — компактное окно */

@@ -17,8 +17,8 @@ const ZG = {
   half: ['spd', 'load'],            // скорость и разгрузка получают половину прибавки качества
   noq: ['vis', 'det', 'n', 'r'],    // не масштабируются качеством
   packQ: [0, 0, 1, 2, 3],           // рюкзак: + обычных слотов по качеству (синее +1, фиолетовое +2, красное +3)
-  slots: ['head', 'body', 'legs', 'boots', 'pack', 'camo', 'mask', 'det', 'nvg', 'acc'],
-  slotN: { head: 'Шлем', body: 'Бронежилет', legs: 'Штаны', boots: 'Ботинки', pack: 'Рюкзак', camo: 'Маскхалат', mask: 'Противогаз', det: 'Детектор', nvg: 'ПНВ', acc: 'Аксессуар' },
+  slots: ['head', 'body', 'legs', 'boots', 'pack', 'camo', 'nvg'],   // nvg = «Улучшение»: ПНВ, противогаз, детектор или аксессуар — один на выбор
+  slotN: { head: 'Шлем', body: 'Бронежилет', legs: 'Штаны', boots: 'Ботинки', pack: 'Рюкзак', camo: 'Маскхалат', mask: 'Противогаз', det: 'Детектор', nvg: 'Улучшение', acc: 'Аксессуар' },
   stat: {   // параметры: имя, единица, предел (cap) для суммы
     stealth: { n: 'Скрытность', u: '' },
     prot: { n: 'Защита', u: '%', cap: 20 },
@@ -225,6 +225,8 @@ function zgCfgApply(c) {
 }
 function zgSetZmShare(p) { const L = ZONE_CFG.loot, z = L.find(x => x[0] === 'zm'), m = L.find(x => x[0] === 'mat'); if (!z || !m) return; const tot = z[1] + m[1]; z[1] = Math.min(tot, p); m[1] = tot - z[1]; }
 
+/* один слот «Улучшение» (2026-12-09): противогаз, детектор, ПНВ и аксессуар ставятся в него; kind — прежний вид предмета */
+for (const k in ZGI) if (['mask', 'det', 'acc', 'nvg'].includes(ZGI[k].slot)) { ZGI[k].kind = ZGI[k].slot; ZGI[k].slot = 'nvg'; }
 /* ---------- состояние игрока ---------- */
 const zgQ = q => ZG.q[Math.max(0, Math.min(4, q | 0))];
 function zgOf(s) {
@@ -234,6 +236,7 @@ function zgOf(s) {
     G.start = 1; const id = 'g' + (G.nid++); G.it.push({ id, k: 'zp_hike', q: 0 }); if (!G.eq.pack) G.eq.pack = id;
   }
   if ((G.v | 0) < 2) zgMigrate2(s, G);
+  for (const x of ['mask', 'det', 'acc']) if (G.eq[x]) { if (!G.eq.nvg) G.eq.nvg = G.eq[x]; delete G.eq[x]; }   // старые слоты → «Улучшение», лишнее остаётся на складе
   G.kits = Array.isArray(G.kits) ? G.kits : [];
   for (const v of G.veh) { if (!v.mods || typeof v.mods !== 'object') v.mods = {}; v.fuel = +v.fuel || 0; }
   return G;

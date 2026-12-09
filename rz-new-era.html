@@ -716,6 +716,106 @@ body.zg3dragging{cursor:grabbing;user-select:none}
 @media (max-height:500px) and (orientation:landscape){.zg3vhead{gap:6px}.zg3emb{width:30px;height:30px}.zg3vhead .t b{font-size:15px}.zg3vhead .t small{font-size:10.5px}.zg3rank b{width:30px;height:30px;font-size:14px;border-width:2px}.zg3rank small{display:none}
   .zg3.gar .zg3mod{height:40px;padding:2px}.zg3.gar .zg3mods>small{display:none}.zg3.gar .zg3acts .btn{min-height:32px;font-size:11.5px;padding:3px 2px}.zg3.gar .zg3acts .btn small{display:none}.zg3.gar .zg3acts .btn .zg3i{display:none}
   .zg3.gar .zg3bars{padding:3px 8px 4px}.zg3.gar .zg3bars em{font-size:10.5px}.zg3.gar .zg3big{bottom:34px}.zg3arr{width:24px;height:38px;font-size:24px}.zg3box{grid-template-columns:repeat(auto-fill,minmax(16px,1fr));gap:3px}}
+/* гараж без нижней строки: кнопки в шапке и у полосок; модули — ровные квадраты */
+.zg3.gar{grid-template-rows:minmax(0,1fr)}.zg3.gar .zg3list{grid-row:1}
+.zg3.gar .zg3vhead{grid-template-columns:auto minmax(0,1fr) auto auto}
+.zg3hb{display:flex;gap:6px;align-items:center}.zg3hb .btn{white-space:nowrap;display:flex;align-items:center;gap:5px;padding:5px 10px;font-size:12.5px}.zg3.gar .zg3vhead .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zg3.gar .zg3bars em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zg3hb .btn .zg3i{width:15px;height:15px;color:currentColor}
+.zg3hb .btn.ok{background:linear-gradient(#5d8a2c,#3a5c18);border-color:#8fc24a;color:#fff}.zg3hb .btn.hot2{border-color:#f59a33;color:#ffd27a}
+.zg3.gar .zg3bars span{grid-template-columns:18px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px}.zg3.gar .zg3bars span .zg3i{grid-row:span 2}
+.zg3.gar .zg3bars span .btn{grid-column:3;grid-row:1 / span 2;padding:3px 8px;font-size:11.5px;line-height:1.1;display:grid;justify-items:center}.zg3.gar .zg3bars span .btn small{font-size:10px;opacity:.8}
+.zg3.gar .zg3mods>div{display:flex;justify-content:center;gap:clamp(4px,1vw,10px)}
+.zg3.gar .zg3mod{flex:0 0 auto;width:min(76px,9vh,calc((100% - 64px) / 7));height:auto;aspect-ratio:1;padding:7px;overflow:hidden}
+.zg3.gar .zg3mod img,.zg3.gar .zg3mod .zgsv{width:100%;height:100%;object-fit:contain;position:static}
+.zg3.gar .zg3mod small{display:none}
+@media (max-height:500px) and (orientation:landscape){.zg3hb .btn{padding:3px 7px;font-size:11px}.zg3hb .btn .zg3i{display:none}.zg3.gar .zg3bars span .btn{padding:2px 6px;font-size:10.5px}.zg3.gar .zg3bars span .btn small{display:none}.zg3.gar .zg3mod{width:clamp(34px,11vh,52px);padding:4px}}
+/* параметры по образцу владельца: значок, название и значение, толстая зелёная полоса; блок «Нагрузка» */
+.zg3 .zg3rows{gap:clamp(3px,1vh,9px)}
+.zg3 .zg3r{grid-template-columns:24px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:9px;row-gap:3px;padding:0;background:none;border:0}
+.zg3 .zg3r .zg3i{grid-row:span 2;width:22px;height:22px;color:#ece4d2;align-self:center;stroke-width:1.9}
+.zg3 .zg3r .n{font-size:clamp(11.5px,1.7vh,14px);font-weight:600;color:#f0e8d6}.zg3 .zg3r b{font:700 clamp(12px,1.8vh,15px) var(--font-d);color:#f6efe0}
+.zg3 .zg3r .bar{grid-column:2 / span 2;height:clamp(5px,1vh,9px);border-radius:3px;background:#0b0a08;border:1px solid #2c2822}
+.zg3 .zg3r .bar>i{background:linear-gradient(#a8e03a,#5f9c1a);box-shadow:0 0 6px rgba(150,220,50,.45);border-radius:2px}
+.zg3 .zg3r.neg .bar>i{background:linear-gradient(#ff7a52,#a8301c);box-shadow:0 0 6px rgba(255,100,60,.4)}.zg3 .zg3r.neg b{color:#ff8a6a}
+.zg3 .zg3r.k-anom .zg3i{color:#f5c518}.zg3 .zg3r.k-chem .zg3i,.zg3 .zg3r.k-det .zg3i{color:#d8e8f0}
+.zg3load{margin-top:10px;padding-top:8px;border-top:1px solid #3a342a}
+.zg3load .h{display:flex;gap:7px;align-items:center;font:600 14px var(--font-d);color:#f0e8d6}.zg3load .h .zg3i{width:20px;height:20px;color:#ece4d2}.zg3load .h b{margin-left:auto;font-size:15px}
+.zg3load .sg{display:flex;gap:3px;margin:6px 0}.zg3load .sg i{flex:1;height:clamp(8px,1.4vh,13px);border-radius:2px;background:linear-gradient(#a8e03a,#5f9c1a);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}.zg3load .sg i.r{background:linear-gradient(#d8503a,#8a2414)}
+.zg3load .lg{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:#d8cfbc;flex-wrap:wrap}.zg3load .lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:#7cc22e}.zg3load .lg i.r{background:#d04a30}
+.zg3warn{display:flex;gap:9px;align-items:center;margin-top:8px;padding:6px 9px;border-radius:7px;background:rgba(120,170,40,.08);border:1px solid #3a4a22;font-size:12px;line-height:1.3;color:#e0d8c6}
+.zg3warn>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#7cc22e;color:#14200a;font:700 15px var(--font-d);font-style:normal}.zg3warn b{color:#ffd23a}
+.zg3rgt .zg3kits{grid-template-columns:repeat(3,minmax(0,1fr))}.zg3rgt .zg3kit>.btn:first-child,.zg3rgt .zg3kit>span{font-size:11.5px;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* модули гаража: квадрат с картинкой + подпись под ним, без значков */
+.zg3.gar .zg3mods .zg3mod{flex:1 1 0;max-width:84px;width:auto;height:auto;aspect-ratio:auto;padding:0;border:0;background:none;overflow:visible;display:grid;justify-items:center;gap:3px;box-shadow:none;outline:none}
+.zg3.gar .zg3mods .zg3mod .sq{width:min(100%,8.5vh,68px);aspect-ratio:1;display:grid;place-items:center;border-radius:8px;border:2px solid var(--qc);background:radial-gradient(circle at 50% 40%,#2e2920,#15130f);padding:6px;overflow:hidden;box-sizing:border-box}
+.zg3.gar .zg3mods .zg3mod .sq img,.zg3.gar .zg3mods .zg3mod .sq .zgsv{width:100%;height:100%;object-fit:contain;position:static}
+.zg3.gar .zg3mods .zg3mod small{display:block;position:static;max-width:100%;font-size:10.5px;line-height:1.1;color:#d8cfbc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zg3.gar .zg3mods .zg3mod.sel .sq{box-shadow:0 0 0 2px #ffd27a}.zg3.gar .zg3mods .zg3mod:hover .sq{filter:brightness(1.15)}
+@media (max-height:500px) and (orientation:landscape){.zg3 .zg3r .zg3i{width:16px;height:16px}.zg3 .zg3r{grid-template-columns:18px minmax(0,1fr) auto;column-gap:6px;row-gap:2px}.zg3load{margin-top:5px;padding-top:4px}.zg3load .h{font-size:11.5px}.zg3load .lg{font-size:10px}.zg3warn{margin-top:4px;padding:3px 6px;font-size:10px}.zg3warn>i{width:16px;height:16px;font-size:11px}
+  .zg3.gar .zg3mods .zg3mod small{font-size:8.5px}.zg3.gar .zg3mods .zg3mod .sq{width:min(100%,11vh,46px);padding:3px}}
+.zg3chips{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.zg3chip{display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:5px;background:#1a1814;border:1px solid #2c2822;font-size:12px;color:#e0d8c6;min-width:0}.zg3chip .zg3i{width:15px;height:15px;color:#ece4d2}.zg3chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zg3chip b{margin-left:auto;font:700 12.5px var(--font-d)}
+.zg3 .zg3r{grid-template-columns:20px minmax(0,auto) minmax(28px,1fr) auto;grid-template-rows:auto;row-gap:0;line-height:1.15}.zg3 .zg3r .zg3i{grid-row:1;width:18px;height:18px}.zg3 .zg3r .n{grid-column:2;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zg3 .zg3r .bar{grid-column:3;grid-row:1}.zg3 .zg3r b{grid-column:4;grid-row:1;min-width:40px;text-align:right}
+@media (max-height:500px) and (orientation:landscape){.zg3chips{gap:2px;margin-top:4px}.zg3chip{padding:1px 4px;font-size:9.5px}.zg3chip .zg3i{width:11px;height:11px}.zg3chip b{font-size:10px}.zg3 .zg3r b{min-width:28px}}
+/* кукла по образцу: слева ПНВ, маскхалат, рюкзак, оружие; справа шлем, броня, штаны, ботинки — крупные квадраты; противогаз/детектор/аксессуар — малый ряд снизу */
+.zg3doll .zg3col{top:10px;bottom:62px;width:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:8px}
+.zg3doll .zg3col.l{left:10px}.zg3doll .zg3col.r{right:10px}
+.zg3doll .zg3col>.zg3sl,.zg3doll .zg3col>.zg3wpn{flex:none;height:calc((100% - 24px) / 4) !important;max-height:110px;aspect-ratio:1;width:auto !important;border-radius:9px;padding:6px;box-sizing:border-box;grid-row:auto}
+.zg3doll .zg3sl{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--qc) 38%,#1c1a15),#14120e 80%)}
+.zg3doll .zg3sl:not(.on){background:linear-gradient(rgba(37,33,27,.9),rgba(21,19,15,.9))}
+.zg3doll .zg3sl img,.zg3doll .zg3sl .zgsv{width:100%;height:100%;max-width:none;object-fit:contain}
+.zg3doll .zg3sl .qb{display:none}
+.zg3doll .zg3wpn{background:radial-gradient(circle at 50% 40%,#2e3a1e,#14120e 80%)}.zg3doll .zg3wpn img{transform:rotate(-35deg);max-width:100%;max-height:100%}
+.zg3doll .zg3sl small,.zg3doll .zg3wpn small{display:block;font-size:9.5px;bottom:2px}.zg3doll .zg3sl.on small,.zg3doll .zg3wpn.r1 small,.zg3doll .zg3wpn.r2 small,.zg3doll .zg3wpn.r3 small,.zg3doll .zg3wpn.r4 small,.zg3doll .zg3wpn.r5 small{display:none}
+.zg3ext{position:absolute;left:10px;bottom:10px;z-index:3;display:flex;gap:6px;height:44px}.zg3ext .zg3sl{width:44px !important;height:44px !important;padding:4px;border-radius:7px}.zg3ext .zg3sl small{display:none}
+.zg3doll .zg3veh{left:auto;right:10px;transform:none}
+.zg3chips{grid-template-columns:1fr;gap:3px}.zg3chip{padding:2px 7px}
+@media (max-height:500px) and (orientation:landscape){.zg3doll .zg3col{top:6px;bottom:42px;gap:4px}.zg3doll .zg3col>.zg3sl,.zg3doll .zg3col>.zg3wpn{height:calc((100% - 12px) / 4) !important;padding:3px;border-radius:6px}.zg3doll .zg3sl small,.zg3doll .zg3wpn small{display:none}.zg3ext{height:30px;left:6px;bottom:6px;gap:4px}.zg3ext .zg3sl{width:30px !important;height:30px !important;padding:2px}.zg3doll .zg3veh{right:6px;bottom:6px}.zg3chip{padding:0 4px}}
+.zg3chips{grid-template-columns:1fr 1fr;gap:3px;margin-top:6px}.zg3chip{padding:2px 6px;font-size:11.5px;gap:4px}.zg3chip .zg3i{display:none}.zg3chip b{white-space:nowrap;font-size:11.5px}
+@media (max-height:860px){.zg3 .zg3rows{gap:2px}.zg3 .zg3left .zg3h{margin-bottom:4px;padding-bottom:4px}.zg3load{margin-top:6px;padding-top:5px}.zg3load .sg{margin:4px 0}.zg3warn{margin-top:5px;padding:4px 7px}}
+.zg3doll .zg3veh{max-width:calc(100% - 200px)}.zg3doll .zg3veh span{min-width:0}.zg3doll .zg3veh b{overflow:hidden;text-overflow:ellipsis}.zg3ext .zg3sl{max-width:44px;max-height:44px}
+.zg3 .zg3rows{gap:3px}.zg3 .zg3r{min-height:24px}.zg3load .ov{margin-top:4px;font-size:11.5px;color:#cfc6b2}.zg3load .ov b{color:#ffd23a}
+@media (max-height:500px) and (orientation:landscape){.zg3 .zg3r{min-height:0}.zg3load .ov{font-size:9.5px;margin-top:2px}}
+.zg3chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.zg3chip{display:grid;justify-items:center;gap:0;padding:2px 2px;text-align:center;line-height:1.1}.zg3chip span{font-size:10px;color:#b9ad94;max-width:100%}.zg3chip b{margin:0;font-size:12px}
+@media (max-height:820px){.zg3 .zg3r{min-height:0}.zg3 .zg3r .n{font-size:12.5px}.zg3 .zg3r b{font-size:13px}.zg3 .zg3r .bar{height:6px}.zg3chips{margin-top:4px}}
+/* оружие — длинная плитка, как в основном рюкзаке */
+.zg3doll .zg3col.l{align-items:flex-start}.zg3doll .zg3col.l>.zg3wpn{aspect-ratio:2.3/1;max-height:96px;background:linear-gradient(160deg,#8f9294,#5a5d5f);border-color:rgba(0,0,0,.6);padding:4px}.zg3doll .zg3col.l>.zg3wpn img{transform:none;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+.zg3doll .zg3wpn:has(img) small{display:none}.zg3doll .zg3col.l>.zg3wpn{padding:2px}
+/* аккуратные небольшие кнопки в Зоне */
+.zg3 .zg3hb .btn,.zg3 .zg3bars span .btn,.zg3 .zg3veh .btn,.zg3 .zg3list .btn,.zg3 .zg3kit .btn{min-height:0;height:auto;padding:3px 9px;font-size:11px;line-height:1.15;border-radius:5px;letter-spacing:.02em;box-shadow:none}
+.zg3 .zg3hb{gap:5px}.zg3 .zg3hb .btn .zg3i{width:12px;height:12px}
+.zg3 .zg3bars span .btn{padding:2px 8px}.zg3 .zg3bars span .btn small{font-size:9px}
+.zg3 .zg3veh{padding:4px 5px 4px 8px;gap:6px}.zg3 .zg3veh .btn{padding:4px 10px}
+.zg3 .zg3list .btn{padding:2px 8px;font-size:13px}
+@media (max-height:500px) and (orientation:landscape){.zg3 .zg3hb .btn,.zg3 .zg3bars span .btn,.zg3 .zg3veh .btn{padding:2px 6px;font-size:9.5px}}
+/* кукла: скин левее, техника не заходит под ботинки, плитки крупнее */
+.zg3doll .zg3sk{left:43%}
+.zg3doll .zg3col.r{bottom:10px;gap:7px}.zg3doll .zg3col.r>.zg3sl{height:calc((100% - 21px) / 4) !important;max-height:124px}
+.zg3doll .zg3col.l{bottom:58px;gap:7px}.zg3doll .zg3col.l>.zg3sl{height:calc((100% - 21px) / 4.2) !important;max-height:124px}
+.zg3doll .zg3veh{right:auto;left:50%;transform:translateX(-35%);max-width:46%}
+@media (max-height:500px) and (orientation:landscape){.zg3doll .zg3col.r{bottom:6px;gap:4px}.zg3doll .zg3col.r>.zg3sl{height:calc((100% - 12px) / 4) !important}.zg3doll .zg3col.l{bottom:40px;gap:4px}.zg3doll .zg3col.l>.zg3sl{height:calc((100% - 12px) / 4.2) !important}}
+.zg3doll .zg3col.l{bottom:10px}.zg3doll .zg3col.l>.zg3sl{height:calc((100% - 21px) / 4) !important}
+.zg3doll .zg3ext{left:50%;top:8px;bottom:auto;transform:translateX(-50%);height:38px}.zg3doll .zg3ext .zg3sl{width:38px !important;height:38px !important;max-width:38px;max-height:38px}
+.zg3doll .zg3sk{bottom:2%;height:84%}
+@media (max-height:500px) and (orientation:landscape){.zg3doll .zg3col.l{bottom:6px}.zg3doll .zg3col.l>.zg3sl{height:calc((100% - 12px) / 4) !important}.zg3doll .zg3ext{top:5px;height:28px}.zg3doll .zg3ext .zg3sl{width:28px !important;height:28px !important}}
+/* характеристики точно по образцу: крупный значок, название и значение сверху, толстая полоса снизу, строки на тёмной подложке */
+.zg3 .zg3rows{gap:4px;padding:4px;border-radius:8px;background:rgba(0,0,0,.28);border:1px solid #2c2822}
+.zg3 .zg3r{grid-template-columns:34px minmax(0,1fr) auto !important;grid-template-rows:auto auto !important;column-gap:10px;row-gap:4px;min-height:0;padding:5px 8px 6px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:0;border-bottom:1px solid rgba(0,0,0,.4);line-height:1.1}
+.zg3 .zg3r .zg3i{grid-row:1 / span 2 !important;grid-column:1;width:28px !important;height:28px !important;color:#ece4d2;align-self:center;justify-self:center}
+.zg3 .zg3r .n{grid-column:2 !important;grid-row:1 !important;font:600 15px var(--font-d) !important;color:#f3ecdc !important}
+.zg3 .zg3r b{grid-column:3 !important;grid-row:1 !important;font:700 16px var(--font-d) !important;color:#f6efe0;text-align:right;min-width:0 !important}
+.zg3 .zg3r .bar{grid-column:2 / span 2 !important;grid-row:2 !important;height:11px !important;border-radius:4px;background:#0b0a08;border:1px solid #262219;box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
+.zg3 .zg3r .bar>i{height:100%;border-radius:3px;background:linear-gradient(#b4ec44,#6fae1e 60%,#5b9418) !important;box-shadow:0 0 8px rgba(160,230,60,.35)}
+.zg3 .zg3r.neg .bar>i{background:linear-gradient(#e6d24a,#b0a020) !important;box-shadow:0 0 8px rgba(230,210,70,.3)}.zg3 .zg3r.neg b{color:#f6efe0}
+.zg3 .zg3h{font-size:17px;letter-spacing:.04em}
+/* грузовые слоты гаража: зелёные ячейки и красные с замком */
+.zg3box{grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:6px}
+.zg3box i{border-radius:5px;background:linear-gradient(#5a7a26,#3c5514);border:2px solid #a8d84a;box-shadow:inset 0 0 6px rgba(0,0,0,.4)}
+.zg3box i.r{background:#4a1d16 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23e88a7a%22%3E%3Cpath%20d%3D%22M7%2010V7a5%205%200%200%201%2010%200v3h1a1%201%200%200%201%201%201v9a1%201%200%200%201-1%201H6a1%201%200%200%201-1-1v-9a1%201%200%200%201%201-1h1zm2%200h6V7a3%203%200%200%200-6%200v3z%22%2F%3E%3C%2Fsvg%3E") center/45% no-repeat;border-color:#e0553a;box-shadow:0 0 6px rgba(224,85,58,.45),inset 0 0 6px rgba(0,0,0,.5)}
+.zg3cap.gs .zg3caph b{color:#a8d84a}.zg3caph em{color:#f5c518 !important}
+/* нагрузка рюкзака: сплошная полоса как на образце */
+.zg3load .sg{gap:2px}.zg3load .sg i{height:14px;border-radius:2px}.zg3load .h{font-size:16px}
+@media (max-height:500px) and (orientation:landscape){.zg3 .zg3r{padding:2px 5px 3px;row-gap:2px;column-gap:6px;grid-template-columns:20px minmax(0,1fr) auto !important}.zg3 .zg3r .zg3i{width:17px !important;height:17px !important}.zg3 .zg3r .n{font-size:11px !important}.zg3 .zg3r b{font-size:11.5px !important}.zg3 .zg3r .bar{height:6px !important}.zg3 .zg3rows{gap:2px;padding:2px}.zg3 .zg3h{font-size:12px}.zg3box{grid-template-columns:repeat(auto-fill,minmax(18px,1fr));gap:3px}}
+.zg3 .zg3rows{flex:none !important;align-content:start;grid-auto-rows:auto}.zg3 .zg3r{padding:3px 8px 5px;row-gap:3px}.zg3 .zg3r .n{font-size:14px !important}.zg3 .zg3r b{font-size:15px !important}.zg3 .zg3r .bar{height:9px !important}.zg3 .zg3r .zg3i{width:24px !important;height:24px !important}
+.zg3 .zg3rows{gap:2px;padding:3px}.zg3 .zg3r{padding:2px 6px 3px;row-gap:2px;column-gap:8px;grid-template-columns:24px minmax(0,1fr) auto !important}.zg3 .zg3r .n{font-size:12.5px !important;line-height:1.05}.zg3 .zg3r b{font-size:13px !important;line-height:1.05}.zg3 .zg3r .bar{height:7px !important}.zg3 .zg3r .zg3i{width:20px !important;height:20px !important}.zg3 .zg3h{font-size:15px;margin-bottom:5px}
 /* узкие экраны и короткая альбомная ориентация */
 @media (max-width:1100px){.zg3{grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr) minmax(210px,1fr);gap:7px}.zg3p{padding:7px}.zg3acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-height:500px) and (orientation:landscape){.zg3{height:calc(100dvh - 120px);min-height:240px;gap:6px}.zg3h{font-size:12px;margin-bottom:5px;padding-bottom:4px}.zg3r{padding:2px 5px}.zg3r .n{font-size:11.5px}

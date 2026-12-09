@@ -330,7 +330,11 @@ document.addEventListener('pointerdown', e => {
 }, true);
 document.addEventListener('pointermove', e => {
   const d = zgPd; if (!d) return;
-  if (!d.ghost && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) { d.ghost = d.el.cloneNode(true); d.ghost.className += ' zg3ghost'; document.body.appendChild(d.ghost); document.body.classList.add('zg3dragging'); }
+  if (!d.ghost && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) {   // копия плитки под пальцем: размер — как у плитки, не больше 72 px (на телефоне картинка раздувалась до своих 512 px)
+    const r = d.el.getBoundingClientRect(), k = Math.min(1, 72 / Math.max(r.width, r.height, 1)); d.ghost = d.el.cloneNode(true); d.ghost.className += ' zg3ghost';
+    d.ghost.style.width = Math.round(r.width * k) + 'px'; d.ghost.style.height = Math.round(r.height * k) + 'px'; document.body.appendChild(d.ghost); document.body.classList.add('zg3dragging');
+    document.dispatchEvent(new Event('scroll'));   // закрыть подсказку предмета (долгое нажатие)
+  }
   if (d.ghost) { e.preventDefault(); d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px';
     document.querySelectorAll('.zg3drop').forEach(x => x.classList.remove('zg3drop')); const el = document.elementFromPoint(e.clientX, e.clientY), tg = el && el.closest && el.closest('[data-zgdrop]'); if (tg) tg.classList.add('zg3drop'); }
 }, { passive: false, capture: true });
@@ -344,6 +348,7 @@ document.addEventListener('pointerup', e => {
   if (to.startsWith('slot:')) { const sl = to.slice(5); if (ZGI[it.k].slot !== sl) { toast('Сюда — только «' + ZG.slotN[ZGI[it.k].slot] + '».', true); return; } if (G.eq[sl] !== it.id) doAct('zoneGearEquip', { id: it.id }); }
   else if (to === 'store' && d.from.startsWith('slot:')) { const sl = d.from.slice(5); if (sl === 'pack') { toast('Рюкзак не снять — наденьте другой.', true); return; } doAct('zoneGearOff', { slot: sl }); }
 }, true);
+document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.zg3 [data-zgi]')) e.preventDefault(); }, true);   // без системного перетаскивания картинки
 document.addEventListener('pointercancel', () => { if (zgPd && zgPd.ghost) zgPd.ghost.remove(); zgPd = null; document.body.classList.remove('zg3dragging'); });
 document.addEventListener('contextmenu', e => { const t = e.target.closest && e.target.closest('.zg3 [data-zgi]'); if (!t || !t.dataset.zgi) return; e.preventDefault(); zgCtx = { id: t.dataset.zgi, x: e.clientX + 8, y: e.clientY + 8 }; render(); });
 document.addEventListener('change', e => { const t = e.target.closest && e.target.closest('[data-zgf]'); if (!t) return; if (t.dataset.zgf === 'f') zgStoreF = t.value; else zgStoreSort = t.value; render(); });

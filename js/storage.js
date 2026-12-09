@@ -177,6 +177,11 @@ function storeHandle(s, action, p, now) {
         c = nearCell(B.list, B.cap, z, c, it); if (c < 0) throw new GameError(z > 1 ? bigMsg : 'Нет свободных ячеек.'); dst = null;
       }
       if (!dst && z > 1 && !runFree(occOf(B.list, B.cap, it), c, z)) { c = nearCell(B.list, B.cap, z, c, it); if (c < 0) throw new GameError(bigMsg); }
+      if (!dst && A.list !== B.list && stackable(it.key)) {   // в другое хранилище (ящик ↔ рюкзак): одинаковое ложится в уже имеющуюся стопку
+        const st = B.list.find(y => y !== it && y.key === it.key && (y.n || 1) < STACK_MAX);
+        if (st) { const t = Math.min(n, STACK_MAX - (st.n || 1)); st.n = (st.n || 1) + t; it.n = (it.n || 1) - t; if (it.n <= 0) A.list.splice(A.list.indexOf(it), 1);
+          log.push({ i: it.uid, k: it.key, n: t, f: A.w, t: B.w, r: 'merge' }); return { log }; }
+      }
       if (dst && dst.key === it.key && stackable(it.key)) {   // в ту же стопку
         const t = Math.min(n, STACK_MAX - dst.n); if (t <= 0) throw new GameError('Стопка полна.');
         dst.n += t; it.n -= t; if (it.n <= 0) A.list.splice(A.list.indexOf(it), 1);

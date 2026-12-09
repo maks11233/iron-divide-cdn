@@ -824,6 +824,21 @@ body.zg3dragging{cursor:grabbing;user-select:none}
 .zg3doll .zg3veh{left:auto;transform:none;right:calc(18px + min(124px, (100cqh - 41px) / 4));bottom:10px;max-width:46%;padding:3px 4px 3px 7px;gap:5px;border-radius:6px}
 .zg3doll .zg3veh .zg3i{width:14px;height:14px}.zg3doll .zg3veh small{font-size:9px}.zg3doll .zg3veh b{font-size:11.5px}.zg3doll .zg3veh .btn{padding:3px 8px;font-size:10.5px}
 @media (max-height:500px) and (orientation:landscape){.zg3doll .zg3veh{right:calc(10px + (100cqh - 12px) / 4);bottom:6px;padding:2px 3px 2px 5px}.zg3doll .zg3veh b{font-size:10px}.zg3doll .zg3veh small{display:none}}
+.trh{margin:4px 0 4px;font-size:13px;color:var(--muted,#9aa4ae);text-transform:uppercase;letter-spacing:.06em}.attr.trd dd .up,.trd small.up{color:#6fdc6f}.trd small{font-size:11px;margin-left:4px}
+/* характеристики Зоны — компактно, как в примере владельца (2026-12-09): строки без плашек, тонкая полоска под названием */
+.zg3 .zg3rows{gap:0 !important;padding:2px 4px !important;background:none !important;border:0 !important}
+.zg3 .zg3r{padding:3px 2px 4px !important;row-gap:2px !important;column-gap:8px !important;grid-template-columns:20px minmax(0,1fr) auto !important;background:none !important;border:0 !important;border-bottom:1px solid rgba(255,255,255,.05) !important;border-radius:0 !important;min-height:0 !important}
+.zg3 .zg3r:last-child{border-bottom:0 !important}
+.zg3 .zg3r{padding:1px 2px 2px !important;row-gap:1px !important}.zg3 .zg3h{margin-bottom:2px !important;padding-bottom:3px !important}.zg3 .zg3box i{max-height:20px}.zg3 .zg3r .bar{height:4px !important}
+.zg3 .zg3chips{margin-top:4px !important;gap:3px !important}.zg3 .zg3chip{padding:1px 5px !important;font-size:10.5px !important;line-height:1.1}.zg3 .zg3chip b{font-size:11.5px !important}
+.zg3 .zg3cap{margin-top:5px !important;padding:5px 6px !important}.zg3 .zg3caph{font-size:11.5px !important}.zg3 .zg3caph b{font-size:13px !important}.zg3 .zg3box{gap:3px !important;margin-top:4px !important;grid-template-columns:repeat(auto-fill,minmax(20px,1fr)) !important}
+.zg3 .zg3load{margin-top:5px !important;padding-top:4px !important}.zg3 .zg3load .h{font-size:11.5px !important}.zg3 .zg3load .sg{margin:3px 0 !important}.zg3 .zg3load .lg,.zg3 .zg3load .ov{font-size:10px !important;margin-top:2px !important}
+.zg3 .zg3r .zg3i{width:18px !important;height:18px !important}
+.zg3 .zg3r .n{font-size:12.5px !important;line-height:1.1 !important}.zg3 .zg3r b{font-size:13px !important;line-height:1.1 !important}
+.zg3 .zg3r .bar{height:5px !important;border-radius:3px !important}
+.zg3 .zg3r .bar>i{border-radius:3px !important;box-shadow:0 0 4px rgba(160,230,60,.3) !important}
+.zg3 .zg3h{font-size:14px !important;margin-bottom:4px !important;padding-bottom:4px !important}
+@media (max-height:500px) and (orientation:landscape){.zg3 .zg3r{padding:1px 2px 2px !important;column-gap:6px !important;grid-template-columns:15px minmax(0,1fr) auto !important}.zg3 .zg3r .zg3i{width:14px !important;height:14px !important}.zg3 .zg3r .n{font-size:10.5px !important}.zg3 .zg3r b{font-size:11px !important}.zg3 .zg3r .bar{height:3px !important}}
 /* узкие экраны и короткая альбомная ориентация */
 @media (max-width:1100px){.zg3{grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr) minmax(210px,1fr);gap:7px}.zg3p{padding:7px}.zg3acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-height:500px) and (orientation:landscape){.zg3{height:calc(100dvh - 120px);min-height:240px;gap:6px}.zg3h{font-size:12px;margin-bottom:5px;padding-bottom:4px}.zg3r{padding:2px 5px}.zg3r .n{font-size:11.5px}
@@ -3379,7 +3394,11 @@ function itemSvg(key) {
   const src = gen ? gen + '.webp?v=' + ITEM_ART_V : art ? art + '.webp?v=' + ART_V : null;
   return src ? `<svg viewBox="0 0 24 24" aria-hidden="true"><image href="assets/items/${src}" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></svg>` : itemIcon(key, true).replace('<svg ', '<svg style="color:#cfe3f2" ');
 }
-function itemIcon(key, plain) {
+// расположение иконки из админки («Предметы игры»: размер и сдвиг) — свойства scale/translate не спорят с transform из стилей ячеек
+const giPosSt = (key, wide) => { const p = typeof GI_POS !== 'undefined' && (wide ? GI_POSW : GI_POS)[key]; return p ? ` style="scale:${+p.s || 1};translate:${+p.x || 0}% ${+p.y || 0}%;rotate:${+p.r || 0}deg"` : ''; };   // wide — длинная ячейка оружия
+function itemIcon(key, plain) { const h = itemIcon0(key, plain), st = !plain && giPosSt(key); return st ? h.replace(/<img class="iart([^"]*)"/, '<img class="iart$1"' + st) : h; }
+function itemIcon0(key, plain) {
+  if (!plain && typeof GI_IMG !== 'undefined' && GI_IMG[key]) return `<img class="iart" src="${GI_IMG[key]}" alt="" draggable="false" loading="lazy">`;   // картинка из админки («Предметы игры»)
   // иконки из генератора (tools/ai2d → js/item-art.js) главнее картинок из папки «рз»
   const gen = !plain && typeof ITEM_ART_GEN !== 'undefined' && (ITEM_ART_GEN[key] || (ITEMS[key] && ITEMS[key].ck && ITEM_ART_GEN[ITEMS[key].ck]));   // качества расходника — общая иконка
   if (gen) return `<img class="iart" src="assets/items/${gen}.webp?v=${ITEM_ART_V}" alt="" draggable="false" loading="lazy">`;
@@ -4456,6 +4475,7 @@ const UiCfg = {
   apply(c) {
     if (!c || typeof c !== 'object') return; UICFG.v = c.v;
     if (c.ev) { try { evCfgApply(c.ev); } catch (e) { console.warn('шкала: настройки не применились', e); } UICFG.gfx = c.ev.gfx || null; }
+    if (typeof giCfgApply === 'function') { try { giCfgApply(c.gi && (Object.keys(c.gi.items || {}).length || Object.keys(c.gi.ov || {}).length) ? c.gi : null); } catch (e) { console.warn('Предметы: настройки не применились', e); } }
     if (typeof zgCfgApply === 'function') { try { zgCfgApply(Object.assign({}, c.zg || {}, { zc: c.zc || null })); } catch (e) { console.warn('Зона: настройки не применились', e); } }
     if (c.ban && c.ban.sets) UICFG.ban = c.ban; if (c.bg) UICFG.bg = c.bg; bgApply();
   }
@@ -4669,10 +4689,12 @@ function slotCell(f, slot) {
 /* картинки оружия нарисованы по диагонали — в длинной ячейке куклы поворачиваем их горизонтально (угол — по типу оружия) */
 // длинная ячейка оружия: горизонтальная картинка (tools/ai2d/hweapons.js → assets/items/<id>_h.webp), оружие ровно по центру
 function wrot() { return ''; }
-function weaponIconH(key) {
+function weaponIconH(key) { const h = weaponIconH0(key), st = giPosSt(key, 1); return st ? h.replace(/<img class="iart([^"]*)"/, '<img class="iart$1"' + st) : h; }
+function weaponIconH0(key) {
+  if (typeof GI_IMG !== 'undefined' && GI_IMG[key]) return itemIcon0(key);
   const gen = (typeof ITEM_ART_GEN !== 'undefined' && ITEM_ART_GEN[key]) || (ITEMS[key] && ITEMS[key].art);   // .art — стартовые серые (АКС w10, винтовка w07)
   if (gen && typeof WEAPON_H !== 'undefined' && WEAPON_H[gen]) return `<img class="iart wh" src="assets/items/${gen}_h.webp?v=${WEAPON_H_V}" alt="" draggable="false">`;
-  return itemIcon(key);
+  return itemIcon0(key);
 }
 /* характеристики бойца таблицей «Характеристика / Значение» (2026-11-22, по образцу игрока): все параметры боя, у каждой — пояснение при наведении */
 const STAT_HELP = { hp: 'Сколько урона боец выдержит', armor: 'Снижает урон от каждого попадания', eva: 'Шанс, что пуля пролетит мимо', acc: 'Шанс попасть по противнику', rng: 'С какого расстояния боец стреляет', spd: 'Как часто боец действует (стреляет)', dmg: 'Урон одного выстрела', dps: 'Средний урон в секунду с учётом темпа и меткости', crit: 'Шанс нанести усиленный удар', pierce: 'Сколько брони противника пробивает выстрел' };
@@ -4719,6 +4741,15 @@ function heroArmorRow(f) {
 /* предпросмотр найма (2026-11-28): тот же боец, что придёт после найма, — для полной таблицы характеристик, даже если нанять пока нельзя */
 const hirePv = (hero, cls, lvl, q) => { const t = { fighters: [], nid: 0 }; return hero ? addHero(t, hero, lvl) : addMerc(t, cls, lvl, q); };
 const hirePvHtml = (f, note) => `<h3 class="sqsub" style="margin-top:10px">Характеристики <span class="muted" style="font-size:12px;font-weight:400">· ${note}</span></h3>${statTable(f, fstats(f, S.faction))}`;
+// окно тренировки: какие атрибуты изменятся от +1 к параметру (тот же расчёт, что у бойца, — fstats)
+function trainDiff(c, k) {
+  const a = fstats(c, S.faction), b = fstats(Object.assign({}, c, { p: Object.assign({}, c.p, { [k]: c.p[k] + 1 }) }), S.faction);
+  const R = [['hp', 'Здоровье', 0, ''], ['acc', 'Меткость', 1, '%'], ['spd', 'Темп огня', 1, ''], ['crit', 'Шанс крита', 1, '%'], ['eva', 'Уклонение', 1, '%'], ['armor', 'Броня', 0, ''], ['dmg', 'Урон/выстр.', 1, ''], ['dps', 'Урон/сек', 1, ''], ['pierce', 'Пробитие', 0, ''], ['power', 'Сила', 0, '']];
+  const fm = (v, n) => (+v).toFixed(n).replace('.', ',');
+  const rows = R.filter(([s, , n]) => fm(a[s], n) !== fm(b[s], n)).map(([s, nm, n, u]) => { const d = +b[s] - +a[s];
+    return `<dt>${nm}</dt><dd><span class="mono">${fm(a[s], n)}${u}</span>&nbsp;→&nbsp;<span class="mono up">${fm(b[s], n)}${u}</span> <small class="up">(${d > 0 ? '+' : ''}${fm(d, n)}${u})</small></dd>`; });
+  return `<h4 class="trh">Что изменится</h4>${rows.length ? `<dl class="attr trd">${rows.join('')}</dl>` : '<p class="muted" style="font-size:12px;margin:2px 0 8px">Боевые атрибуты не меняются — параметр влияет на другое (награды, находки).</p>'}`;
+}
 function statTable(f, st) {
   const R = [['hp', 'Здоровье', st.hp], ['armor', 'Броня', st.armor], ['eva', 'Уклонение', st.eva.toFixed(1) + '%'], ['acc', 'Меткость', st.acc.toFixed(1) + '%'], ['rng', 'Дальность', (f.hero === 'glyba' ? GLYBA_RANGE : (WRANGE[lookOf(f).weapon] || RANGE[f.cls] || 0) + (f.hero === 'muha' ? MUHA_REACH : 0)) + ' м'],
     ['spd', 'Темп огня', st.spd.toFixed(1)], ['dmg', 'Урон за выстрел', st.dmg.toFixed(1)], ['dps', 'Урон в секунду', (+st.dps).toFixed(1)], ['crit', 'Шанс крита', st.crit.toFixed(1) + '%'], ['pierce', 'Бронебойность', st.pierce]];
@@ -7410,6 +7441,7 @@ function renderModal0() {
     const c = cmdF(), k = modal.k, cost = trainCost(S, c), left = trainLeft(c), cap = paramCap(c.lvl), max = c.p[k] >= cap, lack = S.credits < cost, pw = fstats(c, S.faction).power;
     el.innerHTML = `<div class="sheet" role="dialog" aria-label="Тренировка"><h3>Тренировка: ${PNAME[k]}</h3>
       <div class="trbig"><span class="mono">${c.p[k]}</span><span class="arr">→</span><span class="mono up">${max ? c.p[k] : c.p[k] + 1}</span></div>
+      ${max ? '' : trainDiff(c, k)}
       <dl class="attr"><dt>Цена</dt><dd class="${lack ? 'lack' : ''}">${rwH({ c: cost })}</dd><dt>Сила командира</dt><dd>${pw}</dd><dt>Можно купить ещё</dt><dd>${left} из ${TRAIN.perLvl * c.lvl}</dd><dt>Потолок параметра</dt><dd>${cap}${cap < PARAM_MAX ? ' (выше — с ' + (c.lvl < 20 ? 20 : 40) + ' ур.)' : ''}</dd></dl>
       <p class="muted" style="font-size:12px;margin:6px 0 10px">Цена очка — Сила командира × ${TRAIN.k} кредитов: чем сильнее командир, тем дороже каждое следующее очко. Не больше ${TRAIN.perLvl} купленных очков за уровень. Свободные очки за уровни вкладываются бесплатно.</p>
       <button class="btn hot full" data-act="trainGo" data-k="${k}" ${max || lack || left <= 0 ? 'disabled' : ''}>${max ? (cap < PARAM_MAX ? 'Потолок ' + cap + ' — выше с ' + (c.lvl < 20 ? 20 : 40) + ' уровня' : 'Параметр на максимуме') : left <= 0 ? 'Предел — поднимите уровень' : lack ? 'Не хватает кредитов' : 'Тренировать +1'}</button>

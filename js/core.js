@@ -4379,6 +4379,50 @@ const Game = {
     }
   }
 };
+/* ---- Предметы из админки (вкладка «Предметы игры», 2026-12-09; kv 'uicfg' раздел gi, проверка — server/src/uicfg.js giOk) ----
+   gi.items: новые предметы gx_* — оружие (wpn), броня/разгрузка/жетон (arm), расходник (cons), баф (buff); off — снят с продажи (у игроков остаётся).
+   gi.ov: правка стандартных — name, price, lvl, st (оружие/броня), desc, off. Сброс: всё возвращается к снимку GI_DEF перед новым применением. */
+const GI_WT = Object.keys(WPN_TYPES), GI_ARM = ['head', 'body', 'legs', 'feet', 'vest', 'tag'], GI_ST = ['dmg', 'rate', 'acc', 'crit', 'critMul', 'pierce', 'armor', 'hp', 'eva'];
+const GI_DEF = {}, GI_IMG = {}, GI_POS = {}, GI_POSW = {};   // GI_POSW — то же для длинной ячейки оружия (на персонаже)   // GI_POS[k] = { s: масштаб, x, y: сдвиг в % ячейки } — расположение иконки в ячейке
+let GI_ON = null;
+function giCfgApply(c) {
+  for (const k in ITEMS) if (ITEMS[k].gi) { delete ITEMS[k]; const i = BAT_ITEMS.indexOf(k); if (i >= 0) BAT_ITEMS.splice(i, 1); }
+  for (const k in GI_DEF) { Object.assign(ITEMS[k], GI_DEF[k]); for (const f of ['noShop', 'desc']) if (GI_DEF[k][f] === undefined) delete ITEMS[k][f]; }
+  for (const k in GI_IMG) delete GI_IMG[k]; for (const k in GI_POS) delete GI_POS[k]; for (const k in GI_POSW) delete GI_POSW[k];
+  GI_ON = c || null; if (!c) return;
+  for (const [k, S] of Object.entries(c.items || {})) {
+    if (!/^gx_[a-z0-9_]{1,20}$/.test(k) || ITEMS[k]) continue;
+    const tier = Math.max(0, Math.min(4, S.tier | 0)), lvl = Math.max(1, Math.min(LVL_MAX, S.lvl | 0 || 1)), price = Math.max(0, S.price | 0);
+    if (S.kind === 'wpn') { def(k, S.name, 'weapon', tier, lvl, price, Object.assign({}, S.st), GI_WT.includes(S.wt) ? S.wt : 'rifle'); }
+    else if (S.kind === 'arm') { def(k, S.name, GI_ARM.includes(S.slot) ? S.slot : 'body', tier, lvl, price, Object.assign({}, S.st)); }
+    else if (S.kind === 'cons') {
+      const fam = CONS_FAM[S.fam] ? S.fam : 'gren', e = JSON.parse(JSON.stringify(S.e || {})), D = consDesc(fam, e), cd = Math.max(10, Math.min(600, S.cd | 0 || CONS_CD[fam] || 50));
+      if (typeof D === 'object') e.tx = D.tx;
+      def(k, S.name, 'use', tier, lvl, price, {});
+      Object.assign(ITEMS[k], { fam, sn: S.sn || S.name, e, desc: (typeof D === 'object' ? D.d : D) + ' Перезарядка ' + String(cd * 0.2).replace('.', ',') + ' с.', ck: k, q: tier, cd });
+      BAT_ITEMS.push(k);
+    } else if (S.kind === 'buff') {
+      const fam = BUFF_FAM[S.fam] && S.fam !== 'drug' && S.fam !== 'nyb' ? S.fam : 'drink', F = BUFF_FAM[fam], be = JSON.parse(JSON.stringify(S.be || {}));
+      def(k, S.name, 'use', tier, lvl, price, {});
+      Object.assign(ITEMS[k], { fam, sn: S.sn || S.name, be, bg: fam, dur: F.min, ck: k, q: tier, buff: 1,
+        desc: F.name + ' для всего отряда на ' + F.min + ' мин: ' + buffText(be) + '. Действует во всех боях. Тот же вид другого качества заменяет прежний, такой же — продлевает.' });
+    } else continue;
+    ITEMS[k].gi = 1;
+    if (S.text) ITEMS[k].desc = S.text;
+    if (S.off || !price) ITEMS[k].noShop = 1;
+    if (S.img) GI_IMG[k] = S.img;
+    if (S.pos) GI_POS[k] = S.pos; if (S.posw) GI_POSW[k] = S.posw;
+  }
+  for (const [k, O] of Object.entries(c.ov || {})) {
+    const d = ITEMS[k]; if (!d || d.gi) continue;
+    if (O.pos) GI_POS[k] = O.pos; if (O.posw) GI_POSW[k] = O.posw;
+    if (!GI_DEF[k]) GI_DEF[k] = { name: d.name, price: d.price, lvl: d.lvl, st: Object.assign({}, d.st), noShop: d.noShop, desc: d.desc };
+    if (O.name) d.name = O.name; if (O.price != null) d.price = Math.max(0, O.price | 0); if (O.lvl) d.lvl = Math.max(1, Math.min(LVL_MAX, O.lvl | 0));
+    if (O.st && (d.slot === 'weapon' || GI_ARM.includes(d.slot))) d.st = Object.assign({}, O.st);
+    if (O.text) d.desc = O.text; if (O.off) d.noShop = 1;
+    if (O.img) GI_IMG[k] = O.img;
+  }
+}
 const Core = { C3, MODS, modCost, modSum, campB, stageReal, stageOf, STAGE_NAMES, bSlots, hqGate, defE, defHq, storeCap, c3cost, c3ms, XP_BON_MAX, surgeDn, SURGE_RUNK, xpReqV1, raidProt, TOYS, TOY_KEYS, TREE, treeOf, treeLvl, treeKinds, treeRate, treeGiftOf, CONS, CONS_FAM, consFor, MERC_PAL, mercPick, mercLook, SURGE, surgeOf, surgeWave, surgeReward, surgePay, SHOP, shopCost, shopDisc, campBuffs, energyMax, RES, RES_KEYS, FACT, FACT_ORDER, factCap, factRate, factStore, factCost, dailyMissions, eventMissions, EVENTS, BONUS, bonusOffer, allocate, simulate_: null, CFG, STAGES, STAGE_INFO, DIFFS, DIFF, MISSION_BY_ID, missionLock, stageState, nextControl, storyMission, diffOpen, recPower, repeatPct, levelReward, unlocksAt, nextUnlock, xpTotalTo, opsSlotsFor, OP_TYPES, syncOps, genOp, bestGear, invCap, shopMax, plusCap, gainXp, awardLevels, uniqueFor, clearedCount, SKINS, HEROES, BAT_ITEMS, GameError, MAX_TICKS, ENERGY_MAX, ENERGY_REGEN_MS, SQUAD_MAX, PEND_MIN, INV_CAP, LVL_MAX, PLUS_MAX, PK, PNAME, SLOTS, SLOT_NAME, TAB_OF, STAT_LABEL, CLASSES, FACTIONS, BUILD, ITEMS,
   MISSIONS, HEAL_COST, RESET_COST, rnd, xpNeed, fstats, lookOf, unitOf, enemyUnit, missionUnits, opponents, battleInit, battleTick, simulate, incomeC, incomeS, rosterCap, healMs,
   buildCap, buildCost, buildMs, rushCost, regenMs, xpMul, dayKey, dailyReward, questRw, WARD, PRSHOP, HZB, HZB_NEED, DAILY_QUESTS, ACH, BUILD_ORDER, ECLS, sellPrice, upCost, hireCost, rates, missionUnlocked, itemMult, findItem, addItem, giveEquipped, addMerc, addXp, Game };

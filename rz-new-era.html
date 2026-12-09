@@ -841,6 +841,13 @@ body.zg3dragging{cursor:grabbing;user-select:none}
 @media (max-height:500px) and (orientation:landscape){.zg3 .zg3r{padding:1px 2px 2px !important;column-gap:6px !important;grid-template-columns:15px minmax(0,1fr) auto !important}.zg3 .zg3r .zg3i{width:14px !important;height:14px !important}.zg3 .zg3r .n{font-size:10.5px !important}.zg3 .zg3r b{font-size:11px !important}.zg3 .zg3r .bar{height:3px !important}}
 .zg3ghost{max-width:72px;max-height:72px;overflow:hidden;border-radius:8px;display:grid;place-items:center;background:#1a1814;border:2px solid #e0a030}.zg3ghost *{max-width:100% !important;max-height:100% !important}.zg3ghost img{width:100% !important;height:100% !important;object-fit:contain;transform:none !important;rotate:0deg !important;scale:1 !important;translate:0 0 !important}.zg3ghost small,.zg3ghost .qb{display:none}
 .zg3 [data-zgi] img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+/* подписка Boosty: нашивка у ника, огненная рамка «Легенды», замки в гардеробе */
+.supb{display:inline-grid;place-items:center;width:1.15em;height:1.15em;margin-right:3px;vertical-align:-.18em;border-radius:50%;font-style:normal}.supb svg{width:80%;height:80%}
+.supb.sl1{color:#9cc6e6;background:rgba(120,170,220,.18)}.supb.sl2{color:#8fe07a;background:rgba(110,210,90,.18)}.supb.sl3{color:#d3a2ff;background:rgba(180,110,255,.2)}.supb.sl4{color:#ffb347;background:rgba(255,120,40,.25);box-shadow:0 0 6px rgba(255,140,40,.6)}
+.suplg{padding:0 5px;border-radius:5px;border:1px solid #ff8a3c;background:linear-gradient(90deg,rgba(255,90,20,.22),rgba(255,190,60,.18));box-shadow:0 0 8px rgba(255,120,40,.45),inset 0 0 6px rgba(255,150,50,.25);color:#ffd9a0 !important}
+.wopt.lock{opacity:.55;filter:grayscale(.6);cursor:not-allowed;position:relative}.wopt .wlock,.wopt .wsup{position:absolute;left:4px;top:4px;z-index:2;font-style:normal;font-size:11px;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.75);color:#ffb347}.wopt .wsup{color:#8fe07a}.wopt .wlock,.wopt .wsup{left:auto;right:4px}.wopt{position:relative}
+.supbox{margin-top:14px;padding:12px;border-radius:10px;border:1px solid rgba(255,138,60,.45);background:linear-gradient(180deg,rgba(255,120,40,.08),rgba(0,0,0,.15))}.supbox h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;color:#ffb347}.supbox h4 svg{width:18px;height:18px}
+.suptiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin:8px 0}.supt{padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:2px}.supt.on{border-color:#ffb347;box-shadow:0 0 8px rgba(255,140,40,.35)}.supt b{font-size:13px}.supt small{color:#ffb347}.supt span{font-size:11.5px;color:#cfc6b2}.supnow{margin:4px 0 8px;color:#b6e38a}
 /* узкие экраны и короткая альбомная ориентация */
 @media (max-width:1100px){.zg3{grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr) minmax(210px,1fr);gap:7px}.zg3p{padding:7px}.zg3acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-height:500px) and (orientation:landscape){.zg3{height:calc(100dvh - 120px);min-height:240px;gap:6px}.zg3h{font-size:12px;margin-bottom:5px;padding-bottom:4px}.zg3r{padding:2px 5px}.zg3r .n{font-size:11.5px}
@@ -3288,7 +3295,7 @@ const Chat = {
   nbtn(m) { const n = this.nid(m); return n ? `<button class="btn hot sm chnews" type="button" data-nid="${n}">Читать новость</button>` : ''; },   /* новость открывается окном в игре: в приложениях Android/Windows новые вкладки не открывались */
   hm(at) { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); },
   line(m) { if (m.sys) return `<div class="chl sys"><small>${this.hm(m.at)}</small><span class="chsys">${chatTxt(m.text)}</span></div>`;   // системное (вручение медали)
-    const me = m.name === this.myName(); return `<div class="chl${m.mega ? ' mega' : ''}${m.aTo && m.aTo === this.myName() ? ' tome' : ''}"><small>${this.hm(m.at)}</small>${m.mega ? '📣 ' : ''}${m.clan ? '<em>[' + esc(m.clan) + ']</em>' : ''}<b class="plk${me ? ' me' : ''}" role="button" tabindex="0" data-chn="1"${m.uid ? ` data-uid="${m.uid}"` : ''} data-name="${esc(m.name)}" title="Нажмите — написать игроку, удерживайте — профиль">${esc(m.name)}</b> <span class="mono muted" style="font-size:11px">${m.lvl || ''}</span>${this.nick(m, me)}: ${chatTxt(m.text)}${m.news && m.sum ? ` <span class="chnsum">${esc(m.sum)}</span>` : "" }${this.nbtn(m)}${me && typeof m.id === 'number' ? `<button class="chdel" data-del="${m.id}" data-k="all" title="Удалить сообщение">✕</button>` : ''}</div>`; },
+    const me = m.name === this.myName(); return `<div class="chl${m.mega ? ' mega' : ''}${m.aTo && m.aTo === this.myName() ? ' tome' : ''}"><small>${this.hm(m.at)}</small>${m.mega ? '📣 ' : ''}${m.clan ? '<em>[' + esc(m.clan) + ']</em>' : ''}${supBadge(m.sup)}<b class="plk${me ? ' me' : ''}${m.sup >= 4 ? ' suplg' : ''}" role="button" tabindex="0" data-chn="1"${m.uid ? ` data-uid="${m.uid}"` : ''} data-name="${esc(m.name)}" title="Нажмите — написать игроку, удерживайте — профиль">${esc(m.name)}</b> <span class="mono muted" style="font-size:11px">${m.lvl || ''}</span>${this.nick(m, me)}: ${chatTxt(m.text)}${m.news && m.sum ? ` <span class="chnsum">${esc(m.sum)}</span>` : "" }${this.nbtn(m)}${me && typeof m.id === 'number' ? `<button class="chdel" data-del="${m.id}" data-k="all" title="Удалить сообщение">✕</button>` : ''}</div>`; },
   // личное (как в Riot): [отправитель] → [получатель] текст; свой ник — золотом, собеседник — красным, клик по нику собеседника — ответить
   pline(m) { const me = this.myName(), out = m.fromName === me, who = out ? m.toName : m.fromName, nk = (n, mine) => `<b class="pmn${mine ? ' me' : ''}"${mine ? '' : ` data-pm="${esc(n)}" title="Ответить ${esc(n)}"`}>[${esc(n)}]</b>`;
     return `<div class="chl pm"><small>${this.hm(m.at)}</small>${nk(m.fromName, out)}<i class="pma">➜</i>${nk(m.toName, !out)} <span class="pmt">${chatTxt(m.text)}</span>${out && typeof m.id === 'number' ? `<button class="chdel" data-del="${m.id}" data-k="priv" title="Удалить сообщение">✕</button>` : ''}</div>`; },
@@ -3407,7 +3414,8 @@ function itemIcon0(key, plain) {
   const art = !plain && itemArt(key); if (art) return `<img class="iart" src="assets/items/${art}.webp?v=${ART_V}" alt="" draggable="false" loading="lazy">`;
   const d = ITEMS[key], W = (inner, vb) => `<svg viewBox="${vb || '0 0 48 48'}" fill="currentColor" aria-hidden="true">${inner}</svg>`;
   // чертёж красной брони — сама вещь на синей кальке; жетон героя — портрет в монете
-  if (d.vipMs && !plain) return `<img class="iart" src="assets/ui/r_vip.webp" alt="" draggable="false">`;   // VIP-пропуск — рисунок
+  if (d.vipMs && !plain) return `<img class="iart" src="assets/ui/r_vip.webp" alt="" draggable="false">`;
+  if (d.supLv && !plain) return `<img class="iart" src="assets/items/sup_${d.supLv}.webp" alt="" draggable="false">`;   // жетон подписчика Boosty   // VIP-пропуск — рисунок
   if (d.wpnSch && !plain) { const k = wpnFor('rifle', 99); return `<span class="bpic">${k ? itemIcon(k) : ''}</span>`; }
   if (d.redSch && !plain) { const k = redFor(d.redSch, 99, false); return `<span class="bpic">${k ? itemIcon(k) : ''}</span>`; }
   if (!plain && d.tid) return `<img class="iart" src="assets/items/tid27.webp?v=${PM_V}" alt="" draggable="false" loading="lazy">`;   // жетон Iron Divide 2027
@@ -3468,6 +3476,9 @@ function mountViewers() {
   if (!can3D() || !document.querySelector('.v3d')) return;
   import('./js/viewer3d.js').then(m => m.mountAll()).catch(e => console.warn('3D-обзор недоступен:', e));
 }
+const supLvC = () => (typeof supLv === 'function' && S ? supLv(S, Date.now()) : 0);
+const SUP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2 3.9 4.9 3.9 8.7a3.9 3.9 0 0 1-7.8 0c0-1.5.6-2.4 1.4-3.3.1 1.5.9 2.4 1.9 2.4C11.9 7.6 10.3 5.2 12 2z" fill="currentColor"/><path d="M6 13.5c0 3.6 2.7 8.5 6 8.5s6-4.9 6-8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const supBadge = lv => lv ? `<i class="supb sl${lv}" title="Поддерживает Iron Divide на Boosty: «${typeof SUP !== 'undefined' ? SUP[lv] : ''}»">${SUP_SVG}</i>` : '';   // нашивка подписчика Boosty
 const wardFac = c => String(c || 'crown_m').split('_')[0], wardBg = (bg, cimg) => 'assets/ward/bg_' + bg + (WARD.bg[bg] && WARD.bg[bg].fac ? '_' + wardFac(cimg) : '') + '.webp?v=2', wardSk = (sk, cimg) => 'assets/ward/sk_' + sk + '_' + (cimg || 'crown_m') + '.webp?v=2';
 const wardPic = (bg, sk, cimg, cls) => `<span class="wdoll ${cls || ''}"><img class="wbg" src="${wardBg(bg, cimg)}" alt="" draggable="false"><img class="wch" src="${wardSk(sk, cimg)}" alt="" draggable="false"></span>`;
 function doll(look, vb) {
@@ -4076,7 +4087,7 @@ const slotOrd = sl => (sl === 'use' ? 99 : SLOTS.indexOf(sl));
 const FI = id => S.fighters.find(f => f.id === id) || S.fighters[0];
 const cmdF = () => S.fighters[0];
 const tabsList = [['all', 'Всё'], ['weapon', 'Оружие'], ['armor', 'Броня'], ['merc', 'Бойцам'], ['gear', 'Прочее'], ['use', 'Расходники'], ['buff', 'Бафы']];
-const TABI = d => (d.merc ? 'merc' : d.be || d.box || d.vipMs || d.toy ? 'buff' : TAB_OF(d.slot));   // напитки, энергетики, угощение, ящики — вкладка «Бафы»
+const TABI = d => (d.merc ? 'merc' : d.be || d.box || d.vipMs || d.supLv || d.toy ? 'buff' : TAB_OF(d.slot));   // напитки, энергетики, угощение, ящики — вкладка «Бафы»
 
 function toast(msg, err, html) {
   const t = $('#toast'); if (html) t.innerHTML = msg; else t.textContent = msg; t.className = 'on' + (err ? ' err' : '');
@@ -4263,7 +4274,7 @@ function renderHud() {
   const nextE = leftE ? ' · +1 через ' + leftE : '';
   const nextEh = leftE ? ' · <em class="entl">+1 через </em>' + leftE : '';   // на узком экране «+1 через» прячется, время остаётся
   setHTML($('#hud'), `<div class="who"><span class="hface"><button class="face" data-act="go" data-id="profile" aria-label="Профиль">${face(lookOf(c))}</button>${vipOn(S, now) ? `<span class="vipb"${tipAttr(vipTip())}>${VIP_SVG}</span>` : ''}</span><div class="wm">
-      <div class="nm"><b>${esc(c.name)}</b><span class="lv">${c.lvl}</span><span class="emb" title="${fa.name}">${emb(S.faction)}</span>${S.clan ? `<button class="hclan" data-act="go" data-id="clan" title="Клан «${esc(S.clan.name)}»">${clanEmb(S.clan.emb, S.clan.col, false, S.clan.img, S.clan.id)}<span>${esc(S.clan.tag)}</span></button>` : ''}</div>
+      <div class="nm">${supBadge(supLvC())}<b${supLvC() >= 4 ? ' class="suplg"' : ''}>${esc(c.name)}</b><span class="lv">${c.lvl}</span><span class="emb" title="${fa.name}">${emb(S.faction)}</span>${S.clan ? `<button class="hclan" data-act="go" data-id="clan" title="Клан «${esc(S.clan.name)}»">${clanEmb(S.clan.emb, S.clan.col, false, S.clan.img, S.clan.id)}<span>${esc(S.clan.tag)}</span></button>` : ''}</div>
       <div class="bar xp"><i style="width:${max ? 100 : Math.min(100, c.xp / need * 100)}%"></i><span>${max ? 'Максимальный уровень' : 'Опыт ' + c.xp + ' / ' + need}</span></div></div></div>
     <div class="res">${hudBuffs()}<div class="resc"><div class="rs3">${curChips()}</div>
       <div class="bar en" title="Энергия ${S.energy} / ${energyMax()}${nextE}"><i style="width:${S.energy / energyMax() * 100}%"></i><span><em class="enw">Энергия </em><em class="eni">⚡</em>${S.energy} / ${energyMax()}<em class="ent">${nextEh}</em></span></div></div></div>
@@ -5188,7 +5199,7 @@ function viewClan() {
       return `<article class="clsh${lock ? ' lk' : ''}"><span class="cell r${ITEMS[L.key] ? ITEMS[L.key].tier : 1}" ${tipAttr(itemTip(L.key))}><span class="ic">${itemIcon(L.key)}</span>${L.n > 1 ? `<i class="ct">${L.n}</i>` : ''}</span><b>${esc(L.name)}</b><button class="btn sm ${can ? 'hot' : 'dim'}" data-act="clanShop" data-id="${L.id}" ${can ? '' : 'disabled'}>${lock ? 'с ' + L.lvl + ' ур. клана' : CLCUR + L.price}</button></article>`; }).join('')}</div>`;
   } else if (tabK === 'store') {
     const st = Object.entries(C.store || {}).filter(([k, n]) => n > 0 && ITEMS[k]);
-    const mineUse = S.inv.filter(it => ITEMS[it.key] && ITEMS[it.key].slot === 'use' && !ITEMS[it.key].vipMs);
+    const mineUse = S.inv.filter(it => ITEMS[it.key] && ITEMS[it.key].slot === 'use' && !ITEMS[it.key].vipMs && !ITEMS[it.key].supLv);
     const RQ = (C.reqs || []).filter(r => ITEMS[r.key]), myUid = (V.members.find(m => m.me) || {}).uid;
     const sel = clanGiveK && C.store[clanGiveK] ? clanGiveK : '', have = sel ? C.store[sel] : 0;
     const reqH = RQ.length && (off || RQ.some(r => r.uid === myUid)) ? `<div class="csreq"><h4>Просьбы со склада <span>${RQ.length}</span></h4>${RQ.filter(r => off || r.uid === myUid).map(r => `<div class="csrq"><span class="cell r${ITEMS[r.key].tier}"><span class="ic">${itemIcon(r.key)}</span></span><div><b>${esc(r.name)}</b><small>${esc(iN(r.key))} ×${r.n} · на складе ${C.store[r.key] || 0}</small></div>
@@ -6409,13 +6420,22 @@ function restPin() {
     .concat((rw.items || []).map(([k, n]) => ITEMS[k] ? `<div class="pincell r${ITEMS[k].tier | 0}"><span class="ic">${itemIcon(k)}</span><b>${n > 1 ? '×' + n : ''}</b><small>${esc(ITEMS[k].name)}</small></div>` : '')).join('') : '';
   return `<div class="pinbox"><h3>Пин-коды</h3><p class="muted">Пин-коды публикуются в новостях игры и в нашей группе. Введите код — награда сразу придёт в рюкзак (если места нет — в «Неполученные»). Каждый код можно активировать один раз.</p>
     <div class="pinrow"><input id="pinIn" maxlength="32" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();H.pinGo()}"><button class="btn hot" data-act="pinGo"${pinBusy ? ' disabled' : ''}>Активировать</button></div>
-    ${rw ? `<div class="pinres"><h4>Пин-код «${esc(pinLast.name)}» активирован!</h4><div class="pincells">${cells}</div></div>` : ''}</div>`;
+    ${rw ? `<div class="pinres"><h4>Пин-код «${esc(pinLast.name)}» активирован!</h4><div class="pincells">${cells}</div></div>` : ''}${supBox()}</div>`;
+}
+/* подписка Boosty: что даёт каждый уровень и ссылка на страницу (жетоны приходят пин-кодами в закрытых постах) */
+const BOOSTY_URL = 'https://boosty.to/irondivide';
+function supBox() {
+  const l = supLvC(), u = l ? S.sup.u[l] : 0, T = [[1, 149, 'нашивка у ника'], [2, 299, 'облик «Легенда Раскола»'], [3, 599, 'облик + VIP 3 дня в месяц'], [4, 1499, 'фон «Зал Легенд», огненная рамка ника, бронеход «Феникс» в Зоне']];
+  return `<div class="supbox"><h4>${SUP_SVG} Поддержите Iron Divide на Boosty</h4><p class="muted">Каждый месяц подписчики получают пин-код с жетоном своего уровня. Активируйте жетон из рюкзака — награды действуют 30 дней.</p>
+    <div class="suptiers">${T.map(([k, p, t]) => `<div class="supt sl${k}${l >= k ? ' on' : ''}"><b>${supBadge(k)}${SUP[k]}</b><small>${p} ₽/мес</small><span>${t}</span></div>`).join('')}</div>
+    ${l ? `<p class="supnow">Ваша подписка: <b>«${SUP[l]}»</b> до ${new Date(u).toLocaleDateString('ru-RU')} — спасибо!</p>` : ''}<a class="btn hot" href="${BOOSTY_URL}" target="_blank" rel="noopener">Открыть Boosty</a></div>`;
 }
 let wardSel = null;   // выбор в гардеробе до «Сохранить»
 function restWard() {
   const c = S.fighters[0], cur = c.ward || { bg: 'cit', skin: 'base' }, W = wardSel || cur, ci = c.img || 'crown_m', fem = /_f$/.test(ci), changed = W.bg !== cur.bg || W.skin !== cur.skin;
-  const bgs = Object.entries(WARD.bg).map(([k, d]) => `<button class="wopt${W.bg === k ? ' on' : ''}" data-act="wardPick" data-bg="${k}"><img src="${wardBg(k, ci)}" alt="" draggable="false"><b>${d.n}</b>${cur.bg === k ? '<i>надето</i>' : ''}</button>`).join('');
-  const sks = Object.entries(WARD.skin).map(([k, d]) => `<button class="wopt sk${W.skin === k ? ' on' : ''}" data-act="wardPick" data-sk="${k}"><span class="wsb"><img src="${wardSk(k, ci)}" alt="" draggable="false"></span><b>${fem ? d.f : d.n}</b>${cur.skin === k ? '<i>надето</i>' : ''}</button>`).join('');
+  const sl = supLvC(), lk = d => (d.sup || 0) > sl ? ` disabled title="Для подписчиков Iron Divide на Boosty: «${SUP[d.sup]}» и выше"` : '', lkt = d => (d.sup || 0) > sl ? `<i class="wlock">🔒 Boosty «${SUP[d.sup]}»</i>` : d.sup ? '<i class="wsup">Boosty</i>' : '';
+  const bgs = Object.entries(WARD.bg).map(([k, d]) => `<button class="wopt${W.bg === k ? ' on' : ''}${(d.sup || 0) > sl ? ' lock' : ''}" data-act="wardPick" data-bg="${k}"${lk(d)}>${lkt(d)}<img src="${wardBg(k, ci)}" alt="" draggable="false"><b>${d.n}</b>${cur.bg === k ? '<i>надето</i>' : ''}</button>`).join('');
+  const sks = Object.entries(WARD.skin).map(([k, d]) => `<button class="wopt sk${W.skin === k ? ' on' : ''}${(d.sup || 0) > sl ? ' lock' : ''}" data-act="wardPick" data-sk="${k}"${lk(d)}>${lkt(d)}<span class="wsb"><img src="${wardSk(k, ci)}" alt="" draggable="false"></span><b>${fem ? d.f : d.n}</b>${cur.skin === k ? '<i>надето</i>' : ''}</button>`).join('');
   return `<div class="ward"><div class="wprev">${wardPic(W.bg, W.skin, ci)}<div class="wpn"><b>${esc(c.name)}</b><small>так вас видят в «Рюкзаке», «Отряде», в профиле и на иконке — все игроки</small></div></div>
     <div class="wch2"><h3>Фон</h3><div class="wgrid">${bgs}</div><h3>Облик</h3><div class="wgrid">${sks}</div>
     <div class="btnrow" style="margin-top:12px"><button class="btn hot" data-act="wardSave" ${changed ? '' : 'disabled'}>${changed ? 'Сохранить' : 'Сохранено'}</button>${changed ? '<button class="btn dim" data-act="wardPick" data-reset="1">Отменить</button>' : ''}</div></div></div>`;
@@ -7478,6 +7498,7 @@ function renderModal0() {
       if (d.prIt !== 'pc') btns += `<button class="btn hot full" data-act="prItem" data-op="craft" data-key="${d.key}" ${can ? '' : 'disabled'}>Переработать: ${per} → 1 ${d.prIt === 'pd' ? 'осколок' : 'кристалл'}<small>${can ? 'получится ' + can + ' шт. из ' + have : 'у вас ' + have + ' из ' + per}</small></button><button class="btn dim full" data-act="prItem" data-op="sell" data-key="${d.key}">Продать все (${have}) за кредиты<small>${rwH({ c: sellPrice({ key: d.key, plus: 0 }, S.b.trade) * have })}</small></button>`;
       else btns += `<button class="btn hot full" data-act="prItem" data-op="bank" data-key="${d.key}">Продать на баланс (${have})<small>кристаллы появятся на балансе вверху экрана</small></button>`; }
     if (ctx === 'inv' && d.medalOf) btns += `<button class="btn hot full" data-act="useMedal" data-key="${d.key}" ${(S.medals || {})[d.key] ? 'disabled' : ''}>${(S.medals || {})[d.key] ? 'Уже на стенде' : 'Прикрепить на стенд'}<small>бонус: ${medalBfText(d.bf)}</small></button>`;
+    if (ctx === 'inv' && d.supLv) btns += `<button class="btn hot full" data-act="useSup" data-key="${d.key}">Активировать<small>${supLvC() ? 'прибавит 30 дней' : 'на 30 дней'}</small></button>`;
     if (ctx === 'inv' && d.vipMs) btns += `<button class="btn hot full" data-act="useVip" data-key="${d.key}">Активировать VIP<small>${S.vip > Date.now() ? 'прибавится к текущему VIP' : 'начнёт действовать сразу'}</small></button>`;
     if (ctx === 'inv' && d.scheme) { const gk = Object.keys(NY_GEAR).find(g => NY_GEAR[g].key === d.scheme) || 'a', NEED = nyNeed(gk), have = S.inv.filter(i => i.key === d.key).reduce((a, i) => a + i.n, 0);   // схемы праздничного снаряжения (могут лежать в нескольких стопках)
       btns += `<button class="btn ${have >= NEED ? 'hot' : 'dim'} full" data-act="nyCraft" data-key="${gk}" ${have >= NEED ? '' : 'disabled'}>Собрать (${have} из ${NEED})</button>`; }
@@ -7534,7 +7555,7 @@ function playerSheet(M) {
   const plTabs = `<div class="seg pltabs" role="tablist"><button aria-pressed="${M.tab !== 'md'}" data-act="plTab" data-id="sq">Отряд</button><button aria-pressed="${M.tab === 'md'}" data-act="plTab" data-id="md">Медали<b>${mdN}</b></button></div>`;
   return `<div class="sheet plsheet" role="dialog" aria-label="Игрок ${esc(c.name)}">
     <div class="plh"><span class="plava"><span class="plfc">${face(lookOf(c))}</span>${d.vip ? `<span class="vipb" title="VIP">${VIP_SVG}</span>` : ''}</span>
-      <div class="plhi"><h3>${esc(c.name)} <span class="pllv">${c.lvl}</span></h3>
+      <div class="plhi"><h3>${supBadge(d.sup)}<span${d.sup >= 4 ? ' class="suplg"' : ''}>${esc(c.name)}</span> <span class="pllv">${c.lvl}</span></h3>
         <p><span class="emb plemb" title="${esc(fa.name)}">${emb(d.faction)}</span>${esc(fa.name)} · ${CLASSES[c.cls].name}${d.me ? ' · <b style="color:#b6e38a">это вы</b>' : ''}</p>
         <p>${d.clan ? `<span class="plclan">${clanEmb(d.clan.emb, d.clan.col, false, d.clan.img, d.clan.id)}<b>[${esc(d.clan.tag)}]</b> ${esc(d.clan.name)}</span>` : '<span class="muted">Без клана</span>'}<span class="pldot${d.online ? ' on' : ''}">${d.online ? 'в сети' : 'не в сети'}</span></p></div>
       <div class="plsum"><span><small>Сила отряда</small><b>${fmt(total)}</b></span><span><small>Победы</small><b>${fmt(d.wins)}</b></span><span><small>Поражения</small><b>${fmt(d.losses)}</b></span><span><small>Рейтинг</small><b>${fmt(d.rating)}</b></span><span><small>Миссии</small><b>${d.cleared}/${d.missions}</b></span><span><small>Достижения</small><b>${d.ach}/${d.achN}</b></span></div></div>
@@ -8620,6 +8641,7 @@ const H = {
   wardPick: d => { const c = S.fighters[0], cur = c.ward || { bg: 'cit', skin: 'base' }; wardSel = d.reset ? null : Object.assign({}, wardSel || cur, d.bg ? { bg: d.bg } : {}, d.sk ? { skin: d.sk } : {}); renderModal(); },
   wardSave: async () => { if (!wardSel) return; const r = await doAct('wardSet', wardSel); if (r && r.bg) { wardSel = null; renderModal(); render(); toast('Гардероб сохранён.', 0, 1); } },
   useMedal: async d => { const r = await doAct('useMedal', { key: d.key }); if (r && r.name) { modal = null; renderModal(); render(); toast('Медаль «' + r.name + '» — на стенде в профиле! Бонус: ' + medalBfText(r.bf), 0, 1); } },
+  useSup: async d => { const r = await doAct('useSup', { key: d.key }); if (r && r.name) { modal = null; renderModal(); render(); toast('Спасибо за поддержку! Подписка «' + SUP[r.lv] + '» до ' + new Date(r.until).toLocaleDateString('ru-RU') + '.', 0, 1); } },
   useVip: async d => { const r = await doAct('useVip', { key: d.key }); if (r && r.name) { modal = null; renderModal(); render(); const h = Math.round((r.until - Date.now()) / 3600000); toast('VIP активирован: осталось ' + (h >= 48 ? Math.round(h / 24) + ' дн.' : h + ' ч.')); } },
   useBuff: async d => { const r = await doAct('useBuff', { key: d.key }); if (r && r.name) { modal = null; renderModal(); toast(r.ext ? r.name + ': срок продлён до ' + Math.ceil((r.until - Date.now()) / 60000) + ' мин.' : r.replaced ? r.name + ' вместо «' + r.replaced + '».' : 'Отряд под бафом: ' + r.name + '.'); } },
   prOpen: () => { curOpen = false; modal = { type: 'pr' }; renderModal(); renderHud(); },

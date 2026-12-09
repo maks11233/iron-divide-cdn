@@ -458,6 +458,15 @@ const VIP_DROP = 0;   // 2026-11-27: случайный VIP за победу в
 const VIP_PASS = { vip_1h: [3600000, 'VIP-пропуск на 1 час', 3], vip_1d: [864e5, 'VIP-пропуск на 1 день', 4], vip_3d: [3 * 864e5, 'VIP-пропуск на 3 дня', 5] };
 for (const [k, [ms, nm, tier]] of Object.entries(VIP_PASS)) { def(k, nm, 'use', tier, 1, 0, {});
   Object.assign(ITEMS[k], { vipMs: ms, noShop: 1, desc: 'Активируйте из рюкзака: VIP-статус на ' + nm.replace('VIP-пропуск на ', '') + ' — энергия +5 к запасу и восстанавливается в 1,5 раза быстрее, +100 мест в рюкзаке, 2 бесплатных входа в Зону, +100 мест в рюкзаке. Срок прибавляется к текущему VIP.' }); }
+/* подписка Boosty (2026-12-09): жетон из пин-кода на 30 дней. s.sup = { u: { <уровень>: до какого времени } }.
+   1 «Позывной» — нашивка у ника; 2 «Наёмник» — облик «Легенда Раскола» в гардеробе; 3 «Командир отряда» — (VIP кладётся в пин-код отдельно);
+   4 «Легенда Раскола» — фон «Зал Легенд» и огненная рамка ника. Действует наибольший уровень, срок которого не вышел. */
+const SUP = { 1: 'Позывной', 2: 'Наёмник', 3: 'Командир отряда', 4: 'Легенда Раскола' }, SUP_MS = 30 * 864e5;
+const supLv = (s, now) => { const u = s && s.sup && s.sup.u; if (!u) return 0; let l = 0; for (const k in u) if (u[k] > now && +k > l) l = +k; return l; };
+const supUntil = (s, now) => { const l = supLv(s, now); return l ? s.sup.u[l] : 0; };
+const SUP_TXT = { 1: 'нашивка «Поддерживает проект» у ника в чате и профиле', 2: 'нашивка и облик командира «Легенда Раскола» в гардеробе', 3: 'нашивка и облик «Легенда Раскола» в гардеробе', 4: 'нашивка, облик «Легенда Раскола», фон «Зал Легенд» и огненная рамка ника' };
+for (const lv of [1, 2, 3, 4]) { const k = 'sup_' + lv; def(k, 'Жетон подписчика «' + SUP[lv] + '»', 'use', lv, 1, 0, {});
+  Object.assign(ITEMS[k], { supLv: lv, noShop: 1, desc: 'Награда подписчикам Iron Divide на Boosty. Активируйте из рюкзака: на 30 дней — ' + SUP_TXT[lv] + '. Повторный жетон прибавляет 30 дней.' }); }
 const bestQ = (key, L) => { let k = key; for (let q = 1; q < 5; q++) if (ITEMS[key + '_q' + q] && ITEMS[key + '_q' + q].lvl <= L) k = key + '_q' + q; return k; };
 function boxContents(s, id, pick) {
   const L = Math.max(1, s.fighters[0].lvl);
@@ -852,8 +861,8 @@ function fstats(f, faction) {
 }
 const SKINS = { default: { name: 'Полевой', minLvl: 1, hg: 'helmet', pal: { cloth: '#586d38', cloth2: '#44552a', skin: '#d3a177', helmet: '#3f4c29', hair: '#2b241e', pack: '#44552a', accent: '#d4862b' } } };
 /* гардероб командира: фон (bg) и облик (skin). Картинки: assets/ward/bg_<bg>[_<фракция>].webp, assets/ward/sk_<skin>_<фракция>_<пол>.webp */
-const WARD = { bg: { cit: { n: 'Цитадель', fac: 1 }, poly: { n: 'Полигон' }, ny: { n: 'Новогодняя ночь' } },
-  skin: { base: { n: 'Командир', f: 'Командир' }, army: { n: 'Полевая форма', f: 'Полевая форма' }, ny: { n: 'Дед Мороз', f: 'Снегурочка' } } };
+const WARD = { bg: { cit: { n: 'Цитадель', fac: 1 }, poly: { n: 'Полигон' }, ny: { n: 'Новогодняя ночь' }, legend: { n: 'Зал Легенд', sup: 4 } },
+  skin: { base: { n: 'Командир', f: 'Командир' }, army: { n: 'Полевая форма', f: 'Полевая форма' }, ny: { n: 'Дед Мороз', f: 'Снегурочка' }, legend: { n: 'Легенда Раскола', f: 'Легенда Раскола', sup: 2 } } };   // sup — нужен уровень подписки Boosty
 function lookOf(f) {
   const L = {};
   if (f.hero) L.hero = f.hero;
@@ -3321,7 +3330,10 @@ const Game = {
   },
   handle(s, action, p, now) {
     const cmd = s.fighters[0];
-    if (action !== 'fwSpin' && typeof fwOf === 'function') fwOf(s, now);   // призы колеса удачи готовы заранее (видны до первого вращения)
+    if (action !== 'fwSpin' && typeof fwOf === 'function') fwOf(s, now);
+    if (cmd.ward) { const l = supLv(s, now); if ((WARD.bg[cmd.ward.bg] || {}).sup > l) cmd.ward.bg = 'cit'; if ((WARD.skin[cmd.ward.skin] || {}).sup > l) cmd.ward.skin = 'base'; }   // подписка кончилась — гардероб по умолчанию
+    if (s.zg && s.zg.vc && typeof ZGV !== 'undefined' && (!s.zone || s.zone.state === 'done')) { const v = (s.zg.veh || []).find(x => x.id === s.zg.vc), V = v && ZGV[v.k];   // и техника подписчика не выезжает
+      if (V && V.sup > supLv(s, now)) { const o = s.zg.veh.find(x => !(ZGV[x.k] && ZGV[x.k].sup)); s.zg.vc = o ? o.id : null; } }   // призы колеса удачи готовы заранее (видны до первого вращения)
     if (/^zone[A-Z]/.test(action) && typeof zoneHandle === 'function') return zoneHandle(s, action, p, now);   // режим «Зона» (js/zone.js)
     if ((/^(auc|clan|chat|adm|gift)[A-Z]/.test(action) || action === 'raidHit' || action === 'rtGrant' || action === 'raidPay' || action === 'copPay' || action === 'exchBuy') && typeof socialHandle === 'function') return socialHandle(s, action, p, now);   // аукцион и кланы (js/social.js)
     // в Зоне (поход, очередь или полигон) остальная игра закрыта: только бои Зоны; выход — эвакуацией или «Покинуть Зону»
@@ -3872,6 +3884,7 @@ const Game = {
       case 'wardSet': {   // гардероб: фон и облик командира
         const c = s.fighters[0], bg = p.bg || (c.ward && c.ward.bg) || 'cit', sk = p.skin || (c.ward && c.ward.skin) || 'base';
         if (!WARD.bg[bg] || !WARD.skin[sk]) throw new GameError('Нет такого варианта.');
+        { const need = Math.max(WARD.bg[bg].sup || 0, WARD.skin[sk].sup || 0); if (need > supLv(s, now)) throw new GameError('Только для подписчиков Iron Divide на Boosty: уровень «' + SUP[need] + '» и выше.'); }
         c.ward = { bg, skin: sk }; return { bg, skin: sk };
       }
       case 'useMedal': {   // особая медаль из рюкзака — навсегда на стенд профиля (бонус действует сразу)
@@ -3882,6 +3895,14 @@ const Game = {
         s.medals[p.key] = now; setCamp(campB(s), cmd.lvl, vipOn(s, now));
         pushLog(s, now, 'Получена медаль «' + d.name + '»!');
         return { name: d.name, bf: d.bf };
+      }
+      case 'useSup': {   // жетон подписчика Boosty: +30 дней к своему уровню
+        const d = ITEMS[p.key]; if (!d || !d.supLv) throw new GameError('Это не жетон подписчика.');
+        const x = s.inv.findIndex(i => i.key === p.key); if (x < 0) throw new GameError('Этого нет в рюкзаке.');
+        s.sup = s.sup || { u: {} }; s.sup.u = s.sup.u || {}; s.sup.u[d.supLv] = Math.max(s.sup.u[d.supLv] || 0, now) + SUP_MS;
+        const it = s.inv[x]; if (it.n > 1) it.n--; else s.inv.splice(x, 1);
+        pushLog(s, now, 'Активирован ' + d.name + ' — спасибо за поддержку!');
+        return { name: d.name, lv: supLv(s, now), until: supUntil(s, now) };
       }
       case 'useVip': {   // VIP-пропуск из рюкзака: срок прибавляется к текущему VIP; при включении сразу +5 энергии (как покупка за Nexus)
         const d = ITEMS[p.key]; if (!d || !d.vipMs) throw new GameError('Это не VIP-пропуск.');

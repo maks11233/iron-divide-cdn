@@ -218,11 +218,12 @@ function zg3ShopRows(G) {
   return Object.keys(ZGV).map(k => { const V = ZGV[k], have = G.veh.some(v => v.k === k), lock = L < V.lvl, ny = V.ny && !NY_SCALE.on, R = ZGR[k];
     let btn = '';
     if (have) btn = '<span class="zg3have">в гараже</span>';
+    else if (V.sup) { const ok = supLvC() >= V.sup; btn = `<button class="btn hot sm" data-act="zgVehBuy" data-id="${k}" data-cur="sup" ${!ok || !free || G.veh.length >= 6 ? 'disabled' : ''}>${ok ? 'Получить' : '🔒 Boosty'}<small>«${SUP[V.sup]}»</small></button>`; }
     else if (V.craft) btn = `<button class="btn sm" data-act="zgTab" data-id="work" data-sel="r:${k}">Собрать<small>${R ? Object.entries(R.need).filter(([m]) => /^zs_/.test(m)).map(([m, n]) => 'схема ' + (G.mat[m] || 0) + '/' + n).join('') : ''}</small></button>`;
     else { if (V.price) btn += `<button class="btn hot sm" data-act="zgVehBuy" data-id="${k}" data-cur="c" ${lock || !free || S.credits < V.price || G.veh.length >= 6 ? 'disabled' : ''}>${lock ? 'С ' + V.lvl + ' ур.' : 'Купить'}<small>${fmt(V.price)} кр</small></button>`;
       if (V.nx) btn += `<button class="btn hot sm" data-act="zgVehBuy" data-id="${k}" data-cur="nx" ${lock || !free || (S.nx || 0) < V.nx || G.veh.length >= 6 ? 'disabled' : ''}>Nexus<small>${V.nx}</small></button>`;
       if (V.flk) btn += `<button class="btn sm" data-act="zgVehBuy" data-id="${k}" data-cur="flk" ${lock || !free || ny || (S.flk || 0) < V.flk || G.veh.length >= 6 ? 'disabled' : ''}>Снежинки<small>${ny ? 'в сезон' : V.flk + ' ❄'}</small></button>`; }
-    return `<div class="zg3sr${have ? ' have' : ''}"><span class="p">${zgVehImg(k)}</span><span class="t"><b>${esc(V.name)}</b><small>${esc(V.cls)} · с ${V.lvl} ур.${V.craft ? ' · сборка по схеме' : ''}${V.ny ? ' · сезонная' : ''}</small>
+    return `<div class="zg3sr${have ? ' have' : ''}"><span class="p">${zgVehImg(k)}</span><span class="t"><b>${esc(V.name)}</b><small>${esc(V.cls)} · с ${V.lvl} ур.${V.craft ? ' · сборка по схеме' : ''}${V.ny ? ' · сезонная' : ''}${V.sup ? ' · <b style="color:#ffb347">эксклюзив Boosty</b>' : ''}</small>
       <span class="zgsts"><span class="zgst">Слоты ${V.n}+<b style="color:#ff6a4a">${V.r}</b></span><span class="zgst">${V.winter ? 'Зимой +' + V.winter : 'Скорость +' + V.spd}%</span>${V.prot ? `<span class="zgst">Защита +${V.prot}%</span>` : ''}<span class="zgst neg">Скрытность ${V.st}</span><span class="zgst">${V.fuel} л/шаг · бак ${V.tank}</span></span></span><span class="b">${btn}</span></div>`; }).join('');
 }
 function zg3ShopPop(G) {

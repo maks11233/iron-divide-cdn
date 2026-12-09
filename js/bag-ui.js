@@ -150,10 +150,11 @@ const BagUI = (() => {
     if (d.be) { H.useBuff({ key: d.key }); return true; }
     if (d.box) { H.openBox({ key: d.key, n: '1' }); return true; }
     if (d.vipMs) { H.useVip({ key: d.key }); return true; }
+    if (d.supLv) { H.useSup({ key: d.key }); return true; }
     if (d.medalOf && !(S.medals || {})[d.key]) { H.useMedal({ key: d.key }); return true; }
     return false;
   }
-  function dblHint(d) { return SLOTS.includes(d.slot) ? 'надеть' : d.be ? (d.drug ? 'принять' : ['drink', 'energy'].includes(d.fam) ? 'выпить' : 'съесть') : d.box ? 'открыть' : d.vipMs ? 'активировать VIP' : d.medalOf ? 'на стенд' : ''; }
+  function dblHint(d) { return SLOTS.includes(d.slot) ? 'надеть' : d.be ? (d.drug ? 'принять' : ['drink', 'energy'].includes(d.fam) ? 'выпить' : 'съесть') : d.box ? 'открыть' : d.vipMs || d.supLv ? 'активировать VIP' : d.medalOf ? 'на стенд' : ''; }
   /* ---------- меню действий ---------- */
   function hideMenu() { if (menu) { menu.remove(); menu = null; } }
   function findIt(w, uid) { if (w === 'inv') return S.inv.find(x => x.uid === uid); const c = ctOf(w); return c && c.ct.it.find(x => x.uid === uid); }

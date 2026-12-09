@@ -161,6 +161,7 @@ const ZGV = {
   buggy: { name: 'Багги «Скорпион»', cls: 'Тактический багги', n: 6, r: 2, spd: 20, st: -14, load: 8, prot: 3, fuel: 0.24, tank: 90, dur: 140, lvl: 20, craft: 1, wheel: 1, text: 'Быстрый и вместительный, но шумный. Собирается по схеме.' },
   suv: { name: 'Внедорожник «Титан»', cls: 'Бронированный внедорожник', n: 8, r: 3, spd: 10, st: -20, load: 15, prot: 6, fuel: 0.32, tank: 120, dur: 220, lvl: 26, craft: 1, wheel: 1, text: 'Броня и груз. Медленнее и заметнее остальных. Собирается по схеме.' },
   snow: { name: 'Снегоход «Буран»', cls: 'Арктический снегоход', n: 5, r: 2, spd: 4, winter: 30, st: -10, load: 8, prot: 0, fuel: 0.18, tank: 60, dur: 120, lvl: 5, nx: 300, flk: 900, ny: 1, track: 1, text: 'Зимой — очень быстрый, вне снега — едва быстрее пешехода.' },
+  phoenix: { name: 'Бронеход «Феникс»', cls: 'Командирский бронеход', n: 7, r: 3, spd: 17, st: -10, load: 12, prot: 5, fuel: 0.22, tank: 110, dur: 200, lvl: 1, sup: 4, wheel: 1, text: 'Эксклюзив подписчиков «Легенда Раскола» на Boosty: быстрый, вместительный и бронированный. Выезжает, пока действует подписка.' },   // sup — уровень подписки (js/core.js SUP)
   polar: { name: '«Полярный экспресс»', cls: 'Новогодний вездеход', n: 8, r: 4, spd: 8, winter: 38, st: -8, load: 15, prot: 3, fuel: 0.2, tank: 100, dur: 180, lvl: 15, craft: 1, ny: 1, track: 1, text: 'Праздничный гусеничный вездеход: зимой быстрый, вмещает много. Собирается по схеме.' }
 };
 /* модули техники: 5 уровней качества (0 — заводской, белый … 4 — легендарный, красный); у каждого своё назначение и минусы.
@@ -632,13 +633,14 @@ function zgHandle(s, action, p, now) {
     }
     case 'zoneVehBuy': {
       zgNeedFree(s); const k = String(p.key || ''), V = ZGV[k], cur = String(p.cur || 'c');
-      if (!V || V.craft || (!V.price && !V.nx && !V.flk)) throw new GameError('Этого нет в продаже.');
+      if (!V || V.craft || (!V.price && !V.nx && !V.flk && !V.sup)) throw new GameError('Этого нет в продаже.');
       if (V.ny && !NY_SCALE.on && !(cur === 'nx' && V.nx)) throw new GameError('Сезонный транспорт продаётся в праздничный сезон.');
       if (L < V.lvl) throw new GameError('Нужен ' + V.lvl + ' уровень командира.');
       if (G.veh.some(v => v.k === k)) throw new GameError('Такая техника у вас уже есть.');
       if (G.veh.length >= 6) throw new GameError('Гараж полон.');
       let paid;
-      if (cur === 'nx' && V.nx) { if ((s.nx || 0) < V.nx) throw new GameError('Не хватает Nexus (нужно ' + V.nx + ').'); s.nx -= V.nx; paid = { nx: V.nx }; }
+      if (V.sup) { if (supLv(s, now) < V.sup) throw new GameError('Только для подписчиков Iron Divide на Boosty: уровень «' + SUP[V.sup] + '».'); paid = {}; }
+      else if (cur === 'nx' && V.nx) { if ((s.nx || 0) < V.nx) throw new GameError('Не хватает Nexus (нужно ' + V.nx + ').'); s.nx -= V.nx; paid = { nx: V.nx }; }
       else if (cur === 'flk' && V.flk) { if ((s.flk || 0) < V.flk) throw new GameError('Не хватает снежинок (нужно ' + V.flk + ').'); s.flk -= V.flk; paid = { flk: V.flk }; }
       else { if (!V.price) throw new GameError('Выберите валюту.'); if (s.credits < V.price) throw new GameError('Не хватает кредитов (нужно ' + V.price + ').'); s.credits -= V.price; paid = { c: V.price }; }
       const id = 'v' + (G.nid++); G.veh.push({ id, k, dur: V.dur, mods: {}, fuel: 0 }); if (!G.vc) G.vc = id;
@@ -648,6 +650,7 @@ function zgHandle(s, action, p, now) {
       zgNeedFree(s); const id = p.id == null || p.id === '' ? null : String(p.id);
       if (id && !zgVeh(G, id)) throw new GameError('Нет такого транспорта.');
       if (id && zgBusy(G, id)) throw new GameError('Транспорт в мастерской.');
+      { const V = id && ZGV[zgVeh(G, id).k]; if (V && V.sup > supLv(s, now)) throw new GameError('«' + V.name + '» выезжает только у подписчиков «' + SUP[V.sup] + '» на Boosty.'); }
       G.vc = id; return {};
     }
     case 'zoneVehRepair': {

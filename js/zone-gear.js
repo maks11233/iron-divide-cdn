@@ -72,9 +72,9 @@ const ZGM = {
   zm_frame: { n: 'Усиленная рама', ico: '🔩', st: 'zm', v: 130, text: 'Стальные профили и крепёж. Для брони, рюкзаков и транспорта.' },
   zm_mech: { n: 'Механические детали', ico: '🔧', st: 'zm', v: 110, text: 'Пружины, шестерни, подшипники. Нужны почти везде.' },
   zm_anom: { n: 'Аномальный кристалл', ico: '💎', st: 'zmr', v: 1500, rare: 1, text: 'Светится изнутри. Встречается только в опасных секторах в экспедициях. Нужен для фиолетового и красного качества.' },
-  zs_cart: { n: 'Схема армейской тележки', ico: '📐', st: 'zs', v: 400, rare: 1, text: 'Часть схемы. Нужно 10 для сборки.' },
-  zs_quad: { n: 'Схема «Грифон-М»', ico: '📐', st: 'zs', v: 600, rare: 1, text: 'Часть схемы бронированного квадроцикла. Нужно 25.' },
-  zs_sled: { n: 'Схема «Полярный экспресс»', ico: '📐', st: 'zs', v: 600, rare: 1, text: 'Часть схемы праздничных саней. Нужно 20.' },
+  zs_cart: { n: 'Схема «Скорпион»', ico: '📐', st: 'zs', v: 400, rare: 1, text: 'Часть схемы тактического багги. Нужно 10 для сборки.' },
+  zs_quad: { n: 'Схема «Титан»', ico: '📐', st: 'zs', v: 600, rare: 1, text: 'Часть схемы бронированного внедорожника. Нужно 25.' },
+  zs_sled: { n: 'Схема «Полярный экспресс»', ico: '📐', st: 'zs', v: 600, rare: 1, text: 'Часть схемы новогоднего вездехода. Нужно 20.' },
   zs_phantom: { n: 'Схема маскхалата «Фантом»', ico: '📐', st: 'zs', v: 800, rare: 1, text: 'Часть экспериментальной схемы. Нужно 15.' },
   zs_red: { n: 'Редкая схема', ico: '🟥', st: 'zs', v: 5000, rare: 1, text: 'Очень редкая находка опасных секторов и боссов. Нужна для красного качества.' },
   zu_fuel: { n: 'Канистра топлива', ico: '⛽', st: 'zu', v: 200, use: 1, text: '+10 л топлива квадроциклу.' },
@@ -152,15 +152,32 @@ const ZGI = {
   za_plate: { slot: 'acc', name: 'Наплечная бронепластина', grp: 'armor', lvl: 10, price: 12000, st: { prot: 3, stealth: -2 } },
   za_kit: { slot: 'acc', name: 'Разгрузка медика', grp: 'soft', lvl: 6, price: 9000, st: { chem: 5, search: 3 } }
 };
-/* транспорт: n/r — слоты, spd/st/load/prot — бонусы, fuel — литров на шаг, dur — прочность, winter — бонус скорости зимой */
+/* техника (Зона 3.0): cls — класс, n/r — слоты, spd/st/load/prot — бонусы, winter — скорость зимой вместо spd, fuel — л на шаг,
+   tank — бак, л; dur — прочность; wheel — колёса (на трудной местности теряет скорость, см. подвеску), track — гусеницы;
+   купить: price (кр) / nx / flk; craft — только сборка в мастерской (ZGR) */
 const ZGV = {
-  cart: { name: 'Грузовая тележка «Бродяга»', n: 4, r: 1, spd: 0, st: -2, load: 10, fuel: 0, dur: 100, lvl: 5, price: 40000, wheel: 1, text: 'Простая двухколёсная тележка. Без топлива, немного облегчает перегрузку.' },
-  cart2: { name: 'Армейская грузовая тележка', n: 5, r: 2, spd: 0, st: -2, load: 18, fuel: 0, dur: 150, lvl: 12, price: 0, wheel: 1, from: 'cart', text: 'Стальная рама, широкие колёса, тент. Больше слотов и разгрузки.' },
-  quad: { name: 'Квадроцикл «Грифон»', n: 6, r: 2, spd: 15, st: -15, load: 0, fuel: 0.25, dur: 120, lvl: 15, price: 300000, wheel: 1, text: 'Разведывательный квадроцикл с канистрами и креплениями. Быстрый, но шумный.' },
-  quad2: { name: 'Бронированный квадроцикл «Грифон-М»', n: 7, r: 3, spd: 20, st: -12, load: 0, prot: 4, fuel: 0.22, dur: 200, lvl: 24, price: 0, wheel: 1, from: 'quad', text: 'Бронелисты, глушитель, усиленная подвеска. Быстрее, тише и крепче.' },
-  sled: { name: 'Сани «Северный экспресс»', n: 7, r: 3, spd: 5, winter: 25, st: -6, load: 10, fuel: 0, dur: 120, lvl: 5, price: 0, nx: 300, flk: 900, ny: 1, text: 'Упряжка северных оленей, мешки с подарками, гирлянды. Без топлива; зимой — очень быстрые.' },
-  sled2: { name: 'Сани «Полярный экспресс»', n: 8, r: 4, spd: 8, winter: 35, st: -5, load: 15, fuel: 0, dur: 160, lvl: 15, price: 0, ny: 1, from: 'sled', text: 'Расписные сани, шестёрка оленей, северное сияние на полозьях.' }
+  moto: { name: 'Мотоцикл «Стриж»', cls: 'Разведывательный мотоцикл', n: 2, r: 1, spd: 22, st: -6, load: 0, prot: 0, fuel: 0.12, tank: 40, dur: 80, lvl: 5, price: 45000, wheel: 1, text: 'Самый быстрый и тихий. Почти без груза.' },
+  quad: { name: 'Квадроцикл «Грифон»', cls: 'Армейский квадроцикл', n: 5, r: 2, spd: 15, st: -12, load: 5, prot: 2, fuel: 0.2, tank: 80, dur: 120, lvl: 15, price: 300000, wheel: 1, text: 'Универсальная техника для исследования Зоны.' },
+  buggy: { name: 'Багги «Скорпион»', cls: 'Тактический багги', n: 6, r: 2, spd: 20, st: -14, load: 8, prot: 3, fuel: 0.24, tank: 90, dur: 140, lvl: 20, craft: 1, wheel: 1, text: 'Быстрый и вместительный, но шумный. Собирается по схеме.' },
+  suv: { name: 'Внедорожник «Титан»', cls: 'Бронированный внедорожник', n: 8, r: 3, spd: 10, st: -20, load: 15, prot: 6, fuel: 0.32, tank: 120, dur: 220, lvl: 26, craft: 1, wheel: 1, text: 'Броня и груз. Медленнее и заметнее остальных. Собирается по схеме.' },
+  snow: { name: 'Снегоход «Буран»', cls: 'Арктический снегоход', n: 5, r: 2, spd: 4, winter: 30, st: -10, load: 8, prot: 0, fuel: 0.18, tank: 60, dur: 120, lvl: 5, nx: 300, flk: 900, ny: 1, track: 1, text: 'Зимой — очень быстрый, вне снега — едва быстрее пешехода.' },
+  polar: { name: '«Полярный экспресс»', cls: 'Новогодний вездеход', n: 8, r: 4, spd: 8, winter: 38, st: -8, load: 15, prot: 3, fuel: 0.2, tank: 100, dur: 180, lvl: 15, craft: 1, ny: 1, track: 1, text: 'Праздничный гусеничный вездеход: зимой быстрый, вмещает много. Собирается по схеме.' }
 };
+/* модули техники: 5 уровней качества (0 — заводской, белый … 4 — легендарный, красный); у каждого своё назначение и минусы.
+   Значения по уровню: [белый, зелёный, синий, фиолетовый, красный]. mat — материалы улучшения */
+const ZVM = {
+  eng: { n: 'Двигатель', mat: ['zm_eng', 'zm_mech'], text: 'Скорость. Минус: расход топлива и шум.', fx: { spd: [0, 3, 6, 10, 15], fuelP: [0, 4, 8, 12, 18], st: [0, -1, -2, -3, -4] } },
+  susp: { n: 'Подвеска', mat: ['zm_mech', 'zm_frame'], text: 'Колёсная техника меньше теряет скорость и меньше изнашивается на трудной местности.', fx: { hard: [0, 25, 40, 60, 80], wearP: [0, 15, 30, 45, 60] } },
+  wheel: { n: 'Колёса', mat: ['zm_mech', 'zm_frame'], text: 'Скорость везде и зимой.', fx: { spd: [0, 1, 2, 4, 6], winter: [0, 2, 4, 6, 9] } },
+  armor: { n: 'Броня', mat: ['zm_frame', 'zm_mech'], text: 'Защита в боях Зоны и прочность. Минус: скорость и скрытность.', fx: { prot: [0, 1, 2, 4, 6], dur: [0, 15, 30, 50, 80], spd: [0, -1, -2, -3, -4], st: [0, -1, -1, -2, -3] } },
+  cargo: { n: 'Грузовой модуль', mat: ['zm_frame', 'zm_bp'], text: 'Слоты и разгрузка. Минус: скорость.', fx: { n: [0, 1, 1, 2, 2], r: [0, 0, 1, 1, 2], load: [0, 3, 6, 9, 12], spd: [0, -1, -1, -2, -2] } },
+  tank: { n: 'Топливный бак', mat: ['zm_eng', 'zm_frame'], text: 'Объём бака.', fx: { tankP: [0, 15, 30, 45, 60] } },
+  scan: { n: 'Сканер', mat: ['zm_elec', 'zm_bp'], text: 'Тайники, поиск, детектор ловушек.', fx: { cache: [0, 2, 4, 6, 9], search: [0, 1, 2, 3, 5], det: [0, 0, 1, 1, 1] } }
+};
+const ZVM_KEYS = Object.keys(ZVM);
+/* старый транспорт Зоны 2.0 → новая техника (миграция s.zg v1→v2, docs/ZONE_3.md) */
+const ZGV_OLD = { cart: { to: 'moto', dur: 100 }, cart2: { to: 'moto', dur: 150, back: { cr: 150000, need: { zs_cart: 10, zm_frame: 20, zm_mech: 20 } } }, quad: { to: 'quad', dur: 120 },
+  quad2: { to: 'quad', dur: 200, back: { cr: 600000, need: { zs_quad: 25, zm_eng: 30, zm_elec: 20, zm_frame: 20 } } }, sled: { to: 'snow', dur: 120 }, sled2: { to: 'polar', dur: 160 } };
 /* комплекты: части; бонусы за 2 и 4 надетые части */
 const ZGSET = {
   stalker: { n: 'Сталкер', text: 'универсальное исследование', b2: { spd: 5 }, b4: { anom: 8, cache: 8 } },
@@ -173,9 +190,9 @@ const ZGSET = {
 };
 /* сборка в мастерской: from — что заменяется (транспорт), need — материалы, cr — кредиты, min — минут */
 const ZGR = {
-  cart2: { t: 'veh', n: 'Армейская тележка', from: 'cart', need: { zs_cart: 10, zm_frame: 20, zm_mech: 20 }, cr: 150000, min: 360 },
-  quad2: { t: 'veh', n: '«Грифон-М»', from: 'quad', need: { zs_quad: 25, zm_eng: 30, zm_elec: 20, zm_frame: 20 }, cr: 600000, min: 1440 },
-  sled2: { t: 'veh', n: '«Полярный экспресс»', from: 'sled', need: { zs_sled: 20, zm_frame: 25, zm_anom: 3 }, cr: 400000, min: 720 },
+  buggy: { t: 'veh', n: 'Багги «Скорпион»', need: { zs_cart: 10, zm_eng: 20, zm_frame: 20, zm_mech: 20 }, cr: 450000, min: 720 },
+  suv: { t: 'veh', n: 'Внедорожник «Титан»', need: { zs_quad: 25, zm_eng: 30, zm_elec: 20, zm_frame: 30, zm_anom: 2 }, cr: 900000, min: 1440 },
+  polar: { t: 'veh', n: '«Полярный экспресс»', need: { zs_sled: 20, zm_frame: 25, zm_eng: 10, zm_anom: 3 }, cr: 400000, min: 720 },
   zc_phantom: { t: 'gear', n: 'Маскхалат «Фантом»', q: 2, need: { zs_phantom: 15, zm_anom: 6, zm_elec: 30 }, cr: 500000, min: 1440 }
 };
 /* выпадение материалов Зоны (бросок вида 'zm' в zLootRoll) */
@@ -193,7 +210,7 @@ function zgCfgApply(c) {
   for (const k in c.items || {}) { const I = ZGI[k], o = c.items[k]; if (!I || !o) continue;
     if (num(o.price, 0, 1e8)) I.price = o.price; if (num(o.lvl, 1, 100)) I.lvl = o.lvl; if (I.slot === 'pack') { if (num(o.n, 1, 40)) I.n = o.n; if (num(o.r, 0, 20)) I.r = o.r; }
     if (o.st && typeof o.st === 'object') { const st = {}; for (const s in o.st) if (ZG.stat[s] && num(o.st[s], -100, 100)) st[s] = o.st[s]; I.st = st; } }
-  for (const k in c.veh || {}) { const V = ZGV[k], o = c.veh[k]; if (!V || !o) continue; for (const f of ['n', 'r', 'spd', 'st', 'load', 'fuel', 'dur', 'lvl', 'price', 'winter', 'nx', 'flk', 'prot']) if (num(o[f], -100, 1e8)) V[f] = o[f]; }
+  for (const k in c.veh || {}) { const V = ZGV[k], o = c.veh[k]; if (!V || !o) continue; for (const f of ['n', 'r', 'spd', 'st', 'load', 'fuel', 'tank', 'dur', 'lvl', 'price', 'winter', 'nx', 'flk', 'prot']) if (num(o[f], -100, 1e8)) V[f] = o[f]; }
   for (const k in c.mat || {}) { const M = ZGM[k], o = c.mat[k]; if (M && o && num(o.v, 0, 1e7)) M.v = o.v; }
   for (const k in c.recipes || {}) { const R = ZGR[k], o = c.recipes[k]; if (!R || !o) continue; if (num(o.cr, 0, 1e9)) R.cr = o.cr; if (num(o.min, 1, 100000)) R.min = o.min;
     if (o.need && typeof o.need === 'object') { const nd = {}; for (const m in o.need) if (ZGM[m] && num(o.need[m], 1, 10000)) nd[m] = o.need[m]; if (Object.keys(nd).length) R.need = nd; } }
@@ -216,7 +233,30 @@ function zgOf(s) {
   if (!G.start) {   // стартовый набор: походный рюкзак (у каждого)
     G.start = 1; const id = 'g' + (G.nid++); G.it.push({ id, k: 'zp_hike', q: 0 }); if (!G.eq.pack) G.eq.pack = id;
   }
+  if ((G.v | 0) < 2) zgMigrate2(s, G);
+  G.kits = Array.isArray(G.kits) ? G.kits : [];
+  for (const v of G.veh) { if (!v.mods || typeof v.mods !== 'object') v.mods = {}; v.fuel = +v.fuel || 0; }
   return G;
+}
+/* миграция Зоны 2.0 → 3.0: тележки, сани и «Грифон-М» → новая техника; стоимость сборки возвращается; топливо — в бак */
+function zgMigrate2(s, G) {
+  const back = { cr: 0, need: {} }, msg = [];
+  const add = b => { back.cr += b.cr || 0; for (const k in b.need || {}) back.need[k] = (back.need[k] || 0) + b.need[k]; };
+  for (const j of G.wq.slice()) if (j.t === 'veh' && (ZGV_OLD[j.to] || !ZGV[j.to])) {   // незаконченная сборка старой техники — отмена с возвратом
+    G.wq.splice(G.wq.indexOf(j), 1); add({ cr: j.cr | 0, need: j.need || {} }); if (j.item && !G.vc) G.vc = j.item; msg.push('сборка «' + String(j.n || '').replace(/^Сборка: /, '') + '» отменена, всё возвращено'); }
+  const seen = {};
+  for (const v of G.veh.slice()) { const O = ZGV_OLD[v.k]; if (!O) continue;
+    const to = O.to, ratio = Math.max(0, Math.min(1, (+v.dur || 0) / O.dur));
+    if (O.back) { add(O.back); msg.push(ZGV[to].name + ': возвращена стоимость сборки'); }
+    if (seen[to]) { G.veh.splice(G.veh.indexOf(v), 1); if (G.vc === v.id) G.vc = seen[to]; continue; }   // два старых в одну новую — одна машина
+    v.k = to; v.dur = Math.round(ZGV[to].dur * ratio * 10) / 10; v.mods = {}; v.fuel = 0; seen[to] = v.id; }
+  s.credits = (s.credits || 0) + back.cr; for (const k in back.need) G.mat[k] = (G.mat[k] || 0) + back.need[k];
+  // топливо: в бак выбранной (или первой) машины, остаток — резерв канистр
+  const car = (G.vc && G.veh.find(x => x.id === G.vc)) || G.veh[0];
+  if (car && G.fuel > 0) { const put = Math.min(G.fuel, ZGV[car.k].tank); car.fuel = Math.round(put * 100) / 100; G.fuel = Math.round((G.fuel - put) * 100) / 100; }
+  G.fuel = Math.min(ZG.fuel.max, G.fuel);
+  if (G.veh.length || back.cr) (G.log = G.log || []).unshift({ t: Date.now(), m: 'Транспорт обновлён до новой техники' + (msg.length ? ': ' + msg.join('; ') : '') + (back.cr ? ' (+' + back.cr + ' кр)' : '') + '.' });
+  G.v = 2;
 }
 const zgItem = (G, id) => G.it.find(x => x.id === id) || null;
 const zgVeh = (G, id) => G.veh.find(x => x.id === id) || null;
@@ -224,14 +264,37 @@ const zgFree = s => !(s.zone && s.zone.state !== 'done');   // склад и г�
 function zgNeedFree(s) { if (!zgFree(s)) throw new GameError('Во время похода снаряжение и транспорт менять нельзя — сначала выйдите из Зоны.'); }
 
 /* параметры одного предмета с учётом качества */
+/* Зона 3.0: качество усиливает только назначение предмета (pri — главные параметры, по умолчанию самые крупные плюсы);
+   побочные плюсы растут на треть, скорость и разгрузка — вполовину, минусы не меняются, обзор и детектор — не растут */
+function zgPri(D) {
+  if (D.pri) return D.pri;
+  const pos = Object.entries(D.st || {}).filter(([k, v]) => v > 0 && !ZG.noq.includes(k)); if (!pos.length) return (D.pri = []);
+  const mx = Math.max(...pos.map(([, v]) => v)); return (D.pri = pos.filter(([, v]) => v >= mx * 0.6).map(([k]) => k));
+}
 function zgItemStats(it) {
   const D = ZGI[it.k]; if (!D) return {};
-  const m = zgQ(it.q).m, o = {};
-  for (const k in D.st || {}) { const b = D.st[k]; if (ZG.noq.includes(k) || b < 0) o[k] = b; else if (ZG.half.includes(k)) o[k] = Math.round(b * (1 + (m - 1) / 2) * 10) / 10; else o[k] = Math.round(b * m * 10) / 10; }
+  const m = zgQ(it.q).m, o = {}, pri = zgPri(D);
+  for (const k in D.st || {}) { const b = D.st[k];
+    if (ZG.noq.includes(k) || b < 0) o[k] = b;
+    else { const mm = pri.includes(k) ? m : 1 + (m - 1) / 3; o[k] = Math.round(b * (ZG.half.includes(k) ? 1 + (mm - 1) / 2 : mm) * 10) / 10; } }
   return o;
 }
 const zgPackSlots = it => { const D = ZGI[it.k]; return D && D.slot === 'pack' ? { n: D.n + (ZG.packQ[it.q | 0] || 0), r: D.r } : { n: 0, r: 0 }; };
 
+/* характеристики машины с учётом модулей (Зона 3.0) */
+const zgModL = (v, m) => Math.max(0, Math.min(4, (v && v.mods && v.mods[m]) | 0));
+function zgVehStats(v) {
+  const V = ZGV[v.k]; if (!V) return null;
+  const fx = (m, k) => (ZVM[m].fx[k] || [])[zgModL(v, m)] || 0;
+  const o = { n: V.n + fx('cargo', 'n'), r: V.r + fx('cargo', 'r'),
+    spd: V.spd + fx('eng', 'spd') + fx('wheel', 'spd') + fx('armor', 'spd') + fx('cargo', 'spd'),
+    winter: V.winter ? V.winter + fx('wheel', 'winter') + fx('eng', 'spd') : 0,
+    st: V.st + fx('eng', 'st') + fx('armor', 'st'), load: V.load + fx('cargo', 'load'), prot: V.prot + fx('armor', 'prot'),
+    fuel: Math.round(V.fuel * (1 + fx('eng', 'fuelP') / 100) * 1000) / 1000, tank: Math.round(V.tank * (1 + fx('tank', 'tankP') / 100)),
+    dur: V.dur + fx('armor', 'dur'), hard: fx('susp', 'hard'), wearP: fx('susp', 'wearP'),
+    cache: fx('scan', 'cache'), search: fx('scan', 'search'), det: fx('scan', 'det'), wheel: !!V.wheel, track: !!V.track };
+  return o;
+}
 /* итог снаряжения: параметры, комплекты, слоты, транспорт. Используется при входе (снимок run.kit) и в интерфейсе */
 function zgKit(s) {
   const G = zgOf(s), st = {}, sets = {}, camo = { k: null, st: 0 }; let n = 0, r = 0, ambush = 0, wspd = 0, wst = 0, noLeak = 0;
@@ -247,8 +310,9 @@ function zgKit(s) {
   const setOn = [];
   for (const id in sets) { const S = ZGSET[id], c = sets[id]; if (!S || c < 2) continue; setOn.push({ id, n: c, full: c >= 4 });
     for (const b of c >= 4 ? [S.b2, S.b4] : [S.b2]) for (const k in b) { if (k === 'ambush') ambush += b[k]; else if (k === 'wspd') wspd += b[k]; else if (k === 'wst') wst += b[k]; else if (k === 'noLeak') noLeak = 1; else if (k === 'n') n += b[k]; else st[k] = (st[k] || 0) + b[k]; } }
-  const vi = G.vc ? zgVeh(G, G.vc) : null, V = vi && ZGV[vi.k] ? ZGV[vi.k] : null;
-  const veh = V ? { id: vi.id, k: vi.k, n: V.n, r: V.r, spd: V.spd || 0, winter: V.winter || 0, st: V.st || 0, load: V.load || 0, prot: V.prot || 0, fuel: V.fuel || 0, wheel: !!V.wheel, dur: Math.max(0, +vi.dur || 0), max: V.dur } : null;
+  const vi = G.vc ? zgVeh(G, G.vc) : null, VS = vi && ZGV[vi.k] ? zgVehStats(vi) : null;
+  const veh = VS ? { id: vi.id, k: vi.k, n: VS.n, r: VS.r, spd: VS.spd, winter: VS.winter, st: VS.st, load: VS.load, prot: VS.prot, fuel: VS.fuel, wheel: VS.wheel, hard: VS.hard, wearP: VS.wearP, dur: Math.max(0, Math.min(VS.dur, +vi.dur || 0)), max: VS.dur, tank: VS.tank } : null;
+  if (VS) for (const k of ['cache', 'search', 'det']) if (VS[k]) st[k] = (st[k] || 0) + VS[k];   // сканер машины
   const cap = (k, v) => (ZG.stat[k] && ZG.stat[k].cap != null ? Math.min(ZG.stat[k].cap, v) : v);
   for (const k in st) st[k] = Math.round(cap(k, st[k]) * 10) / 10;
   return { st, camo, n, r, veh, sets: setOn, ambush: Math.min(60, ambush), wspd, wst, noLeak };
@@ -318,7 +382,7 @@ function zgStepMs(run, M, x, y, t, ms) {
   if (V) {
     if (V.dur <= 0) vmul = 1 + ZG.veh.broken / 100;
     else if (V.fuel > 0 && !(run.fuel > 0)) vmul = 1 + ZG.veh.noFuel / 100;
-    else if (!(V.wheel && hard)) spd += (V.winter && zgWinter(M, x, y)) ? V.winter : V.spd;
+    else { const vs = (V.winter && zgWinter(M, x, y)) ? V.winter : V.spd; spd += V.wheel && hard ? vs * (V.hard || 0) / 100 : vs; }
   }
   spd = Math.max(-30, Math.min(ZG.spdMax, spd));
   return Math.round(ms * (1 - spd / 100) * vmul * (1 + zgOverPct(run) / 100) * zgWx(run, t).ms);
@@ -327,7 +391,7 @@ function zgStepMs(run, M, x, y, t, ms) {
 function zgStepWear(run, M, x, y) {
   const V = run.kit && run.kit.veh; if (!V) return;
   if (V.fuel > 0 && run.fuel > 0) run.fuel = Math.max(0, Math.round((run.fuel - V.fuel) * 100) / 100);
-  if (V.wheel && zTerr(M, x, y).hard && V.dur > 0) V.dur = Math.max(0, Math.round((V.dur - ZG.veh.hardWear) * 10) / 10);
+  if (V.wheel && zTerr(M, x, y).hard && V.dur > 0) V.dur = Math.max(0, Math.round((V.dur - ZG.veh.hardWear * (1 - (V.wearP || 0) / 100)) * 10) / 10);
 }
 function zgWear(run, t, n, why) {
   const V = run.kit && run.kit.veh; if (!V || V.dur <= 0) return;
@@ -344,7 +408,8 @@ const zgVisAdd = (run, t) => Math.min(1, (run.kit && run.kit.st.vis) || 0) + zgW
 function zgRunInit(s, run, M, now, kind) {
   const K = zgKit(s), G = zgOf(s);
   run.kit = K; run.kind = ZG.kinds[kind] ? kind : 'exped';
-  if (K.veh && K.veh.fuel > 0) { run.fuel = G.fuel; G.fuel = 0; } else run.fuel = 0;
+  const car = K.veh ? zgVeh(G, K.veh.id) : null;
+  if (car && K.veh.fuel > 0) { run.fuel = Math.min(K.veh.tank || 999, +car.fuel || 0); car.fuel = 0; } else run.fuel = 0;
   // погода: на всю длину похода, по 15 минут
   const wx = []; if (!M.indoor) { const W = M.ny ? ZG.wxNy : ZG.wxW, tot = Object.values(W).reduce((a, b) => a + b, 0);
     for (let t = now; t < run.endsAt; t += ZG.wxMs) { let r = zr(s) * tot, k = 'clear'; for (const id in W) { r -= W[id]; if (r < 0) { k = id; break; } } wx.push({ t, k }); } }
@@ -353,12 +418,15 @@ function zgRunInit(s, run, M, now, kind) {
 /* конец похода: материалы — на склад, прочность и топливо — обратно */
 function zgRunEnd(s, run, ok, R) {
   const G = zgOf(s), K = run.kit; if (!K) return;
-  if (K.veh) { const v = zgVeh(G, K.veh.id); if (v) v.dur = Math.max(0, Math.round(K.veh.dur * 10) / 10); }
-  G.fuel = Math.min(ZG.fuel.max * 4, Math.round(((G.fuel || 0) + (run.fuel || 0)) * 100) / 100); run.fuel = 0;
+  const v = K.veh ? zgVeh(G, K.veh.id) : null;
+  if (v) { const mx = ZGV[v.k] ? zgVehStats(v).dur : K.veh.max; v.dur = Math.max(0, Math.min(mx, Math.round(K.veh.dur / (K.veh.max || mx) * mx * 10) / 10));   // в долях: поход мог начаться до смены техники
+    const tank = ZGV[v.k] ? zgVehStats(v).tank : 0, put = Math.min(Math.max(0, tank - (+v.fuel || 0)), run.fuel || 0);
+    v.fuel = Math.round(((+v.fuel || 0) + put) * 100) / 100; run.fuel = (run.fuel || 0) - put; }
+  G.fuel = Math.min(ZG.fuel.max, Math.round(((G.fuel || 0) + Math.max(0, run.fuel || 0)) * 100) / 100); run.fuel = 0;
   if (!ok) return;
   R.zm = R.zm || {};
   for (const c of run.cargo) if (c.k === 'zm' && ZGM[c.key]) {
-    if (c.key === 'zu_fuel') { G.fuel = Math.round((G.fuel + c.n * ZG.fuel.can) * 100) / 100; R.zm[c.key] = (R.zm[c.key] || 0) + c.n; continue; }
+    if (c.key === 'zu_fuel' && G.fuel + c.n * ZG.fuel.can <= ZG.fuel.max) { G.fuel = Math.round((G.fuel + c.n * ZG.fuel.can) * 100) / 100; R.zm[c.key] = (R.zm[c.key] || 0) + c.n; continue; }   // резерв полон — канистры на склад
     G.mat[c.key] = (G.mat[c.key] || 0) + c.n; R.zm[c.key] = (R.zm[c.key] || 0) + c.n;
   }
 }
@@ -454,6 +522,13 @@ const zgMatHave = (G, need, mul) => Object.keys(need).every(k => (G.mat[k] || 0)
 const zgMatTake = (G, need, mul) => { for (const k in need) G.mat[k] = (G.mat[k] || 0) - Math.ceil(need[k] * (mul || 1)); };
 const zgMatGive = (G, need, mul) => { for (const k in need) G.mat[k] = (G.mat[k] || 0) + Math.ceil(need[k] * (mul || 1)); };
 /* цена шага улучшения: q — текущее качество */
+/* цена улучшения модуля техники: дороже предметов в 1,5 раза; материалы — по назначению модуля */
+function zgModCost(v, m) {
+  const M = ZVM[m]; if (!M || !v) return null; const q = zgModL(v, m); if (q >= 4) return null;
+  const U = ZG.up, k = U.mult[q], need = {}; need[M.mat[0]] = Math.ceil(U.mat * k * 1.5); need[M.mat[1]] = (need[M.mat[1]] || 0) + Math.ceil(U.mat * k * 1.5);
+  if (U.bp[q]) need.zm_bp = (need.zm_bp || 0) + U.bp[q]; if (U.anom[q]) need.zm_anom = U.anom[q]; if (U.red[q]) need.zs_red = U.red[q];
+  return { need, cr: Math.round(U.cr * k * 1.5), ms: U.min[q] * 60000, to: q + 1 };
+}
 function zgUpCost(it) {
   const D = ZGI[it.k], q = it.q | 0; if (!D || q >= 4) return null;
   const U = ZG.up, m = U.mult[q], g = U.by[D.grp] || U.by.armor, need = {};
@@ -471,7 +546,8 @@ function zgSync(s, now) {   // завершение работ мастерск�
   for (const j of done) {
     G.wq.splice(G.wq.indexOf(j), 1);
     if (j.t === 'up') { const it = zgItem(G, j.item); if (it) it.q = Math.min(4, Math.max(it.q | 0, j.to)); }
-    else if (j.t === 'veh') { const v = zgVeh(G, j.item); if (v) { v.k = j.to; v.dur = ZGV[j.to].dur; if (!G.vc) G.vc = v.id; } }
+    else if (j.t === 'veh') { if (ZGV[j.to] && !G.veh.some(x => x.k === j.to)) { const id = 'v' + (G.nid++); G.veh.push({ id, k: j.to, dur: ZGV[j.to].dur, mods: {}, fuel: 0 }); if (!G.vc) G.vc = id; } }
+    else if (j.t === 'mod') { const v = zgVeh(G, j.item); if (v) { v.mods = v.mods || {}; v.mods[j.m] = Math.min(4, Math.max(zgModL(v, j.m), j.to)); if (!G.vc && j.vc) G.vc = v.id; } }
     else if (j.t === 'gear') { G.it.push({ id: 'g' + (G.nid++), k: j.to, q: j.q | 0 }); }
     (G.log = G.log || []).unshift({ t: j.end, m: j.n + ' — готово.' }); if (G.log.length > 20) G.log.length = 20;
   }
@@ -513,16 +589,16 @@ function zgHandle(s, action, p, now) {
     }
     case 'zoneVehBuy': {
       zgNeedFree(s); const k = String(p.key || ''), V = ZGV[k], cur = String(p.cur || 'c');
-      if (!V || (!V.price && !V.nx && !V.flk)) throw new GameError('Этого нет в продаже.');
+      if (!V || V.craft || (!V.price && !V.nx && !V.flk)) throw new GameError('Этого нет в продаже.');
       if (V.ny && !NY_SCALE.on && !(cur === 'nx' && V.nx)) throw new GameError('Сезонный транспорт продаётся в праздничный сезон.');
       if (L < V.lvl) throw new GameError('Нужен ' + V.lvl + ' уровень командира.');
-      if (G.veh.some(v => v.k === k || ZGV[v.k].from === k)) throw new GameError('Такой транспорт у вас уже есть.');
+      if (G.veh.some(v => v.k === k)) throw new GameError('Такая техника у вас уже есть.');
       if (G.veh.length >= 6) throw new GameError('Гараж полон.');
       let paid;
       if (cur === 'nx' && V.nx) { if ((s.nx || 0) < V.nx) throw new GameError('Не хватает Nexus (нужно ' + V.nx + ').'); s.nx -= V.nx; paid = { nx: V.nx }; }
       else if (cur === 'flk' && V.flk) { if ((s.flk || 0) < V.flk) throw new GameError('Не хватает снежинок (нужно ' + V.flk + ').'); s.flk -= V.flk; paid = { flk: V.flk }; }
       else { if (!V.price) throw new GameError('Выберите валюту.'); if (s.credits < V.price) throw new GameError('Не хватает кредитов (нужно ' + V.price + ').'); s.credits -= V.price; paid = { c: V.price }; }
-      const id = 'v' + (G.nid++); G.veh.push({ id, k, dur: V.dur }); if (!G.vc) G.vc = id;
+      const id = 'v' + (G.nid++); G.veh.push({ id, k, dur: V.dur, mods: {}, fuel: 0 }); if (!G.vc) G.vc = id;
       return { id, paid };
     }
     case 'zoneVehSet': {
@@ -533,11 +609,46 @@ function zgHandle(s, action, p, now) {
     }
     case 'zoneVehRepair': {
       zgNeedFree(s); const v = zgVeh(G, String(p.id || '')); if (!v) throw new GameError('Нет такого транспорта.');
-      const V = ZGV[v.k], miss = Math.ceil(V.dur - v.dur); if (miss <= 0) throw new GameError('Транспорт исправен.');
+      if (zgBusy(G, v.id)) throw new GameError('Техника в мастерской.');
+      const VS = zgVehStats(v), miss = Math.ceil(VS.dur - v.dur); if (miss <= 0) throw new GameError('Техника исправна.');
       const cr = Math.round(miss * ZG.veh.repairCr), mech = Math.ceil(miss * ZG.veh.repairMech);
       if (s.credits < cr) throw new GameError('Не хватает кредитов (нужно ' + cr + ').');
       if ((G.mat.zm_mech || 0) < mech) throw new GameError('Нужно механических деталей: ' + mech + ' (есть ' + (G.mat.zm_mech || 0) + ').');
-      s.credits -= cr; G.mat.zm_mech -= mech; v.dur = V.dur; return { cr, mech };
+      s.credits -= cr; G.mat.zm_mech -= mech; v.dur = VS.dur; return { cr, mech };
+    }
+    case 'zoneVehFuel': {   // заправить бак: сначала из резерва канистр, недостающее — покупка
+      zgNeedFree(s); const v = zgVeh(G, String(p.id || '')); if (!v) throw new GameError('Нет такой техники.');
+      const VS = zgVehStats(v), need = Math.round((VS.tank - (+v.fuel || 0)) * 100) / 100; if (need <= 0.01) throw new GameError('Бак полный.');
+      const res = Math.min(G.fuel || 0, need), buy = Math.round((need - res) * 100) / 100, cost = Math.round(buy * ZG.fuel.price / ZG.fuel.can);
+      if (s.credits < cost) throw new GameError('Не хватает кредитов (нужно ' + cost + ').');
+      s.credits -= cost; G.fuel = Math.round((G.fuel - res) * 100) / 100; v.fuel = VS.tank; return { fuel: v.fuel, res, buy, cost };
+    }
+    case 'zoneVehMod': {   // улучшение модуля техники
+      zgNeedFree(s); const v = zgVeh(G, String(p.id || '')), m = String(p.m || ''); if (!v) throw new GameError('Нет такой техники.');
+      if (!ZVM[m]) throw new GameError('Нет такого модуля.');
+      if (zgBusy(G, v.id)) throw new GameError('Эта техника уже в мастерской.');
+      if (G.wq.length >= ZG.jobs.max) throw new GameError('Очередь мастерской заполнена (' + ZG.jobs.max + ').');
+      const C = zgModCost(v, m); if (!C) throw new GameError('Модуль уже легендарный.');
+      if (!zgMatHave(G, C.need)) throw new GameError('Не хватает материалов.');
+      if (s.credits < C.cr) throw new GameError('Не хватает кредитов (нужно ' + C.cr + ').');
+      s.credits -= C.cr; zgMatTake(G, C.need);
+      const was = G.vc === v.id; if (was) G.vc = null;   // на время работы машина в мастерской
+      const Q = zgQueue(G, now, C.ms), id = 'w' + (G.nid++);
+      G.wq.push({ id, t: 'mod', item: v.id, m, to: C.to, vc: was ? 1 : 0, n: ZGV[v.k].name + ': ' + ZVM[m].n.toLowerCase() + ' → ' + zgQ(C.to).s, start: Q.start, end: Q.end, cr: C.cr, need: C.need });
+      return { id, end: Q.end };
+    }
+    case 'zoneKitSave': {   // комплект: надетое + техника
+      zgNeedFree(s); const i = p.i | 0; if (i < 0 || i > 2) throw new GameError('Комплектов три.');
+      const name = String(p.name || '').replace(/[<>"'&]/g, '').trim().slice(0, 20) || 'Комплект ' + (i + 1);
+      G.kits[i] = { n: name, eq: Object.assign({}, G.eq), vc: G.vc || null }; return { i };
+    }
+    case 'zoneKitLoad': {
+      zgNeedFree(s); const K = G.kits[p.i | 0]; if (!K) throw new GameError('Комплект пуст.');
+      const miss = [];
+      for (const sl of ZG.slots) { const id = K.eq && K.eq[sl]; if (!id) { if (sl !== 'pack') delete G.eq[sl]; continue; }
+        const it = zgItem(G, id); if (!it || !ZGI[it.k] || ZGI[it.k].slot !== sl || L < ZGI[it.k].lvl || zgBusy(G, id)) { miss.push(ZG.slotN[sl]); continue; } G.eq[sl] = id; }
+      if (K.vc) { const v = zgVeh(G, K.vc); if (v && !zgBusy(G, v.id)) G.vc = v.id; else miss.push('техника'); } else G.vc = null;
+      return { miss };
     }
     case 'zoneFuelBuy': {
       zgNeedFree(s); const n = Math.max(1, Math.min(12, p.n | 0)), add = n * ZG.fuel.can, cost = n * ZG.fuel.price;
@@ -561,7 +672,8 @@ function zgHandle(s, action, p, now) {
       zgNeedFree(s); const k = String(p.key || ''), R = ZGR[k]; if (!R) throw new GameError('Нет такой схемы.');
       if (G.wq.length >= ZG.jobs.max) throw new GameError('Очередь мастерской заполнена (' + ZG.jobs.max + ').');
       let item = null;
-      if (R.t === 'veh') { const v = G.veh.find(x => x.k === R.from); if (!v) throw new GameError('Нужен базовый транспорт: ' + ZGV[R.from].name + '.'); if (zgBusy(G, v.id)) throw new GameError('Этот транспорт уже в мастерской.'); if (L < ZGV[k].lvl) throw new GameError('Нужен ' + ZGV[k].lvl + ' уровень командира.'); item = v.id; }
+      if (R.t === 'veh') { if (!ZGV[k]) throw new GameError('Нет такой техники.'); if (G.veh.some(x => x.k === k) || G.wq.some(j => j.t === 'veh' && j.to === k)) throw new GameError('Такая техника у вас уже есть.');
+        if (G.veh.length + G.wq.filter(j => j.t === 'veh').length >= 6) throw new GameError('Гараж полон.'); if (L < ZGV[k].lvl) throw new GameError('Нужен ' + ZGV[k].lvl + ' уровень командира.'); }
       else if (G.it.length >= ZG.store) throw new GameError('Склад Зоны полон.');
       if (!zgMatHave(G, R.need)) throw new GameError('Не хватает материалов или частей схемы.');
       if (s.credits < R.cr) throw new GameError('Не хватает кредитов (нужно ' + R.cr + ').');
@@ -574,7 +686,7 @@ function zgHandle(s, action, p, now) {
     case 'zoneJobCancel': {   // отмена: всё возвращается
       zgNeedFree(s); const j = G.wq.find(x => x.id === String(p.id || '')); if (!j) throw new GameError('Нет такой работы.');
       G.wq.splice(G.wq.indexOf(j), 1); s.credits += j.cr | 0; zgMatGive(G, j.need || {});
-      if (j.t === 'veh' && !G.vc && zgVeh(G, j.item)) G.vc = j.item;   // транспорт снова выбран
+      if (j.t === 'mod' && j.vc && !G.vc && zgVeh(G, j.item)) G.vc = j.item;   // техника снова выбрана
       // очередь идёт подряд: начатые работы не трогаем, ещё не начатые сдвигаются на место отменённой
       let t = now; for (const x of G.wq.slice().sort((a, b) => a.start - b.start)) { if (x.start > now) { const d = x.end - x.start; x.start = Math.max(now, t); x.end = x.start + d; } t = Math.max(t, x.end); }
       return { cr: j.cr | 0 };
@@ -619,8 +731,8 @@ function zgRunHandle(s, action, p, now) {
       const c = run.cargo.find(x => x.id === String(p.id || '')); if (!c || c.k !== 'zm' || !ZGM[c.key] || !ZGM[c.key].use) throw new GameError('Это нельзя использовать.');
       if (run.state !== 'active' || now < run.busyUntil - 50 || run.act) throw new GameError('Сейчас нельзя: отряд занят.');
       let msg;
-      if (c.key === 'zu_fuel') { if (!(run.kit.veh && run.kit.veh.fuel > 0)) throw new GameError('Топливо нужно только квадроциклу.'); run.fuel = Math.round(((run.fuel || 0) + ZG.fuel.can) * 100) / 100; msg = 'Заправка: +' + ZG.fuel.can + ' л.'; }
-      else if (c.key === 'zu_rep') { const V = run.kit.veh; if (!V) throw new GameError('Транспорта нет.'); if (V.dur >= V.max) throw new GameError('Транспорт исправен.'); V.dur = Math.min(V.max, V.dur + 30); msg = 'Ремкомплект: транспорт подлатан (+30).'; }
+      if (c.key === 'zu_fuel') { if (!(run.kit.veh && run.kit.veh.fuel > 0)) throw new GameError('Техники нет.'); if ((run.fuel || 0) + ZG.fuel.can > (run.kit.veh.tank || 999)) throw new GameError('Бак почти полный.'); run.fuel = Math.round(((run.fuel || 0) + ZG.fuel.can) * 100) / 100; msg = 'Заправка: +' + ZG.fuel.can + ' л.'; }
+      else if (c.key === 'zu_rep') { const V = run.kit.veh; if (!V) throw new GameError('Техники нет.'); if (V.dur >= V.max) throw new GameError('Транспорт исправен.'); V.dur = Math.min(V.max, V.dur + 30); msg = 'Ремкомплект: транспорт подлатан (+30).'; }
       else { if (zInf(run) || run.supplies >= ZONE_CFG.supplies) throw new GameError('Снабжения и так полно.'); run.supplies = Math.min(ZONE_CFG.supplies, run.supplies + 20); msg = 'Сухпаёк: +20 снабжения.'; }
       c.n--; c.v = Math.round(c.v * c.n / (c.n + 1)); if (c.n <= 0) run.cargo.splice(run.cargo.indexOf(c), 1); else zgRename(c);
       zLog(run, now, msg); run.rev++; return { msg };
@@ -636,5 +748,5 @@ function zgRunHandle(s, action, p, now) {
   }
   throw new GameError('Неизвестное действие Зоны.');
 }
-const ZG_ACTIONS = ['zoneGearBuy', 'zoneGearEquip', 'zoneGearOff', 'zoneGearSell', 'zoneVehBuy', 'zoneVehSet', 'zoneVehRepair', 'zoneFuelBuy', 'zoneUpStart', 'zoneCraft', 'zoneJobCancel'];
+const ZG_ACTIONS = ['zoneGearBuy', 'zoneGearEquip', 'zoneGearOff', 'zoneGearSell', 'zoneVehBuy', 'zoneVehSet', 'zoneVehRepair', 'zoneVehFuel', 'zoneVehMod', 'zoneKitSave', 'zoneKitLoad', 'zoneFuelBuy', 'zoneUpStart', 'zoneCraft', 'zoneJobCancel'];
 const ZG_RUN_ACTIONS = ['zoneSort', 'zoneSplit', 'zoneMerge', 'zoneUseC', 'zoneTrade'];

@@ -3242,6 +3242,7 @@ const Game = {
   },
   sync(s, now) {
     if (s && s.fighters && typeof fwOf === 'function') fwOf(s, now);
+    if (s && s.zg && (s.zg.v | 0) < 2 && typeof zgOf === 'function') zgOf(s);   /* Зона 3.0: миграция техники (один раз) */
     if (s && s.zg && typeof zgSync === 'function') zgSync(s, now);   /* Зона 2.0: работы мастерской доводятся при любом запросе */
     if (s && (s.xpb > now || s.xpl > now) && !(s.buffs && s.buffs.drug && s.buffs.drug.until > now)) {   // 2026-11-30: купленный по-старому препарат — в ячейку бафа (виден таймер)
       const k = s.xpl > now ? 'drug_xpl' : 'drug_xpb'; (s.buffs = s.buffs || {}).drug = { k, until: k === 'drug_xpl' ? s.xpl : s.xpb, from: now }; s.xpb = 0; s.xpl = 0; }   // призы колеса удачи готовы заранее (видны до первого вращения)

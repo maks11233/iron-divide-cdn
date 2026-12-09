@@ -69,12 +69,12 @@ let zgRt = 'store', zgStoreF = 'all', zgStoreSort = 'slot', zgCtx = null;
 const ZG_DOLL = { l: ['nvg', 'camo', 'pack'], r: ['head', 'body', 'legs', 'boots'], x: [] };
 function zg3Slot(G, sl) {
   const it = zgItem(G, G.eq[sl]);
-  return `<div class="zg3sl s-${sl}${it ? ' on' : ''}" data-zgdrop="slot:${sl}" data-zgi="${it ? it.id : ''}" style="--qc:${it ? zgQc(it.q) : '#3d372d'}"${it ? zgTipA(zgItemTip(it)) : ` title="${ZG.slotN[sl]} — пусто: перетащите сюда предмет"`}>${it ? zgPic(it.k, sl) : zgSvg(sl, 'empty')}<small>${ZG.slotN[sl]}</small>${it && it.q ? `<i class="qb">${zgRom(it.q)}</i>` : ''}</div>`;
+  return `<div class="zg3sl s-${sl}${it ? ' on' : ''}" data-zgdrop="slot:${sl}" data-zgi="${it ? it.id : ''}" style="--qc:${it ? zgQc(it.q) : '#3d372d'}"${it ? zgTipA(zgItemTip(it)) : ` title="${ZG.slotN[sl]} — пусто: перетащите сюда предмет"`}>${it ? zgPic(it.k, sl) : (typeof slotSil === 'function' ? slotSil(sl) : zgSvg(sl, 'empty'))}<small>${ZG.slotN[sl]}</small>${it && it.q ? `<i class="qb">${zgRom(it.q)}</i>` : ''}</div>`;
 }
 function zg3Doll(G, K) {
   const f = S.fighters[0], L = typeof lookOf === 'function' ? lookOf(f) : {}, sk = typeof wardSk === 'function' ? wardSk(L.ws && WARD.skin[L.ws] ? L.ws : 'base', L.cimg || 'crown_m') : '';
   const w = f.eq && f.eq.weapon && ITEMS[f.eq.weapon.key] ? f.eq.weapon.key : null, V = K.veh;
-  const wpn = `<div class="zg3wpn${w ? ' r' + ITEMS[w].tier : ''}"${w ? (typeof itemTip === 'function' ? tipAttr(itemTip(w, f.eq.weapon.plus || 0) + '<br><small>Оружие командира — меняется в основном рюкзаке</small>') : '') : ' title="Оружие командира — в основном рюкзаке"'}>${w ? weaponIconH(w) : '<span class="muted">Оружие</span>'}<small>Оружие</small></div>`;
+  const wpn = `<div class="zg3wpn${w ? ' r' + ITEMS[w].tier : ''}"${w ? (typeof itemTip === 'function' ? tipAttr(itemTip(w, f.eq.weapon.plus || 0) + '<br><small>Оружие командира — меняется в основном рюкзаке</small>') : '') : ' title="Оружие командира — в основном рюкзаке"'}>${w ? weaponIconH(w) : (typeof slotSil === 'function' ? slotSil('weapon') : '<span class="muted">Оружие</span>')}<small>Оружие</small></div>`;
   return `<div class="zg3doll"${zgBg('bg_zone')}>
     ${V ? `<div class="zg3car">${zgVehImg(V.k)}</div>` : ''}
     ${sk ? `<img class="zg3sk" src="${sk}" alt="" draggable="false">` : ''}
@@ -194,7 +194,7 @@ function zgVehView() {
   const bSel = sel ? `<button class="btn sm ok" data-act="zgVehSet" data-id="" ${free ? '' : 'disabled'} title="Нажмите, чтобы идти пешком">✓ Выбрана</button>` : `<button class="btn sm hot" data-act="zgVehSet" data-id="${v.id}" ${free && !busy ? '' : 'disabled'}>${busy ? 'В мастерской' : 'Выбрать'}</button>`;
   const bMod = `<button class="btn sm hot2" data-act="zgTab" data-id="work" data-sel="m:${v.id}:${zgModSel || (ZVM_KEYS.find(m => zgModL(v, m) < 4) || 'eng')}">${zg3i('kit')}Модернизация</button>`;
   const bFuel = `<button class="btn sm" data-act="zg3Fuel" data-id="${v.id}" ${free && !busy && need > 0.01 && S.credits >= fcost ? '' : 'disabled'}${zgTipA('Сначала из резерва канистр (' + Math.floor(G.fuel) + ' л), недостающее — покупка: ' + ZG.fuel.price + ' кр за ' + ZG.fuel.can + ' л.')}>Заправить<small>${need <= 0.01 ? 'полный' : fcost ? fmt(fcost) + ' кр' : 'из резерва'}</small></button>`;
-  const bRep = `<button class="btn sm" data-act="zgRepair" data-id="${v.id}" ${free && !busy && miss > 0 && S.credits >= rcr && (G.mat.zm_mech || 0) >= rme ? '' : 'disabled'}>Ремонт<small>${miss > 0 ? fmt(rcr) + ' кр · ' + rme + ' мех.' : 'исправна'}</small></button>`;
+  const bRep = `<button class="btn sm" data-act="zgRepair" data-id="${v.id}" ${free && !busy && miss > 0 && S.credits >= rcr && (G.mat.zm_mech || 0) >= rme ? '' : 'disabled'}${zgTipA(miss > 0 ? 'Ремонт: ' + fmt(rcr) + ' кр и ' + rme + ' мех.' : 'Техника исправна')}>Ремонт<small>${miss > 0 ? fmt(rcr) + ' кр · ' + rme + ' мех.' : 'исправна'}</small></button>`;
   const mid = `<div class="zg3stage"${zgBg('bg_garage')}>
       <div class="zg3vhead"><span class="zg3emb">${zgPic('ic_garage', 'veh')}</span><span class="t"><b>${esc(short(V.name))}</b><small>${esc(V.cls)} · ${esc(V.text)}</small></span>
       <span class="zg3hb">${bSel}${bMod}</span><span class="zg3rank" style="--rc:${zgQc(rk - 1)}"${zgTipA('Ранг техники растёт с уровнями модулей (сумма уровней всех 7 модулей).')}><b>${zgRom(rk - 1)}</b><small>Ранг техники</small></span></div>

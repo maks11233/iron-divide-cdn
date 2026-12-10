@@ -394,6 +394,12 @@ for (const [key, fam, name, sn, lvl, price, e0] of BUFFS) {
 /* Препараты опыта (2026-11-30): из Nexus market — в рюкзак, применяются как баф (ячейка 'drug': «Рывок» и «Заморозка» заменяют друг друга,
    тот же — продлевает до 3 ч). Действие — xpDrug (опыт за бои и спецоперации); be пустой — сила отряда не меняется. */
 BUFF_FAM.drug = { name: 'Препарат', min: 60 };
+/* 2026-12-10: «Выучка» — +50% опыта наёмникам (не командиру), своя ячейка бафа, складывается с «Рывком» */
+BUFF_FAM.mdrug = { name: 'Препарат для наёмников', min: 60 };
+const MXP = { boost: 1.5 };
+def('drug_mxp', 'Препарат «Выучка»', 'use', 3, 1, 0, {});
+Object.assign(ITEMS.drug_mxp, { fam: 'mdrug', sn: 'Выучка', be: {}, bg: 'mdrug', dur: 60, ck: 'drug_mxp', buff: 1, art: 'drug_mxp', btx: '+50% опыта наёмникам',
+  desc: 'На 60 мин: наёмники и герои отряда получают +50% опыта за бои и спецоперации (командир — без изменений). Применяется из рюкзака, срок идёт по реальному времени. Повторный приём продлевает срок (до 3 ч). Складывается с «Рывком».' });
 for (const [k, name, sn, eff, tx] of [['drug_xpb', 'Препарат «Рывок»', 'Рывок', 'xpb', '+50% опыта за бои и спецоперации'], ['drug_xpl', 'Препарат «Заморозка»', 'Заморозка', 'xpl', 'опыт не начисляется — уровень не растёт']]) {
   def(k, name, 'use', 3, 1, 0, {});
   Object.assign(ITEMS[k], { fam: 'drug', sn, be: {}, bg: 'drug', dur: 60, ck: k, buff: 1, drug: eff, art: k, btx: tx,
@@ -2228,6 +2234,7 @@ const mercQ = f => (f.hero ? 4 : f.q | 0);
    Тренировочный центр = «Тренировочная площадка» (academy): места по её уровню; 8 тренировок характеристик + учебные операции (опыт).
    Ранг тренировки даёт постоянную прибавку (MTR: pct — доля, add — единицы); профильные (по специализации) — ×profK.
    Повышение качества: уровень, боевые победы (f.w), сумма рангов, два профильных ранга, уровень площадки, кредиты. Опыт наёмника: 120·L^1,7·q, предел 100 ур. */
+const HIRE_LVL = 1;
 const MDEV = {
   qMul: [1, 1.10, 1.25, 1.45, 1.70],
   lvlMax: 100, xp: { p: 1.7 },
@@ -2468,6 +2475,8 @@ const XP_BON_MAX = 1;
 const ADAPT = { hard: 1.1, extreme: 1.25, max: 5 };   // этап 6: подстройка врагов «Сложно»/«Экстрим» под сильный отряд   // этап 6: предел суммы бонусов опыта (лагерь + клан + бафы + наставник) — +100%
 // 2026-11-30: препарат — баф в ячейке s.buffs.drug (из рюкзака); s.xpb/s.xpl — купленные до этого дня (досиживают свой срок)
 const drugOn = (s, now) => { const b = s.buffs && s.buffs.drug; return b && b.until > now && ITEMS[b.k] ? ITEMS[b.k].drug : null; };
+const mxpOn = (s, now) => { const b = s.buffs && s.buffs.mdrug; return !!(b && b.until > now && b.k === 'drug_mxp'); };
+const mxpXp = (s, f, now, xp) => f && f.id !== 'cmd' && mxpOn(s, now) ? Math.round(xp * MXP.boost) : xp;   // «Выучка»
 const xpDrug = (s, now, xp) => { const d = drugOn(s, now); return d === 'xpl' || (!d && s.xpl > now) ? 0 : d === 'xpb' || (!d && s.xpb > now) ? Math.round(xp * XP_DRUG.boost) : xp; };
 function gainXp(s, f, n) {
   if (!(n > 0)) return 0;
@@ -2592,6 +2601,7 @@ const NXSHOP = [
   { id: 'tk', name: 'Билет колеса', cost: 8, ic: 'tk', text: 'Один бесплатный оборот колеса', tickets: 1 },
   { id: 'tk5', name: 'Пять билетов', cost: 35, ic: 'tk', text: 'Пять оборотов колеса, выгоднее', tickets: 5 },
   { id: 'xpb', name: 'Препарат «Рывок»', cost: 25, ic: 'xp', xpb: 3600000, text: 'Кладётся в рюкзак. Примите, когда удобно: на 1 час +50% опыта за бои и спецоперации. Снимает «Заморозку»' },
+  { id: 'mxp', name: 'Препарат «Выучка»', cost: 25, ic: 'xp', mxp: 1, text: 'Кладётся в рюкзак. Примите, когда удобно: на 1 час наёмники получают +50% опыта за бои и спецоперации. Командир — без изменений. Складывается с «Рывком»' },
   { id: 'xpl', name: 'Препарат «Заморозка»', cost: 10, ic: 'xp', xpl: 3600000, text: 'Кладётся в рюкзак. Примите, когда удобно: на 1 час опыт не начисляется — уровень не растёт. Снимает «Рывок»' },
   // xp1 (опыт за Nexus) снят с продажи 2026-11-24: рост уровней после 10-го замедлен втрое
   // xp2 (опыт за Nexus) снят с продажи 2026-11-24: рост уровней после 10-го замедлен втрое
@@ -3615,7 +3625,7 @@ const Game = {
       case 'hire': {
         if (!CLASSES[p.cls]) throw new GameError('Неизвестный класс.');
         if (s.fighters.length - 1 >= rosterCap(s.b.barracks)) throw new GameError('Казарма переполнена. Улучшите её.');
-        const lvl = Math.max(1, cmd.lvl - 1);
+        const lvl = HIRE_LVL;   // 2026-12-10: наёмник приходит новичком — 1 ур., опыт с нуля
         pay(s, hireCost(p.cls, lvl));
         const f = addMerc(s, p.cls, lvl, 0);
         pushLog(s, now, 'Нанят боец: ' + f.name + ', ' + CLASSES[f.cls].name + '.');
@@ -3651,7 +3661,7 @@ const Game = {
         const A = agOf(s), o = A.offers[p.i];
         if (!o) throw new GameError('Такого кандидата нет.');
         if (s.fighters.length - 1 >= rosterCap(s.b.barracks)) throw new GameError('Казарма переполнена. Улучшите её.');
-        const lvl = Math.max(1, cmd.lvl - 1);
+        const lvl = HIRE_LVL;   // 2026-12-10: наёмник приходит новичком — 1 ур., опыт с нуля
         pay(s, mercHireCost(o.cls, lvl, o.q));
         const f = addMerc(s, o.cls, lvl, o.q);
         A.offers.splice(p.i, 1);
@@ -3808,8 +3818,8 @@ const Game = {
           setCamp(campB(s), cmd.lvl, true); if (!was) { s.energy = Math.min(energyMax(), s.energy + VIP.energy); if (s.energy >= energyMax()) s.energyAt = now; }
         }
         if (g.xp) { if (cmd.lvl >= LVL_MAX) { s.nx += g.cost; throw new GameError('Максимальный уровень.'); } gainXp(s, cmd, Math.max(1, Math.round(xpReq(cmd.lvl) * g.xp))); }
-        if (g.xpb || g.xpl) { if (invUsed(s) >= invCap(s) && !s.inv.some(x => x.key === (g.xpb ? 'drug_xpb' : 'drug_xpl') && x.n < STACK_MAX)) { s.nx += g.cost; throw new GameError('Рюкзак полон — освободите место для препарата.'); }
-          addItem(s, g.xpb ? 'drug_xpb' : 'drug_xpl'); }   // 2026-11-30: препарат — в рюкзак, применяется как баф (useBuff)
+        if (g.xpb || g.xpl || g.mxp) { const dk = g.mxp ? 'drug_mxp' : g.xpb ? 'drug_xpb' : 'drug_xpl'; if (invUsed(s) >= invCap(s) && !s.inv.some(x => x.key === dk && x.n < STACK_MAX)) { s.nx += g.cost; throw new GameError('Рюкзак полон — освободите место для препарата.'); }
+          addItem(s, dk); }   // 2026-11-30: препарат — в рюкзак, применяется как баф (useBuff)
         if (g.kit) for (const sl of MERC_SLOTS) { const k = bestMerc(sl, Math.max(1, cmd.lvl)); if (k) addItem(s, k, true); }
         pushLog(s, now, 'Nexus market: ' + g.name + '.');
         return { got: g.name };
@@ -4384,7 +4394,7 @@ const Game = {
         s.credits += o.c; s.supplies += o.s; s.parts += o.p;
         if (o.item) addItem(s, o.item, true);
         const xp = xpDrug(s, now, Math.round(o.xp * xpMul(s.b.academy)));   // препараты опыта
-        for (const id of s.squad) { const f = s.fighters.find(x => x.id === id); if (f) gainXp(s, f, xp); }
+        for (const id of s.squad) { const f = s.fighters.find(x => x.id === id); if (f) gainXp(s, f, mxpXp(s, f, now, xp)); }
         pushLog(s, now, 'Спецоперация выполнена: +' + o.c + ' кр, +' + xp + ' оп.');
         s.hist.unshift({ t: now, k: 'op', n: OP_TYPES[o.type].name, c: o.c, s: o.s, p: o.p, xp }); if (s.hist.length > 80) s.hist.length = 80;
         return { c: o.c, s: o.s, p: o.p, xp, item: o.item || null };
@@ -4507,7 +4517,7 @@ const Game = {
         rw.xp = xpDrug(s, now, rw.xp);   // препараты опыта (магазин Nexus): +50% сверх предела или заморозка на час
         if (rw.xp > 0) for (const id of s.squad) { const f = s.fighters.find(x => x.id === id); if (!f) continue;
           const mb = f.id !== 'cmd' && CAMP.xpm ? Math.min(CAMP.xpmMax, CAMP.xpm * Math.max(0, cmd.lvl - f.lvl)) + (cmd.lvl > f.lvl ? CAMP.xpmAdd || 0 : 0) : 0;   // наставник
-          const g = gainXp(s, f, mb > 0 ? xpDrug(s, now, Math.round(xraw * (1 + Math.min(XP_BON_MAX, xb + mb)))) : rw.xp); if (g > 0) levelUps.push({ name: f.name, lvl: f.lvl }); }
+          const g = gainXp(s, f, mxpXp(s, f, now, mb > 0 ? xpDrug(s, now, Math.round(xraw * (1 + Math.min(XP_BON_MAX, xb + mb)))) : rw.xp)); if (g > 0) levelUps.push({ name: f.name, lvl: f.lvl }); }
         opsProgress(s, { won, kills, kind: a.kind, diff: a.diff, mid: a.id, elite: !!(m && m.elite), flawless: won && !b.f.some(x => x.side === 'A' && !x.alive), classes: a.allies.map(u => u.cls) });
         s.hist.unshift({ t: now, k: a.kind, n: a.title, diff: a.diff, won, c: rw.c, s: rw.s, p: rw.p, xp: rw.xp, first: rw.first, pct: rw.pct }); if (s.hist.length > 80) s.hist.length = 80;
         pushLog(s, now, a.title + ': ' + (retreated ? 'отступление' : won ? 'победа, +' + rw.c + ' кр' : 'поражение') + '.');

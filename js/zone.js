@@ -9,7 +9,7 @@ const ZONE_CFG = {
   balance: 1,
   supplies: 100, cost: { move: 1, search: 3, special: 5 }, entry: 0,   // вход без энергии (решение игрока 2026-11-16; было 3), плата — только Nexus по расписанию; за шаги энергия не тратится
   stepMs: 1000, hardMs: 2000, cap: 20, slowAt: 0.8, slowMul: 1.25,
-  vis: 2, airVis: 2, detect: 0, patrolStepMs: 4500,          // обзор 2 клетки (патруль виден только в нём); патруль делает шаг раз в 4,5 с
+  vis: 2, airVis: 2, detect: 0, patrolStepMs: 4500, patBack: [60000, 180000],          // обзор 2 клетки (патруль виден только в нём); патруль делает шаг раз в 4,5 с
   nvg: { ms: 180000, add: 2, storm: 1 },           // ПНВ: 3 мин обзор +2 клетки (в метель +1)
   searchMs: { box: 3000, gift: 3000, cache: 5000, car: 4000, house: 4000 }, actMs: 3000, extractMs: 5000,
   keepFail: 0.5,                                  // PvE: неудача — 50% стоимости походной добычи кредитами
@@ -447,8 +447,19 @@ const ZOR = (() => {
     ['Z03', 'Мёртвые из топи', [['zombie', 3]], 63, 19, 10], ['Z03', 'Стая у причала', [['dog', 3], ['zombie', 1]], 72, 20, 8],
     ['Z04', 'Горные егеря', [['heavy', 2], ['raider', 1]], 70, 3, 12], ['Z04', 'Снежные призраки', [['ghoul', 2], ['raider', 1]], 75, 7, 8],
     ['Z05', 'Охрана Омеги', [['drone', 2], ['heavy', 1]], 52, 6, 10], ['Z05', 'Портовый патруль', [['raider', 2], ['heavy', 1]], 42, 6, 10], ['Z05', 'Дозор на серпантине', [['heavy', 1], ['auto', 1]], 62, 6, 8],
-    ['Z06', 'Гвардия на авеню', [['heavy', 2], ['auto', 1]], 21, 2, 12], ['Z06', 'Стража цитадели', [['heavy', 2], ['raider', 2]], 7, 5, 8], ['Z06', 'Ночная стража', [['heavy', 2], ['auto', 1], ['raider', 1]], 25, 5, 10]];
+    ['Z06', 'Гвардия на авеню', [['heavy', 2], ['auto', 1]], 21, 2, 12], ['Z06', 'Стража цитадели', [['heavy', 2], ['raider', 2]], 7, 5, 8], ['Z06', 'Ночная стража', [['heavy', 2], ['auto', 1], ['raider', 1]], 25, 5, 10],
+    /* 2026-12-10: ещё патрули */
+    ['Z01', 'Сборщики металлолома', [['raider', 3]], 28, 20, 9], ['Z01', 'Дозор аэродрома', [['raider', 2], ['dog', 1]], 6, 18, 9],
+    ['Z02', 'Караван контрабандистов', [['raider', 2], ['heavy', 1]], 44, 27, 10], ['Z02', 'Шакалы карьера', [['dog', 2], ['raider', 1]], 41, 14, 9],
+    ['Z03', 'Утопленники', [['zombie', 4]], 68, 16, 9], ['Z03', 'Мародёры станции', [['raider', 3]], 60, 20, 9],
+    ['Z04', 'Перевальный дозор', [['heavy', 1], ['raider', 2]], 73, 4, 8], ['Z05', 'Дроны периметра', [['drone', 3]], 56, 3, 9],
+    ['Z06', 'Патруль подземки', [['heavy', 1], ['auto', 1], ['raider', 2]], 15, 6, 10], ['Z06', 'Гвардейский разъезд', [['heavy', 2], ['raider', 2]], 24, 9, 9],
+    /* большие части — ещё патрули */
+    ['Z01', 'Бродячие псы', [['dog', 3]], 12, 22, 9], ['Z01', 'Падальщики Трещины', [['raider', 2]], 17, 28, 8], ['Z01', 'Дозор у ж/д', [['heavy', 1], ['raider', 1]], 26, 21, 9], ['Z01', 'Мародёры на развилке', [['raider', 2]], 14, 19, 9],
+    ['Z03', 'Болотные твари', [['zombie', 3], ['dog', 1]], 75, 26, 9], ['Z03', 'Падальщики у брода', [['dog', 3]], 70, 29, 9], ['Z03', 'Лесные браконьеры', [['raider', 3]], 78, 18, 8], ['Z03', 'Ходячие с топи', [['zombie', 3]], 64, 26, 9], ['Z03', 'Сталкеры-одиночки', [['raider', 2], ['heavy', 1]], 56, 26, 9],
+    ['Z02', 'Хлебные мародёры', [['raider', 3]], 34, 28, 9], ['Z02', 'Ржавые дроны', [['drone', 2], ['raider', 1]], 46, 21, 9]];
   const patrols = PAT.map(([S, name, units, x, y, n], i) => ({ id: 'op' + (i + 1), sec: S, name, units, route: roadRoute(x, y, n) }));
+  const patPool = {}; for (const [x, y] of PAT.map(p => [p[3], p[4]]).concat(HOUSES, CARS)) { const r = roadRoute(x, y, 9), S = sec(r[0][0], r[0][1]); if (S && r.length >= 4) (patPool[S] = patPool[S] || []).push(r); }
   const map = {
     id: 'orinia', type: 'pve', pvp: true, big: true, name: 'Зона Оринии', short: 'Зона Оринии', dur: 60 * 60000, full: true, region: 1, pal: 'green', w: W, h: H,
     text: 'Крупнейшая вылазка: шесть частей и двенадцать регионов вдоль стены «Железный раскол». Старт в Трещине, между частями — переходы, выйти можно у блокпоста Трещины (E01) или у лесного причала (E02). Чем дальше на север — тем опаснее, самая опасная — Мёртвая Столица.',
@@ -459,7 +470,7 @@ const ZOR = (() => {
     stormSec: ['Z04'], extractMs: 12000, trapN: 30, cacheN: 10,
     start: spot(18, 30), startName: 'S01 · ремонтный лагерь',
     exits: [(() => { const [x, y] = free(18, 29); return { id: 'E01', x, y, name: 'E01 · блокпост в Трещине' }; })(), (() => { const [x, y] = free(75, 20); return { id: 'E02', x, y, name: 'E02 · лесной причал' }; })()],
-    gates: {}, cps, pois, boxes, caches, patrols,
+    gates: {}, cps, pois, boxes, caches, patrols, patPool,
     quests: [
       { id: 'o_tower', name: 'Принять сигнал вышки в Трещине', done: r => !!r.flags.tower1, rew: 0.4 },
       { id: 'o_pump', name: 'Пустить резервный насос', done: r => !!r.flags.npump, rew: 0.8 },
@@ -508,11 +519,13 @@ function zr(s) { const H = s.zhid; H.r = (H.r + 0x6D2B79F5) | 0; let t = Math.im
 // позиция патруля в момент t: туда-обратно по маршруту, шаг — patrolStepMs
 // встреча с отрядом: патруль стоит на месте и ждёт боя (время для него «заморожено» на моменте встречи);
 // run.pHold[id] — сколько патруль простоял в прошлых встречах (после отступления идёт дальше с того же места, без рывка)
+/* 2026-12-10: убитый патруль возвращается через 1–3 мин (ZONE_CFG.patBack) на случайном маршруте своей части */
+const zPatDead = (run, P, t) => !!run.cleared[P.id] && !(run.pBack && run.pBack[P.id] && t >= run.pBack[P.id].at);
 function zPatrolAt(P, run, t) {
   const F = run.fight; if (F && F.kind === 'patrol' && F.ref === P.id && F.at != null) t = Math.min(t, F.at);
-  const hold = (run.pHold && run.pHold[P.id]) || 0;
-  const n = P.route.length, per = Math.max(1, 2 * n - 2), k = Math.floor(Math.max(0, t - run.started - hold) / ZONE_CFG.patrolStepMs) % per;
-  return P.route[k < n ? k : per - k];
+  const hold = (run.pHold && run.pHold[P.id]) || 0, B = run.pBack && run.pBack[P.id], M = ZONE_MAPS[run.map], R = B && M.patPool && M.patPool[P.sec] && M.patPool[P.sec][B.r] || P.route, t0 = B ? B.at : run.started;
+  const n = R.length, per = Math.max(1, 2 * n - 2), k = Math.floor(Math.max(0, t - t0 - hold) / ZONE_CFG.patrolStepMs) % per;
+  return R[k < n ? k : per - k];
 }
 const zStorm = (run, t) => { const M = ZONE_MAPS[run.map]; if (M.indoor) return false; if (!M.ny && !(M.stormSec && run.cell && M.stormSec.includes(zSec(M, run.cell[0], run.cell[1])))) return false; const e = t - run.started; return ZONE_CFG.storms.some(([a, d]) => e >= a && e < a + d); };
 // радиус обзора: открывает местность и показывает патрули (они скрытны — видны только в этом радиусе); ПНВ расширяет
@@ -650,7 +663,7 @@ function zoneStart(s, mapId, now, pass, kind) {
   // содержимое контейнеров и настоящие тайники — по зерну, сразу при создании (повторный вход не перебрасывает)
   const L = s.fighters[0].lvl;
   if (M.santa) zSantaLoot(s, M);
-  else for (const b of M.boxes) zgCtx(zgDg(b.x, b.y)), s.zhid.loot[b.id] = zLootBox(s, L, b.t === 'car' ? 2 : b.rare ? 3 : b.t === 'house' ? 1 + (zr(s) < 0.5 ? 1 : 0) : 1 + (zr(s) < 0.35 ? 1 : 0), (b.rare ? 2 : b.t === 'car' ? 1 : 0) + (b.tier || 0), !!M.ny);
+  else for (const b of M.boxes) zgCtx(zgDg(b.x, b.y)), s.zhid.loot[b.id] = zLootBox(s, L, b.t === 'car' ? 2 : b.rare ? 3 : b.t === 'house' ? 1 + (zr(s) < 0.5 ? 1 : 0) : 1 + (zr(s) < 0.35 ? 1 : 0), (b.rare ? 2 : b.t === 'car' ? 1 : 0) + (b.tier || 0), !!M.ny), (b.t === 'car' && typeof zgCarPart === 'function' && run.kit && (() => { const p = zgCarPart(s); if (p) s.zhid.loot[b.id].push(p); })());
   const cand = M.caches.slice(); for (let i = 0; i < (M.cacheN || 2) && cand.length; i++) { const c = cand.splice(Math.floor(zr(s) * cand.length), 1)[0], id = 'cache' + i; s.zhid.caches.push({ id, x: c[0], y: c[1] }); zgCtx(zgDg(c[0], c[1])); s.zhid.loot[id] = zLootBox(s, L, 2, 2, !!M.ny); }
   // события: из списка карты выбираются 2 (у зимней — метели всегда)
   const ev = M.events.slice(); while (ev.length > 2) ev.splice(Math.floor(zr(s) * ev.length), 1); run.events = ev;
@@ -703,7 +716,7 @@ function zTrap(s, run, x, y, t) {
 function zGuardAt(M, run, x, y) { return M.pois.find(p => p.x === x && p.y === y && p.guard && !run.cleared[p.id]); }
 function zPatrolNear(M, run, x, y, t) {
   if (t < (run.camoUntil || 0)) return null;   // маскировочный плащ: патрули не замечают
-  for (const P of M.patrols) { if (run.cleared[P.id] || (run.calm && run.calm[P.id] > t) || (P.sec && P.sec !== zSec(M, x, y))) continue; const p = zPatrolAt(P, run, t); if (zMan(p, [x, y]) <= ZONE_CFG.detect) return P; }
+  for (const P of M.patrols) { if (zPatDead(run, P, t) || (run.calm && run.calm[P.id] > t) || (P.sec && P.sec !== zSec(M, x, y))) continue; const p = zPatrolAt(P, run, t); if (zMan(p, [x, y]) <= ZONE_CFG.detect) return P; }
   return null;
 }
 function zMeet(run, kind, def, ref, t) {
@@ -713,7 +726,7 @@ function zMeet(run, kind, def, ref, t) {
 // шаг в клетку (x,y) в момент t: обзор, тайники, опасности, следы, курьер
 function zEnter(s, M, run, x, y, t) {
   const vis = zVis(run, t); zReveal(run, x, y, vis);
-  for (const P of M.patrols) if (!run.cleared[P.id] && !run.spotted[P.id]) { const p = zPatrolAt(P, run, t); if (zMan(p, [x, y]) <= vis) run.spotted[P.id] = 1; }
+  for (const P of M.patrols) if (!zPatDead(run, P, t) && !run.spotted[P.id]) { const p = zPatrolAt(P, run, t); if (zMan(p, [x, y]) <= vis) run.spotted[P.id] = 1; }
   for (const c of s.zhid.caches) {   // скрытый тайник: проверка один раз на клетку за поход
     if (run.caches.some(k => k.id === c.id) || zMan([c.x, c.y], [x, y]) > 1) continue;
     const key = c.id + '@' + x + ',' + y; if (s.zhid.rolled[key]) continue; s.zhid.rolled[key] = 1;
@@ -942,7 +955,7 @@ function zoneUse(s, p, now) {
     run.traps = run.traps || []; run.trapsDone = run.trapsDone || {};
     for (const key in (s.zhid.traps || {})) { const [tx, ty] = key.split(',').map(Number); if (zMan([tx, ty], [x, y]) <= 4 && !run.trapsDone[key] && run.traps.indexOf(key) < 0) { run.traps.push(key); (run.trapKind = run.trapKind || {})[key] = s.zhid.traps[key]; tr++; } }
     msg = 'Сканер: местность вокруг открыта' + (c ? ', тайников: ' + c : '') + (tr ? ', ловушек: ' + tr : '') + '.';
-  } else if (k === 'zc_drone') { run.droneUntil = now + 120000; for (const P of M.patrols) if (!run.cleared[P.id]) run.spotted[P.id] = 1; msg = 'Дрон-разведчик в воздухе: 2 минуты видно все патрули.'; }
+  } else if (k === 'zc_drone') { run.droneUntil = now + 120000; for (const P of M.patrols) if (!zPatDead(run, P, now)) run.spotted[P.id] = 1; msg = 'Дрон-разведчик в воздухе: 2 минуты видно все патрули.'; }
   else if (k === 'zc_nvg') { if (now < (run.nvgUntil || 0)) throw new GameError('ПНВ уже включён.'); run.nvgUntil = now + ZONE_CFG.nvg.ms; zReveal(run, x, y, zVis(run, now)); msg = 'ПНВ включён: 3 минуты обзор дальше на ' + ZONE_CFG.nvg.add + ' клетки.'; }
   else if (k === 'zc_camo') { run.camoUntil = now + 90000; msg = 'Маскировочный плащ: 90 с патрули вас не замечают.'; }
   else if (k === 'zc_heat') { if (run.heat >= ZONE_CFG.heat.start) throw new GameError('Отряд и так согрет.'); run.heat = Math.min(ZONE_CFG.heat.start, run.heat + 40); msg = 'Термогрелка: +40 тепла.'; }
@@ -1061,6 +1074,8 @@ function zoneAfterBattle(s, a, b, now) {
   const alive = run.squad.some(id => run.hp[id] > 0);
   if (won) {
     run.cleared[F.ref] = 1; run.state = 'active'; run.fight = null;
+    if (F.kind === 'patrol' && ZONE_CFG.patBack) { const Pp = M.patrols.find(q => q.id === F.ref), pool = (M.patPool && Pp && M.patPool[Pp.sec]) || [], [a, b] = ZONE_CFG.patBack;
+      (run.pBack = run.pBack || {})[F.ref] = { at: now + a + Math.floor(zr(s) * (b - a)), r: pool.length ? Math.floor(zr(s) * pool.length) : -1 }; delete run.spotted[F.ref]; if (run.pHold) delete run.pHold[F.ref]; }
     const [x, y] = run.cell, n = F.boss ? 3 : F.mini ? 2 : 1, tier = F.boss ? 3 : F.mini ? 2 : 0;
     if (run.kit) ZG_CTX = { exped: run.kind !== 'scout', dg: M.danger ? M.danger[zSec(M, x, y)] || 1 : 1 };
     const got = zLootBox(s, L, n, F.kind === 'amb' ? Math.max(tier, 1) : tier, !!(ZONE_MAPS[run.map] || {}).ny); if (F.boss) got.push({ k: 'spec', n: 1, w: 2, v: 800 + 60 * L, name: run.map === 'newyear' ? 'Ядро Поляриса' : run.map === 'orinia' ? 'Печать командира гвардии' : 'Сердце Садовника', res: { chips: 14, parts: 8 } });

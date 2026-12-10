@@ -3453,7 +3453,7 @@ const itemArt = key => {
 const BUFF_COL = { dr_acc: '#e0b24a', dr_skl: '#b067ea', dr_spd: '#5fd0ff', dr_end: '#e05040', dr_lck: '#62b84c', en_dmg: '#ff7a2a', en_crt: '#ffd23a', en_spd: '#4bd8ff', en_arm: '#9aa4ae', en_hp: '#e8484a',
   bar_hp: '#c49a5a', bar_eva: '#6a6f8a', bar_acc: '#d8c070', bar_ab: '#a070e0', bar_prc: '#b08050', cn_xp: '#7fc8ff', cn_cr: '#f0c040', cn_lck: '#7fe0b0', cn_crm: '#ff7090',
   ny_mnd: '#ff9a1e', ny_gln: '#b3243a', ny_cho: '#6b3e22', ny_gbr: '#c8843c', ny_cane: '#e84a4a' };
-BUFF_COL.drug_xpb = '#ffcf5a'; BUFF_COL.drug_xpl = '#7fd8ff';   // препараты опыта (2026-11-30)
+BUFF_COL.drug_xpb = '#ffcf5a'; BUFF_COL.drug_xpl = '#7fd8ff'; BUFF_COL.drug_mxp = '#8fe07a';   // препараты опыта (2026-11-30)
 // картинка предмета внутри SVG (колесо фортуны): та же, что у самой вещи в рюкзаке и магазине; нет картинки — рисунок
 function itemSvg(key) {
   const D = ITEMS[key] || {};   // особые предметы без картинки в assets/items: VIP, чертежи, жетоны героев, ёлочные игрушки
@@ -4834,9 +4834,10 @@ function statTable(f, st) {
     ['spd', 'Темп огня', st.spd.toFixed(1)], ['dmg', 'Урон за выстрел', st.dmg.toFixed(1)], ['dps', 'Урон в секунду', (+st.dps).toFixed(1)], ['crit', 'Шанс крита', st.crit.toFixed(1) + '%'], ['pierce', 'Бронебойность', st.pierce]];
   return `<table class="stt"><tr><th>Характеристика</th><th>Значение</th></tr>${R.map(([k, n, v]) => `<tr${tipAttr('<b>' + n + '</b><br>' + STAT_HELP[k])}><td>${n}</td><td>${v}</td></tr>`).join('')}</table>`;
 }
-function viewPack() {
-  const f = FI(selF), st = fstats(f, S.faction), isCmd = f.id === 'cmd';
-  const chips = S.fighters.length > 1 ? `<div class="pkrow">${S.fighters.map(x => `<button class="pkt${x.id === f.id ? ' on' : ''}" data-act="selF" data-id="${x.id}" aria-label="${esc(x.name)}, ур. ${x.lvl}" title="${esc(x.name)}"><span class="sqs"><i class="sqlv">${x.lvl}</i><i class="sqci">${clIco(x.cls)}</i></span><span class="face">${face(lookOf(x)).replace('<img ', '<img draggable="false" ')}</span></button>`).join('')}</div>` : '';
+function viewPack() {   // рюкзак: под персонажем — только бойцы отряда (2026-12-10)
+  const sqF = S.squad.map(id => FI(id)).filter(Boolean), f = sqF.some(x => x.id === selF) ? FI(selF) : (sqF[0] || FI('cmd')), st = fstats(f, S.faction), isCmd = f.id === 'cmd';
+  if (f.id !== selF) selF = f.id;   // надевание идёт на selF — держим его на показанном бойце
+  const chips = sqF.length > 1 ? `<div class="pkrow">${sqF.map(x => `<button class="pkt${x.id === f.id ? ' on' : ''}" data-act="selF" data-id="${x.id}" aria-label="${esc(x.name)}, ур. ${x.lvl}" title="${esc(x.name)}"><span class="sqs"><i class="sqlv">${x.lvl}</i><i class="sqci">${clIco(x.cls)}</i></span><span class="face">${face(lookOf(x)).replace('<img ', '<img draggable="false" ')}</span></button>`).join('')}</div>` : '';
   const params = PK.map(k => `<div class="prm"><div class="pb"><i style="width:${Math.min(100, f.p[k] / PARAM_MAX * 100)}%"></i><span>${PNAME[k]}<b>${f.p[k]}${f.p[k] >= PARAM_MAX ? ' (макс.)' : isCmd && f.p[k] >= paramCap(f.lvl) ? ' (потолок ' + paramCap(f.lvl) + ')' : ''}</b></span></div>${isCmd ? `<button class="plus${f.pts > 0 ? '' : ' tr'}" data-act="${f.pts > 0 ? 'addParam' : 'trainOpen'}" data-k="${k}" ${f.p[k] < paramCap(f.lvl) ? '' : 'disabled'} aria-label="${f.pts > 0 ? 'Добавить' : 'Тренировать'}: ${PNAME[k]}" title="${f.pts > 0 ? 'Вложить свободное очко' : 'Тренировка за кредиты'}">+</button>` : '<span style="width:34px"></span>'}</div>`).join('');
   const rows = [['Здоровье', st.hp], ['Меткость', st.acc.toFixed(1) + '%'], ['Темп огня', st.spd.toFixed(1)], ['Шанс крита', st.crit.toFixed(1) + '%'], ['Уклонение', st.eva.toFixed(1) + '%'], ['Броня', st.armor], ['Урон/выстр.', st.dmg.toFixed(1)], ['Урон/сек', st.dps.toFixed(1)], ['Пробитие', st.pierce], ['Дальность', (WRANGE[lookOf(f).weapon] || RANGE[f.cls] || 0) + ' м']];
   // (старая сетка предметов itemCell здесь больше не строится: рюкзак рисует BagUI.panel — экономит ~10 мс на каждую перерисовку)
@@ -5099,7 +5100,7 @@ function viewSquad() {
         ${isCmd ? '' : armed === 'dismiss' + f.id ? `<button class="btn hot sm" data-act="dismiss" data-id="${f.id}">Уволить?</button><button class="btn dim sm" data-act="disarm">Нет</button>` : `<button class="btn dim sm" data-act="arm" data-id="dismiss${f.id}">Уволить</button>`}</div>
       <p class="sqab"><b style="color:var(--ink)">${CLASSES[f.cls].ab}.</b> ${(f.hero && HEROES[f.hero].abText) || CLASSES[f.cls].abText}</p>${f.hero ? `<p class="muted sqab">${HEROES[f.hero].desc}</p>` : ''}${fq != null && f.name.startsWith(MERC_ROSTER[f.cls][fq][0]) ? `<p class="muted sqab">${MERC_ROSTER[f.cls][fq][1]}</p>` : ''}`;
   } else {
-    const hl = Math.max(1, c.lvl - 1), A = S.ag || { offers: [], bar: 0, free: -1 }, freeRoll = A.free !== dayKey(Date.now(), S.tz);
+    const hl = HIRE_LVL, A = S.ag || { offers: [], bar: 0, free: -1 }, freeRoll = A.free !== dayKey(Date.now(), S.tz);
     if (!selH || selH.startsWith('c:') || (selH.startsWith('o:') && !A.offers[+selH.slice(2)]) || (selH.startsWith('h:') && !HEROES[selH.slice(2)])) selH = A.offers.length ? 'o:0' : 'h:' + Object.keys(HEROES)[0];
     // любого героя можно нанимать сколько угодно раз (ограничение — только места в казарме)
     const heroT = Object.keys(HEROES).map(id => { const h = HEROES[id], chl = !heroOpen(S, id), lock = chl || c.lvl < h.minLvl;
@@ -5701,7 +5702,7 @@ function zoneRunView(Z) {
   if (IX) cells = `<canvas class="zfog" id="zfog" width="${M.w * 20}" height="${M.h * 20}"></canvas>${cells}<i class="zo zhl" id="zhl" hidden></i><i class="zo zqd" id="zqd" hidden></i>`;
   // патрули скрытны: видны только в радиусе обзора (2 клетки, с ПНВ дальше); с дроном-разведчиком — все. Видимость обновляет таймер Зоны
   let marks = '';
-  for (const P of M.patrols) { if (Z.cleared[P.id]) continue; const p = zPatrolAt(P, Z, now), on = zPatSeen(Z, p, cx, cy, vis, drone);
+  for (const P of M.patrols) { if (zPatDead(Z, P, now)) continue; const p = zPatrolAt(P, Z, now), on = zPatSeen(Z, p, cx, cy, vis, drone);
     marks += `<i class="zmk pat" data-pid="${P.id}" style="--x:${p[0]};--y:${p[1]}${on ? '' : ';opacity:0;pointer-events:none'}" title="${esc(P.name)}"><b>${ZICO.patrol}</b></i>`; }
   marks += zMeTok(cx, cy, Z.state === 'inCombat', zHeldNow(Z, now));
   // правая панель: встреча, действие, клетка, цели, последние события
@@ -7341,7 +7342,7 @@ const shopModes = () => `<div class="seg" role="group" aria-label="Раздел 
 const NXI = { xp: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l6 12 13 2-9.5 9 2.3 13L24 35l-11.8 6 2.3-13L5 19l13-2z" fill="#5fd0ff" stroke="#1d6f95" stroke-width="1.6" stroke-linejoin="round"/></svg>', bolt: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 4L10 27h11l-3 17 19-25H26z" fill="#f2c84a" stroke="#a8741a" stroke-width="1.5" stroke-linejoin="round"/></svg>', tk: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14h36v7a3 3 0 0 0 0 6v7H6v-7a3 3 0 0 0 0-6z" fill="#d97a2b" stroke="#7a3d0c" stroke-width="1.5"/><path d="M30 14v20" stroke="#7a3d0c" stroke-dasharray="3 3" stroke-width="2"/><path d="M16 24l3 3 6-7" stroke="#fff3d8" stroke-width="2.4" fill="none"/></svg>' };
 const PM_V = 1;   // картинки P market и препаратов (tools/ai2d/pm-finish.js → assets/items)
 function nxIcon(g) {
-  if (g.xpb || g.xpl) return `<img class="iart" src="assets/items/${g.xpb ? 'drug_xpb' : 'drug_xpl'}.webp?v=${PM_V}" alt="" draggable="false">`;
+  if (g.xpb || g.xpl || g.mxp) return `<img class="iart" src="assets/items/${g.mxp ? 'drug_mxp' : g.xpb ? 'drug_xpb' : 'drug_xpl'}.webp?v=${PM_V}" alt="" draggable="false">`;
   if (g.ic === 'vip') return VIP_SVG + `<b class="viptag">${g.vip < 864e5 ? Math.round(g.vip / 3600000) + ' час' : g.vip === 864e5 ? '1 день' : Math.round(g.vip / 864e5) + ' дня'}</b>`;
   if (g.item) return itemIcon(g.item);   // ящики — картинкой предмета
   if (NXI[g.ic]) return NXI[g.ic];

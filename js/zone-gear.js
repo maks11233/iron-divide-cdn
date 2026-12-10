@@ -224,7 +224,9 @@ const ZGR = {
   zc_phantom: { t: 'gear', n: 'Маскхалат «Фантом»', q: 2, need: { zs_phantom: 15, zm_anom: 6, zm_elec: 30 }, cr: 500000, min: 1440 }
 };
 /* выпадение материалов Зоны (бросок вида 'zm' в zLootRoll) */
-const ZGDROP = { w: { zm_mech: 26, zm_elec: 20, zm_frame: 20, zm_eng: 16, zm_bp: 18, zm_spring: 12, zm_tire: 12, zm_sheet: 12, zm_track: 8 }, zu: 0.1, anom: 0.04, anomDg: 0.08, anomTier: 0.04, sch: 0.025, schTier: 0.03, red: 0.012, redBoss: 0.05, redDg: 1.6 };
+/* 2026-12-10 (владелец): детали для транспорта (двигатель, покрышки, траки, пружины, листы железа) — только при обыске машин, с малым шансом: carPart за машину */
+const ZG_VEHMAT = ['zm_eng', 'zm_tire', 'zm_track', 'zm_spring', 'zm_sheet'];
+const ZGDROP = { w: { zm_mech: 26, zm_elec: 20, zm_frame: 20, zm_bp: 18 }, carPart: 0.05, zu: 0.1, anom: 0.04, anomDg: 0.08, anomTier: 0.04, sch: 0.025, schTier: 0.03, red: 0.012, redBoss: 0.05, redDg: 1.6 };
 let ZG_CTX = { exped: true, dg: 1 };   // контекст броска добычи: тип похода и опасность сектора (ставит zone.js перед броском)
 
 /* ---------- настройки из админки: числа поверх стандартных (только известные поля) ---------- */
@@ -515,6 +517,7 @@ function zgLootZm(s, L, tier) {
   const n = Math.max(1, Math.round((1 + (zr(s) < 0.4 ? 1 : 0) + (tier >= 2 ? 1 : 0) + (dg >= 1.4 ? 1 : 0)) * K.zm));
   return zgZmEntry(key, n);
 }
+function zgCarPart(s) { return zr(s) < ZGDROP.carPart ? zgZmEntry(ZG_VEHMAT[Math.floor(zr(s) * ZG_VEHMAT.length)], 1) : null; }   // деталь транспорта из машины
 const zgZmEntry = (key, n) => ({ k: 'zm', key, n, w: 1, sl: 1, v: ZGM[key].v * n, name: ZGM[key].n + (n > 1 ? ' ×' + n : '') });
 
 /* ---------- скрытность в действии ---------- */
@@ -576,7 +579,7 @@ function zgStepEvents(s, run, M, x, y, t) {
     zLog(run, t, 'Заброшенный склад! Добыча: ' + got.map(e => e.name).join(', ') + (gr.size ? ' (часть осталась на земле — рюкзак полон)' : '') + '.'); return null;
   }
   if (ev === 'trader') {
-    run.flags.trader = 1; const T = ZG.trader, offers = [], pool = ['zm_mech', 'zm_elec', 'zm_frame', 'zm_eng', 'zm_bp'];
+    run.flags.trader = 1; const T = ZG.trader, offers = [], pool = ['zm_mech', 'zm_elec', 'zm_frame', 'zm_bp'];
     for (let i = 0; i < T.offers; i++) { const k = pool.splice(Math.floor(zr(s) * pool.length), 1)[0]; offers.push({ k, n: 3 + Math.floor(zr(s) * 4), price: k === 'zm_bp' ? T.bp : T.mat, left: 2 }); }
     if (zr(s) < 0.5 * dg) offers.push({ k: zr(s) < 0.5 ? 'zm_anom' : ['zs_cart', 'zs_quad', 'zs_phantom'][Math.floor(zr(s) * 3)], n: 1, price: 0, left: 1 }), offers[offers.length - 1].price = ZGM[offers[offers.length - 1].k].st === 'zs' ? T.zs : T.anom;
     run.trader = { x, y, until: t + E.traderMs, offers };

@@ -2861,7 +2861,9 @@ function copSides(L) {
   return { allies: A, enemies: E, seed: L.seed | 0, map, lvl: Lv };
 }
 /* снеговик-громила: огромный, медленный, пули почти не берут */
-function snowmanUnit(L) { const u = monsterUnit('brute', L, 1, { name: 'Снеговик-громила', hp: 13, dmg: 2.2, arm: 0.5, k: 2.2 }); u.look.tint = '#eef4fb'; u.fx = 'snowman'; u.mv = 0.75; u.boss = true; return u; }
+/* снежные мародёры и атаман — свои модели (Meshy по картинке миссии «Охрана Деда Мороза») */
+function nySnowE(e) { e.look.etype = e.boss ? 'snowataman' : 'snowraider'; if (!e.boss) e.name = 'Снежный мародёр'; return e; }
+function snowmanUnit(L) { const u = monsterUnit('brute', L, 1, { name: 'Снеговик-громила', hp: 13, dmg: 2.2, arm: 0.5, k: 2.2 }); u.look.etype = 'snowman'; u.look.tint = null; u.fx = 'snowman'; u.mv = 0.75; u.boss = true; return u; }
 function festInfo(s, p) {
   const F = FEST[p.id]; if (!F) throw new GameError('Нет такой битвы.');
   if (!NY_SCALE.on) throw new GameError('Праздничные битвы откроются в новогодний сезон.');
@@ -2872,10 +2874,10 @@ function festInfo(s, p) {
   const seed = (rnd(s) * 1e9) | 0;
   if (p.id === 'snow') return Object.assign(base, { enemies: [snowmanUnit(L)], map: { region: 7, type: 3, waves: 1, seed, guard: false, fest: 'snow' }, freeSnow: 1 });
   if (p.id === 'santa') {
-    const santa = enemyUnit('Дед Мороз', 'medic', L, 20); santa.fid = 'santa'; santa.fx = 'vip';
+    const santa = enemyUnit('Дед Мороз', 'medic', L, 20); santa.fid = 'santa'; santa.fx = 'vip'; santa.name = 'Дед Мороз'; santa.look.etype = 'santa';
     helpers.push(santa);
     const cl = ['assault', 'scout', 'heavy', 'assault'], enemies = [];   // без снайперов: мародёры идут к Деду Морозу
-    for (let w = 0; w < 3; w++) for (let i = 0; i < 3 + (w === 2 ? 1 : 0); i++) { const e = enemyUnit(w === 2 && i === 0 ? 'Атаман метели' : 'Снежный мародёр', cl[(i + w) % 4], L, 0.18 + 0.05 * w, w === 2 && i === 0); e.wv = w; enemies.push(e); }
+    for (let w = 0; w < 3; w++) for (let i = 0; i < 3 + (w === 2 ? 1 : 0); i++) { const e = enemyUnit(w === 2 && i === 0 ? 'Атаман метели' : 'Снежный мародёр', cl[(i + w) % 4], L, 0.18 + 0.05 * w, w === 2 && i === 0); nySnowE(e); e.wv = w; enemies.push(e); }
     return Object.assign(base, { enemies, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'santa' } });
   }
   // снежная перестрелка: 3 на 3 командиров, урон слабее, попадание может оглушить, здоровья больше
@@ -3038,9 +3040,9 @@ function festSides(L) {
   const seed = L.seed | 0, live = { owners, cons };
   if (L.id === 'snow') return { allies: T[0], enemies: [snowmanUnit(Lv)], seed, map: { region: 7, type: 3, waves: 1, seed, guard: false, fest: 'snow', live }, free: { ny_snw: 999 } };
   if (L.id === 'santa') {
-    const santa = enemyUnit('Дед Мороз', 'medic', Lv, 20); santa.fid = 'santa'; santa.fx = 'vip'; T[0].push(santa);
+    const santa = enemyUnit('Дед Мороз', 'medic', Lv, 20); santa.fid = 'santa'; santa.fx = 'vip'; santa.name = 'Дед Мороз'; santa.look.etype = 'santa'; T[0].push(santa);
     const cl = ['assault', 'scout', 'heavy', 'assault'], E = [];
-    for (let w = 0; w < 3; w++) for (let i = 0; i < 3 + (w === 2 ? 1 : 0); i++) { const e = enemyUnit(w === 2 && i === 0 ? 'Атаман метели' : 'Снежный мародёр', cl[(i + w) % 4], Lv, 0.18 + 0.05 * w, w === 2 && i === 0); e.wv = w; E.push(e); }
+    for (let w = 0; w < 3; w++) for (let i = 0; i < 3 + (w === 2 ? 1 : 0); i++) { const e = enemyUnit(w === 2 && i === 0 ? 'Атаман метели' : 'Снежный мародёр', cl[(i + w) % 4], Lv, 0.18 + 0.05 * w, w === 2 && i === 0); nySnowE(e); e.wv = w; E.push(e); }
     return { allies: T[0], enemies: E, seed, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'santa', live } };
   }
   return { allies: T[0].map(ballUnit), enemies: T[1].map(ballUnit), seed, map: { region: 7, type: 1, waves: 1, seed, guard: false, fest: 'ball', live } };

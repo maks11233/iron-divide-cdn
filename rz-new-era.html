@@ -6464,7 +6464,7 @@ function restPin() {
 /* подписка Boosty: что даёт каждый уровень и ссылка на страницу (жетоны приходят пин-кодами в закрытых постах) */
 const BOOSTY_URL = 'https://boosty.to/irondivide';
 function supBox() {
-  const l = supLvC(), u = l ? S.sup.u[l] : 0, T = [[1, 149, 'нашивка у ника'], [2, 299, 'облик «Легенда Раскола»'], [3, 599, 'облик + VIP 3 дня в месяц'], [4, 1499, 'фон «Зал Легенд», огненная рамка ника, бронеход «Феникс» в Зоне']];
+  const l = supLvC(), u = l ? S.sup.u[l] : 0, T = [[1, 149, 'нашивка у ника'], [2, 299, 'облик «Легенда Раскола»'], [3, 599, 'облик + VIP 3 дня в месяц'], [4, 1499, 'фон «Зал Легенд», огненная рамка ника, мотопараплан «Феникс» в Зоне']];
   return `<div class="supbox"><h4>${SUP_SVG} Поддержите Iron Divide на Boosty</h4><p class="muted">Каждый месяц подписчики получают пин-код с жетоном своего уровня. Активируйте жетон из рюкзака — награды действуют 30 дней.</p>
     <div class="suptiers">${T.map(([k, p, t]) => `<div class="supt sl${k}${l >= k ? ' on' : ''}"><b>${supBadge(k)}${SUP[k]}</b><small>${p} ₽/мес</small><span>${t}</span></div>`).join('')}</div>
     ${l ? `<p class="supnow">Ваша подписка: <b>«${SUP[l]}»</b> до ${new Date(u).toLocaleDateString('ru-RU')} — спасибо!</p>` : ''}<a class="btn hot" href="${BOOSTY_URL}" target="_blank" rel="noopener">Открыть Boosty</a></div>`;

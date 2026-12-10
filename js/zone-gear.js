@@ -56,7 +56,7 @@ const ZG = {
     stashSee: 0.45, traderMs: 180000
   },
   trader: { mat: 7000, bp: 9000, zs: 25000, anom: 60000, offers: 3 },
-  veh: { hardWear: 0.2, mineDur: 10, lostDur: 3, broken: 15, noFuel: 10, repairCr: 120, repairMech: 0.2 },   // ремонт: кредиты и мех. детали за 1 ед. прочности
+  veh: { airWx: { wind: 0.5, rain: 0.75, snow: 0.75 }, hardWear: 0.2, mineDur: 10, lostDur: 3, broken: 15, noFuel: 10, repairCr: 120, repairMech: 0.2 },   // ремонт: кредиты и мех. детали за 1 ед. прочности
   fuel: { price: 2500, can: 10, max: 120 },
   up: {   // улучшение качества: шаг 0..3 (белое→зелёное … фиолетовое→красное)
     mult: [1, 4, 15, 50], min: [30, 180, 720, 2880], cr: 20000, mat: 4, bp: [0, 4, 15, 50], anom: [0, 0, 5, 20], red: [0, 0, 0, 3],
@@ -182,7 +182,7 @@ const ZGV = {
   buggy: { name: 'Багги «Скорпион»', cls: 'Тактический багги', n: 6, r: 2, spd: 20, st: -14, load: 8, prot: 3, fuel: 0.24, tank: 90, dur: 140, lvl: 20, craft: 1, wheel: 1, text: 'Быстрый и вместительный, но шумный. Собирается по схеме.' },
   suv: { name: 'Внедорожник «Титан»', cls: 'Бронированный внедорожник', n: 8, r: 3, spd: 10, st: -20, load: 15, prot: 6, fuel: 0.32, tank: 120, dur: 220, lvl: 26, craft: 1, wheel: 1, text: 'Броня и груз. Медленнее и заметнее остальных. Собирается по схеме.' },
   snow: { name: 'Снегоход «Буран»', cls: 'Арктический снегоход', n: 5, r: 2, spd: 4, winter: 30, st: -10, load: 8, prot: 0, fuel: 0.18, tank: 60, dur: 120, lvl: 5, nx: 300, flk: 900, ny: 1, track: 1, text: 'Зимой — очень быстрый, вне снега — едва быстрее пешехода.' },
-  phoenix: { name: 'Бронеход «Феникс»', cls: 'Командирский бронеход', n: 7, r: 3, spd: 17, st: -10, load: 12, prot: 5, fuel: 0.22, tank: 110, dur: 200, lvl: 1, sup: 4, wheel: 1, text: 'Эксклюзив подписчиков «Легенда Раскола» на Boosty: быстрый, вместительный и бронированный. Выезжает, пока действует подписка.' },   // sup — уровень подписки (js/core.js SUP)
+  phoenix: { name: 'Мотопараплан «Феникс»', cls: 'Летающий транспорт', n: 4, r: 1, spd: 26, st: -14, load: 6, prot: 1, fuel: 0.18, tank: 70, dur: 120, lvl: 1, sup: 4, air: 1, text: 'Эксклюзив подписчиков «Легенда Раскола» на Boosty. Летит над Зоной: над стенами, скалами и границами районов без блокпостов, над ловушками; самый быстрый и не теряет скорость на трудной местности. Груза берёт мало, в небе заметен; ветер и дождь мешают полёту. Летает, пока действует подписка.' },   // sup — уровень подписки (js/core.js SUP)
   polar: { name: '«Полярный экспресс»', cls: 'Новогодний вездеход', n: 8, r: 4, spd: 8, winter: 38, st: -8, load: 15, prot: 3, fuel: 0.2, tank: 100, dur: 180, lvl: 15, craft: 1, ny: 1, track: 1, text: 'Праздничный гусеничный вездеход: зимой быстрый, вмещает много. Собирается по схеме.' }
 };
 /* модули техники: 5 уровней качества (0 — заводской, белый … 4 — легендарный, красный); у каждого своё назначение и минусы.
@@ -190,17 +190,18 @@ const ZGV = {
 const ZVM = {
   eng: { n: 'Двигатель', mat: ['zm_eng', 'zm_mech'], text: 'Скорость. Минус: расход топлива и шум.', fx: { spd: [0, 3, 6, 10, 15], fuelP: [0, 4, 8, 12, 18], st: [0, -1, -2, -3, -4] } },
   susp: { n: 'Подвеска', mat: ['zm_mech', 'zm_spring'], text: 'Колёсная техника меньше теряет скорость и меньше изнашивается на трудной местности.', fx: { hard: [0, 25, 40, 60, 80], wearP: [0, 15, 30, 45, 60] } },
-  wheel: { n: 'Колёса', mat: ['zm_mech', 'zm_tire'], trk: { n: 'Гусеницы', mat: ['zm_mech', 'zm_track'] }, text: 'Скорость везде и зимой.', fx: { spd: [0, 1, 2, 4, 6], winter: [0, 2, 4, 6, 9] } },
+  wheel: { n: 'Колёса', mat: ['zm_mech', 'zm_tire'], trk: { n: 'Гусеницы', mat: ['zm_mech', 'zm_track'] }, air: { n: 'Крыло и винт', mat: ['zm_frame', 'zm_mech'] }, text: 'Скорость везде и зимой.', fx: { spd: [0, 1, 2, 4, 6], winter: [0, 2, 4, 6, 9] } },
   armor: { n: 'Броня', mat: ['zm_frame', 'zm_mech'], text: 'Защита в боях Зоны и прочность. Минус: скорость и скрытность.', fx: { prot: [0, 1, 2, 4, 6], dur: [0, 15, 30, 50, 80], spd: [0, -1, -2, -3, -4], st: [0, -1, -1, -2, -3] } },
   cargo: { n: 'Грузовой модуль', mat: ['zm_frame', 'zm_bp'], text: 'Слоты и разгрузка. Минус: скорость.', fx: { n: [0, 1, 1, 2, 2], r: [0, 0, 1, 1, 2], load: [0, 3, 6, 9, 12], spd: [0, -1, -1, -2, -2] } },
   tank: { n: 'Топливный бак', mat: ['zm_mech', 'zm_sheet'], text: 'Объём бака.', fx: { tankP: [0, 15, 30, 45, 60] } },
   scan: { n: 'Сканер', mat: ['zm_elec', 'zm_bp'], text: 'Тайники, поиск, детектор ловушек.', fx: { cache: [0, 2, 4, 6, 9], search: [0, 1, 2, 3, 5], det: [0, 0, 1, 1, 1] } }
 };
 const ZVM_KEYS = Object.keys(ZVM);
-const zgTrk = (v, m) => m === 'wheel' && v && ZGV[v.k] && !ZGV[v.k].wheel;   // снегоход и вездеход: вместо колёс — гусеницы
-const zgModN = (v, m) => zgTrk(v, m) ? ZVM.wheel.trk.n : ZVM[m].n;
-const zgModMat = (v, m) => zgTrk(v, m) ? ZVM.wheel.trk.mat : ZVM[m].mat;
-const zgModPic = (v, m) => zgTrk(v, m) ? 'zv_track' : 'zv_' + m;
+const zgAir = (v, m) => m === 'wheel' && v && ZGV[v.k] && !!ZGV[v.k].air;   // параплан: вместо колёс — крыло и винт
+const zgTrk = (v, m) => m === 'wheel' && v && ZGV[v.k] && !ZGV[v.k].wheel && !ZGV[v.k].air;   // снегоход и вездеход: вместо колёс — гусеницы
+const zgModN = (v, m) => zgAir(v, m) ? ZVM.wheel.air.n : zgTrk(v, m) ? ZVM.wheel.trk.n : ZVM[m].n;
+const zgModMat = (v, m) => zgAir(v, m) ? ZVM.wheel.air.mat : zgTrk(v, m) ? ZVM.wheel.trk.mat : ZVM[m].mat;
+const zgModPic = (v, m) => zgAir(v, m) ? 'zv_wing' : zgTrk(v, m) ? 'zv_track' : 'zv_' + m;
 /* старый транспорт Зоны 2.0 → новая техника (миграция s.zg v1→v2, docs/ZONE_3.md) */
 const ZGV_OLD = { cart: { to: 'moto', dur: 100 }, cart2: { to: 'moto', dur: 150, back: { cr: 150000, need: { zs_cart: 10, zm_frame: 20, zm_mech: 20 } } }, quad: { to: 'quad', dur: 120 },
   quad2: { to: 'quad', dur: 200, back: { cr: 600000, need: { zs_quad: 25, zm_eng: 30, zm_elec: 20, zm_frame: 20 } } }, sled: { to: 'snow', dur: 120 }, sled2: { to: 'polar', dur: 160 } };
@@ -361,7 +362,7 @@ function zgVehStats(v) {
     st: V.st + fx('eng', 'st') + fx('armor', 'st'), load: V.load + fx('cargo', 'load'), prot: V.prot + fx('armor', 'prot'),
     fuel: Math.round(V.fuel * (1 + fx('eng', 'fuelP') / 100) * 1000) / 1000, tank: Math.round(V.tank * (1 + fx('tank', 'tankP') / 100)),
     dur: V.dur + fx('armor', 'dur'), hard: fx('susp', 'hard'), wearP: fx('susp', 'wearP'),
-    cache: fx('scan', 'cache'), search: fx('scan', 'search'), det: fx('scan', 'det'), wheel: !!V.wheel, track: !!V.track };
+    cache: fx('scan', 'cache'), search: fx('scan', 'search'), det: fx('scan', 'det'), wheel: !!V.wheel, track: !!V.track, air: !!V.air };
   return o;
 }
 /* итог снаряжения: параметры, комплекты, слоты, транспорт. Используется при входе (снимок run.kit) и в интерфейсе */
@@ -380,7 +381,7 @@ function zgKit(s) {
   for (const id in sets) { const S = ZGSET[id], c = sets[id]; if (!S || c < 2) continue; setOn.push({ id, n: c, full: c >= 4 });
     for (const b of c >= 4 ? [S.b2, S.b4] : [S.b2]) for (const k in b) { if (k === 'ambush') ambush += b[k]; else if (k === 'wspd') wspd += b[k]; else if (k === 'wst') wst += b[k]; else if (k === 'noLeak') noLeak = 1; else if (k === 'n') n += b[k]; else st[k] = (st[k] || 0) + b[k]; } }
   const vi = G.vc ? zgVeh(G, G.vc) : null, VS = vi && ZGV[vi.k] ? zgVehStats(vi) : null;
-  const veh = VS ? { id: vi.id, k: vi.k, n: VS.n, r: VS.r, spd: VS.spd, winter: VS.winter, st: VS.st, load: VS.load, prot: VS.prot, fuel: VS.fuel, wheel: VS.wheel, hard: VS.hard, wearP: VS.wearP, dur: Math.max(0, Math.min(VS.dur, +vi.dur || 0)), max: VS.dur, tank: VS.tank } : null;
+  const veh = VS ? { id: vi.id, k: vi.k, n: VS.n, r: VS.r, spd: VS.spd, winter: VS.winter, st: VS.st, load: VS.load, prot: VS.prot, fuel: VS.fuel, wheel: VS.wheel, air: VS.air, hard: VS.hard, wearP: VS.wearP, dur: Math.max(0, Math.min(VS.dur, +vi.dur || 0)), max: VS.dur, tank: VS.tank } : null;
   if (VS) for (const k of ['cache', 'search', 'det']) if (VS[k]) st[k] = (st[k] || 0) + VS[k];   // сканер машины
   const cap = (k, v) => (ZG.stat[k] && ZG.stat[k].cap != null ? Math.min(ZG.stat[k].cap, v) : v);
   for (const k in st) st[k] = Math.round(cap(k, st[k]) * 10) / 10;
@@ -451,7 +452,7 @@ function zgStepMs(run, M, x, y, t, ms) {
   if (V) {
     if (V.dur <= 0) vmul = 1 + ZG.veh.broken / 100;
     else if (V.fuel > 0 && !(run.fuel > 0)) vmul = 1 + ZG.veh.noFuel / 100;
-    else { const vs = (V.winter && zgWinter(M, x, y)) ? V.winter : V.spd; spd += V.wheel && hard ? vs * (V.hard || 0) / 100 : vs; }
+    else { const vs = (V.winter && zgWinter(M, x, y)) ? V.winter : V.spd; spd += V.wheel && hard ? vs * (V.hard || 0) / 100 : V.air ? vs * (ZG.veh.airWx[zgWxKey(run, t)] || 1) : vs; }
   }
   spd = Math.max(-30, Math.min(ZG.spdMax, spd));
   return Math.round(ms * (1 - spd / 100) * vmul * (1 + zgOverPct(run) / 100) * zgWx(run, t).ms);

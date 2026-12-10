@@ -7,14 +7,14 @@
 
 const ZONE_CFG = {
   balance: 1,
-  supplies: 100, cost: { move: 1, search: 3, special: 5 }, entry: 0,   // вход без энергии (решение игрока 2026-11-16; было 3), плата — только Nexus по расписанию; за шаги энергия не тратится
+  supplies: 100, cost: { move: 0, search: 3, special: 5, flee: 2, fleeFail: 5 },   /* 2026-12-10: шаги без снабжения; «Убежать» −2 при удаче, −5 при неудаче */ entry: 0,   // вход без энергии (решение игрока 2026-11-16; было 3), плата — только Nexus по расписанию; за шаги энергия не тратится
   stepMs: 1000, hardMs: 2000, cap: 20, slowAt: 0.8, slowMul: 1.25,
-  vis: 2, airVis: 2, detect: 0, patrolStepMs: 4500, patBack: [60000, 180000],          // обзор 2 клетки (патруль виден только в нём); патруль делает шаг раз в 4,5 с
+  vis: 2, airVis: 2, detect: 0, patrolStepMs: 6750,   /* 2026-12-10: патрули в 1,5 раза медленнее (было 4500) */ patBack: [60000, 180000], reviveHp: 0.15,          // обзор 2 клетки (патруль виден только в нём); патруль делает шаг раз в 4,5 с
   nvg: { ms: 180000, add: 2, storm: 1 },           // ПНВ: 3 мин обзор +2 клетки (в метель +1)
   searchMs: { box: 3000, gift: 3000, cache: 5000, car: 4000, house: 4000 }, actMs: 3000, extractMs: 5000,
   keepFail: 0.5,                                  // PvE: неудача — 50% стоимости походной добычи кредитами
   fightGrace: 120000,                             // бой, начатый до конца похода, можно доиграть
-  loot: [['mat', 36], ['zm', 22], ['cons', 20], ['sch', 12], ['box', 4], ['gear', 3], ['spec', 3]],   /* Зона 2.0: zm — материалы Зоны (js/zone-gear.js) */   // один бросок обычного контейнера, % (2026-11-24: целое снаряжение — только начальное, вместо него чертежи)
+  loot: [['mat', 41], ['zm', 22], ['cons', 20], ['sch', 7], ['box', 4], ['gear', 3], ['spec', 3]],   /* Зона 2.0: zm — материалы Зоны (js/zone-gear.js) */   // один бросок обычного контейнера, % (2026-11-24: целое снаряжение — только начальное, вместо него чертежи)
   gearMaxLvl: 10,                                 // целое снаряжение падает, только пока командир не выше этого уровня
   heat: { start: 100, open: 2, storm: 4, heater: 20, slow: 25, slowMul: 1.25, zeroMul: 1.5 },
   storms: [[7 * 60000, 90000], [15 * 60000, 90000]], stormWarn: 20000,
@@ -521,6 +521,8 @@ function zr(s) { const H = s.zhid; H.r = (H.r + 0x6D2B79F5) | 0; let t = Math.im
 // run.pHold[id] — сколько патруль простоял в прошлых встречах (после отступления идёт дальше с того же места, без рывка)
 /* 2026-12-10: убитый патруль возвращается через 1–3 мин (ZONE_CFG.patBack) на случайном маршруте своей части */
 const zPatDead = (run, P, t) => !!run.cleared[P.id] && !(run.pBack && run.pBack[P.id] && t >= run.pBack[P.id].at);
+/* павшие в бою Зоны встают после боя с ZONE_CFG.reviveHp здоровья, если в отряде кто-то устоял (весь отряд пал — поход проигран) */
+function zRevive(run, t) { if (!run.squad.some(id => run.hp[id] > 0)) return []; const up = []; for (const id of run.squad) if (run.hp[id] === 0) { run.hp[id] = ZONE_CFG.reviveHp; up.push(id); } if (up.length) zLog(run, t, 'Павшие пришли в себя: здоровье ' + Math.round(ZONE_CFG.reviveHp * 100) + '%. Подлечите их аптечками.'); return up; }
 function zPatrolAt(P, run, t) {
   const F = run.fight; if (F && F.kind === 'patrol' && F.ref === P.id && F.at != null) t = Math.min(t, F.at);
   const hold = (run.pHold && run.pHold[P.id]) || 0, B = run.pBack && run.pBack[P.id], M = ZONE_MAPS[run.map], R = B && M.patPool && M.patPool[P.sec] && M.patPool[P.sec][B.r] || P.route, t0 = B ? B.at : run.started;
@@ -545,11 +547,12 @@ const zLog = (run, t, msg) => { run.log.unshift({ t, m: msg }); if (run.log.leng
 const ZRES_V = { wood: 3, coal: 4, iron: 5, chips: 15 };
 function zLootRoll(s, L, tier, ny) {
   // новогодний сезон: ёлочная игрушка (для ёлки в лагере, «Особое») — 16% броска, ценный контейнер чаще и с редкими
-  if (NY_SCALE.on && zr(s) < 0.16 + 0.06 * tier) { const key = toyRoll(zr(s), tier * 0.5); return { k: 'item', key, n: 1, w: 1, v: 60 * TOYS[key].pts, name: ITEMS[key].name }; }
+  if (ny && NY_SCALE.on && zr(s) < 0.16 + 0.06 * tier) {   // 2026-12-10: только в новогодних зонах (в Оринии ёлочных игрушек нет)
+    const key = toyRoll(zr(s), tier * 0.5); return { k: 'item', key, n: 1, w: 1, v: 60 * TOYS[key].pts, name: ITEMS[key].name }; }
   // ценные контейнеры (tier ≥ 2 — опасные сектора, тайники, охраняемые точки): чертежи красной брони, 1–5 шт.
   const R = zr(s) * 100; let acc = 0, kind = 'mat';
   for (const [k, w] of ZONE_CFG.loot) { acc += w; if (R < acc) { kind = k; break; } }
-  if (tier >= 2 && kind === 'mat' && zr(s) < 0.4) kind = 'sch';   // ценный контейнер — чаще чертежи
+  if (tier >= 2 && kind === 'mat' && zr(s) < 0.2) kind = 'sch';   // 2026-12-10: чертежи реже (было 12% броска, 0.4 в ценных, 1–3+tier шт.)   // ценный контейнер — чаще чертежи
   if (kind === 'gear' && L > ZONE_CFG.gearMaxLvl) kind = 'sch';   // целое снаряжение — только начального уровня
   if (kind === 'zm' && typeof zgLootZm === 'function') return zgLootZm(s, L, tier);   /* Зона 2.0: материалы, схемы, канистры */
   if (kind === 'zm') kind = 'mat';
@@ -570,7 +573,7 @@ function zLootRoll(s, L, tier, ny) {
     return { k: 'item', key, n: 1, w: 2, v: 300 + 20 * L, name: ITEMS[key].name };
   }
   if (kind === 'sch') {   // чертежи: брони или оружия; в новогодней Зоне — схемы «Арсенала» и «Полярника»
-    const n = 1 + Math.floor(zr(s) * 3) + tier;
+    const n = 1;   // 2026-12-10: по одному чертежу за находку
     const key = ny && NY_SCALE.on ? (zr(s) < 0.5 ? 'sch_w' : 'sch_a') : zr(s) < 0.4 ? WPN_SCH : RED_KEYS[Math.floor(zr(s) * RED_KEYS.length)];
     return { k: 'item', key, n, w: 1, v: 150 * n, name: ITEMS[key].name + ' ×' + n };
   }
@@ -584,10 +587,11 @@ function zLootBox(s, L, n, tier, ny) { const a = []; for (let i = 0; i < n; i++)
 const zCargoAdd = (run, e) => { e.id = 'c' + (run.nid++); run.cargo.push(e); return e; };
 
 /* «В гостях у Деда Мороза»: в каждой куче подарков — одна случайная игрушка; ключ от гаража и звезда — в двух разных случайных кучах */
-const ZSANTA = { toys: [['zt_ball', 50], ['zt_car', 33], ['zt_bear', 17]] };
+const ZSANTA = { toys: [['zt_ball', 50], ['zt_car', 33], ['zt_bear', 17]], tree: 0.35 };   // tree — шанс ёлочной игрушки в куче вместе с простой (2026-12-10)
 function zSantaLoot(s, M) {
   const pick = () => { let r = zr(s) * 100; for (const [k, w] of ZSANTA.toys) { if ((r -= w) < 0) return k; } return ZSANTA.toys[0][0]; };
-  for (const b of M.boxes) { const key = pick(); s.zhid.loot[b.id] = [{ k: 'item', key, n: 1, w: 1, v: 30 * ITEMS[key].spark, name: ITEMS[key].name }]; }
+  for (const b of M.boxes) { const key = pick(); s.zhid.loot[b.id] = [{ k: 'item', key, n: 1, w: 1, v: 30 * ITEMS[key].spark, name: ITEMS[key].name }];
+    if (zr(s) < ZSANTA.tree) { const tk = toyRoll(zr(s), 0); s.zhid.loot[b.id].push({ k: 'item', key: tk, n: 1, w: 1, v: 60 * TOYS[tk].pts, name: ITEMS[tk].name }); } }
   const ids = M.boxes.map(b => b.id), kb = ids.splice(Math.floor(zr(s) * ids.length), 1)[0], sb = ids[Math.floor(zr(s) * ids.length)];
   s.zhid.loot[kb].push({ k: 'quest', key: 'gkey', n: 1, w: 1, v: 0, name: 'Ключ от гаража' });
   s.zhid.loot[sb].push({ k: 'quest', key: 'star', n: 1, w: 1, v: 0, name: 'Звезда для ёлки' });
@@ -624,6 +628,7 @@ function zoneRaidInternal(s, action, p, now) {
   const vs = String(p.vs || 'отряд').slice(0, 24);
   if (p.won) { run.raidSafeUntil = 0; zLog(run, now, (p.attacker ? 'Рейд на «' + vs + '»' : 'Отряд «' + vs + '» напал на вас') + ': победа. Добыча: ' + (got.join(', ') || 'нет')); }
   else { run.raidSafeUntil = now + ZRAID.safeMs; zLog(run, now, (p.attacker ? 'Рейд на «' + vs + '»' : 'Отряд «' + vs + '» напал на вас') + ': поражение.' + (lost.length ? ' Потеряно: ' + lost.join(', ') + '.' : '') + ' Две минуты на вас нельзя напасть.'); }
+  zRevive(run, now);
   let end = null; if (!run.squad.some(id => run.hp[id] > 0)) end = zoneEnd(s, now, 'defeat');
   return { got, lost, end: !!end };
 }
@@ -868,7 +873,7 @@ function zFinishAct(s, run, M, t) {
   const A0 = run.act; run.act = null; const [x, y] = run.cell;
   if (A0.kind === 'search') {
     if (!zInf(run)) run.supplies = Math.max(0, run.supplies - ZONE_CFG.cost.search); run.searched[A0.id] = 1;
-    const items = (s.zhid.loot[A0.id] || []).slice();
+    const items = (s.zhid.loot[A0.id] || []).filter(e => M.ny || !(e.k === 'item' && TOYS[e.key]));   // ёлочные игрушки — только в новогодних зонах (походы, начатые до 2026-12-10)
     if (run.kit && (run.kit.st.search || 0) > 0 && zr(s) < Math.min(0.4, run.kit.st.search / 100)) { ZG_CTX = { exped: run.kind !== 'scout', dg: M.danger ? M.danger[zSec(M, x, y)] || 1 : 1 }; const ex = zLootRoll(s, s.fighters[0].lvl, 0, !!M.ny); ex.extra = 1; items.push(ex); }   /* Зона 2.0: параметр «поиск» */
     run.found[A0.id] = items.length;
     for (const e of items) if (e.k === 'quest' && e.key) run.items[e.key] = 1;   // ключ от гаража, звезда — сразу в задания
@@ -1046,6 +1051,31 @@ function zoneSync(s, now) {
   if (now >= run.endsAt && run.state !== 'inCombat' && !(run.act && run.act.kind === 'extract')) zoneEnd(s, now, 'time');
   else if (now >= run.endsAt + ZONE_CFG.fightGrace) zoneEnd(s, now, 'time');
 }
+/* 2026-12-10: «Убежать» до начала боя — шанс от скрытности отряда в клетке (zgStealth). Удача — отход на клетку назад, как отступление;
+   неудача — враг заметил: отряд теряет немного здоровья, второй попытки нет — только бой */
+const ZFLEE = { base: 0.3, perSt: 0.015, max: 0.9, boss: 0.5, mini: 0.75, hurt: 0.08 };
+function zFleeCh(s, run, now) { const M = ZONE_MAPS[run.map], F = run.fight || {}, st = typeof zgStealth === 'function' && run.kit ? zgStealth(run, M, run.cell[0], run.cell[1], now) : 0;
+  return { st, ch: Math.min(ZFLEE.max, (ZFLEE.base + ZFLEE.perSt * st) * (F.boss ? ZFLEE.boss : F.mini ? ZFLEE.mini : 1)) }; }
+function zoneFlee(s, now) {
+  const run = s.zone; if (run.state !== 'inCombat' || !run.fight) throw new GameError('Убегать не от кого.');
+  if (s.active) throw new GameError('Бой уже начался — отступайте из боя.');
+  if (now < run.busyUntil - 50) throw new GameError('Отряд ещё идёт.');
+  const F = run.fight; if (F.noFlee) throw new GameError('Враг вас заметил — уйти не получится, придётся драться.');
+  const M = ZONE_MAPS[run.map], { st, ch } = zFleeCh(s, run, now), pc = Math.round(ch * 100), C = ZONE_CFG.cost, inf = zInf(run);
+  if (!inf && run.supplies < C.flee) throw new GameError('Не хватает снабжения, чтобы убежать (нужно ' + C.flee + ').');
+  if (zr(s) < ch) {
+    if (!inf) run.supplies = Math.max(0, run.supplies - C.flee);
+    if (F.kind === 'patrol') { run.pHold = run.pHold || {}; run.pHold[F.ref] = (run.pHold[F.ref] || 0) + Math.max(0, now - F.at); run.calm = run.calm || {}; run.calm[F.ref] = now + 2 * ZONE_CFG.patrolStepMs; }
+    const cp = F.kind === 'cp' && run.cpAt ? M.cps.find(c => c.id === F.ref) : null;
+    run.state = 'active'; run.fight = null; run.busyUntil = now + ZONE_CFG.stepMs;
+    if (cp) zCpBack(run, cp, now, 'отряд скрылся.'); else run.cell = run.prev.slice();
+    zLog(run, now, 'Отряд скрылся от «' + F.name + '» (шанс ' + pc + '%, скрытность ' + st + ')' + (inf ? '' : ', −' + C.flee + ' снабжения') + '.'); run.rev++;
+    return { fled: true, ch: pc, st };
+  }
+  F.noFlee = 1; if (!inf) run.supplies = Math.max(0, run.supplies - C.fleeFail); for (const id in run.hp) if (run.hp[id] > 0) run.hp[id] = Math.max(0.05, Math.round((run.hp[id] - ZFLEE.hurt) * 1000) / 1000);
+  zLog(run, now, 'Уйти от «' + F.name + '» не вышло (шанс ' + pc + '%' + (inf ? '' : ', −' + C.fleeFail + ' снабжения') + '): враг заметил отряд и открыл огонь — бой неизбежен.'); run.rev++;
+  return { fled: false, ch: pc, st };
+}
 /* ---------- бой похода: данные для startBattle (js/core.js) ---------- */
 function zoneBattleInfo(s, now) {
   const run = s.zone; if (!run || run.state !== 'inCombat' || !run.fight) throw new GameError('Сейчас в Зоне нет боя.');
@@ -1070,6 +1100,7 @@ function zoneAfterBattle(s, a, b, now) {
     if (n > 0) batTake(s, k, n);
   }
   b.f.forEach((x, i) => { if (x.side === 'A') run.hp[a.allies[i].fid] = x.alive ? Math.max(0.01, Math.round(x.hp / x.maxHp * 1000) / 1000) : 0; });
+  const fell = zRevive(run, now);   // 2026-12-10: павшие не выбывают до конца похода — встают после боя
   run.fights++; const rw = { c: 0, s: 0, p: 0, xp: 0, zone: { map: run.map, fight: F.name, won, loot: [] } };
   const alive = run.squad.some(id => run.hp[id] > 0);
   if (won) {
@@ -1187,6 +1218,7 @@ function zoneHandle(s, action, p, now) {
     case 'zoneScout': return zoneScout(s, p);
     case 'zoneUse': return zoneUse(s, p, now);
     case 'zoneExtract': return zoneExtract(s, now);
+    case 'zoneFlee': return zoneFlee(s, now);
     case 'zoneAbandon': { if (s.zone.state === 'inCombat' && s.active) throw new GameError('Сначала закончите бой.'); return zoneEnd(s, now, 'abandon'); }
   }
   throw new GameError('Неизвестное действие Зоны.');

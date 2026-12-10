@@ -4,7 +4,7 @@
 // ==== CORE BEGIN
 // Game rules. No DOM, no storage, no clock: the host passes `now`. This block is what a real server would run.
 class GameError extends Error {}
-const MAX_TICKS = 1500, ENERGY_MAX = 10, ENERGY_REGEN_MS = 120000, SQUAD_MAX = 6, SQUAD_BASE = 4, SQUAD_LVL = 20, PEND_MIN = 40, INV_CAP = 80, LVL_MAX = 60, PLUS_MAX = 10, PLUS_STEP = 0.08, STACK_MAX = 1e9;   // STACK_MAX: стопка расходников без предела (2026-11-17, было 99)
+const MAX_TICKS = 1500, ENERGY_MAX = 10, ENERGY_REGEN_MS = 420000, SQUAD_MAX = 6, SQUAD_BASE = 4, SQUAD_LVL = 20, PEND_MIN = 40, INV_CAP = 80, LVL_MAX = 60, PLUS_MAX = 10, PLUS_STEP = 0.08, STACK_MAX = 1e9;   // STACK_MAX: стопка расходников без предела (2026-11-17, было 99)
 // ---- BALANCE CONFIG: edit numbers here, the mechanics read them. ----
 const CFG = {
   xp: { a: 24, b: 9, c: 0.55, bands: [[10, 1], [20, 1.1], [30, 1.25], [40, 1.45], [50, 1.7], [60, 2]] },
@@ -85,7 +85,7 @@ const BUILD = {
   barracks: { name: 'Казарма', text: 'Места для наёмников' },
   medbay: { name: 'Медпункт', text: 'Восстанавливает бойцов между волнами, лечит раны экспедиций; с 20 ур. — реанимация в боях против компьютера' },
   workshop: { name: 'Мастерская', text: 'Улучшение предметов дешевле и глубже', need: 2 },
-  academy: { name: 'Тренировочная площадка', text: 'Больше опыта за бой', need: 2 },
+  academy: { name: 'Тренировочная площадка', text: 'Больше опыта за бой и мест в тренировочном центре', need: 2 },
   radio: { name: 'Разведцентр', text: 'Больше специальных операций, разведка целей рейда', need: 2 },
   trade: { name: 'Арсенал', text: 'Открывает продвинутое снаряжение в магазине, выше цена продажи', need: 2 }
 };
@@ -835,8 +835,16 @@ const XP_HARD = 3;
 const xpReqV1 = l => Math.round(xpNeed(l) * (l <= XP_GROW.from ? 1 : XP_HARD * (1 + XP_GROW.k * Math.pow(l - XP_GROW.from, XP_GROW.p))));   // до этапа 6 — для перевода прогресса
 /* этап 6 (2026-11-27), модель C: после 10 уровня требование растёт по кривой g(x), x = (l−10)/49; переход плавный за 14 уровней. Всего до 60 — 1 920 516 опыта */
 const XP_C = { s: 36.21 };
-const xpReq = l => { if (l <= 10) return xpNeed(l); const x = (l - 10) / 49, g = 1 + XP_C.s * (0.55 * x + 0.45 * Math.pow(Math.max(0, x - 0.55) / 0.45, 2.2));
+const xpReqB = l => { if (l <= 10) return xpNeed(l); const x = (l - 10) / 49, g = 1 + XP_C.s * (0.55 * x + 0.45 * Math.pow(Math.max(0, x - 0.55) / 0.45, 2.2));
   return Math.round(xpNeed(l) * (1 + (g - 1) * Math.min(1, (l - 10) / 14))); };
+/* 2026-12-10 «рубежи» командира (по мотивам RiotZone, решение владельца): переход на 10/20/…/50 — ×2, на 60 — ×2,5, на 5/15/…/55 — ×1,3,
+   «стена» 56–59 — ×1,2/1,35/1,5/1,7. До 60 — ≈2,62 млн опыта (было 1,92 млн). xpReqB — прежняя кривая (по ней считаются наёмники) */
+const XP_GATE = { g10: 2, g60: 2.5, g5: 1.3, wall: { 56: 1.2, 57: 1.35, 58: 1.5, 59: 1.7 } };
+const xpGateMul = L => L <= 5 ? 1 : (L % 10 === 0 ? (L === 60 ? XP_GATE.g60 : XP_GATE.g10) : L % 5 === 0 ? XP_GATE.g5 : 1) * (XP_GATE.wall[L] || 1);
+const xpR5 = x => x < 1000 ? Math.round(x / 5) * 5 : x < 10000 ? Math.round(x / 50) * 50 : Math.round(x / 500) * 500;
+const xpReq = l => xpR5(xpReqB(l) * xpGateMul(l + 1));   // сколько опыта нужно, чтобы перейти с l на l+1
+/* очки параметров командира за новый уровень L: 1–19 — 2, с 20 — 3; рубеж (10, 20 … 60) +3, полурубеж (5, 15 … 55) +1. Набранные до 2026-12-10 очки не пересчитываются */
+const cmdLvlPts = L => (L < 20 ? 2 : 3) + (L % 10 === 0 ? 3 : L % 5 === 0 ? 1 : 0);
 const r1 = x => Math.round(x * 10) / 10;
 const itemMult = it => 1 + PLUS_STEP * (it.plus || 0);
 
@@ -868,8 +876,8 @@ function fstats(f, faction) {
 }
 const SKINS = { default: { name: 'Полевой', minLvl: 1, hg: 'helmet', pal: { cloth: '#586d38', cloth2: '#44552a', skin: '#d3a177', helmet: '#3f4c29', hair: '#2b241e', pack: '#44552a', accent: '#d4862b' } } };
 /* гардероб командира: фон (bg) и облик (skin). Картинки: assets/ward/bg_<bg>[_<фракция>].webp, assets/ward/sk_<skin>_<фракция>_<пол>.webp */
-const WARD = { bg: { cit: { n: 'Цитадель', fac: 1 }, poly: { n: 'Полигон' }, ny: { n: 'Новогодняя ночь' }, legend: { n: 'Зал Легенд', sup: 4 } },
-  skin: { base: { n: 'Командир', f: 'Командир' }, army: { n: 'Полевая форма', f: 'Полевая форма' }, ny: { n: 'Дед Мороз', f: 'Снегурочка' }, legend: { n: 'Легенда Раскола', f: 'Легенда Раскола', sup: 2 } } };   // sup — нужен уровень подписки Boosty
+const WARD = { bg: { cit: { n: 'Цитадель', fac: 1 }, poly: { n: 'Полигон' }, ny: { n: 'Новогодняя ночь' }, legend: { n: 'Зал Легенд', sup: 4 }, adm: { n: 'Серверная', adm: 1 } },
+  skin: { base: { n: 'Командир', f: 'Командир' }, army: { n: 'Полевая форма', f: 'Полевая форма' }, ny: { n: 'Дед Мороз', f: 'Снегурочка' }, legend: { n: 'Легенда Раскола', f: 'Легенда Раскола', sup: 2 }, adm: { n: 'Верховный Администратор', f: 'Верховный Администратор', adm: 1 } } };   // adm — только у администраторов (2026-12-10)   // sup — нужен уровень подписки Boosty
 function lookOf(f) {
   const L = {};
   if (f.hero) L.hero = f.hero;
@@ -2240,7 +2248,7 @@ const MDEV = {
   lvlMax: 100, xp: { p: 1.7 },
   rankMax: [10, 20, 30, 40, 50],
   cost: { a: 250, p: 1.5 }, time: { a: 5, p: 1.3 }, refund: 0.8, profK: 1.25,
-  slots: [[45, 5], [30, 4], [20, 3], [10, 2], [0, 1]],   // уровень «Тренировочной площадки» → мест (таблица ТЗ 1–20 растянута на уровни построек)
+  slots: [[60, 10], [50, 9], [40, 8], [30, 7], [20, 6], [15, 5], [10, 4], [6, 3], [3, 2], [0, 1]],   // 2026-12-10: до 10 мест (было до 5 на 45 ур.)   // уровень «Тренировочной площадки» → мест (таблица ТЗ 1–20 растянута на уровни построек)
   up: [{ lvl: 20, wins: 30, c: 15000, sum: 20, prof: 5, b: 2 }, { lvl: 40, wins: 75, c: 75000, sum: 60, prof: 12, b: 5 },
     { lvl: 60, wins: 150, c: 350000, sum: 120, prof: 22, b: 10 }, { lvl: 80, wins: 300, c: 1500000, sum: 200, prof: 35, b: 15 }],
   winGap: 5,   // победа засчитывается бойцу, если самый сильный противник не ниже его уровня − winGap и сложность не «Лёгкая»
@@ -2263,7 +2271,7 @@ const mqMul = f => MDEV.qMul[mercQ(f)] || 1;
 const lvlMaxOf = f => (f.id === 'cmd' ? LVL_MAX : MDEV.lvlMax);
 /* опыт наёмника: до 60 ур. — кривая игры (на неё рассчитаны награды за бои), после 60 — рост L^1,7 (ТЗ); всё × множитель качества.
    Буквальная формула ТЗ 120·L^1,7 в масштабе опыта игры требует до 20 ур. в 20 раз больше опыта, чем даёт игра, — поэтому калибровка (отчёт docs/MDEV_REPORT.md) */
-const xpReqOf = (f, l) => (f.id === 'cmd' ? xpReq(l) : Math.round(xpReq(Math.min(l, LVL_MAX - 1)) * (l >= LVL_MAX ? Math.pow(l / (LVL_MAX - 1), MDEV.xp.p) : 1) * (MDEV.qMul[mercQ(f)] || 1)));
+const xpReqOf = (f, l) => (f.id === 'cmd' ? xpReq(l) : Math.round(xpReqB(Math.min(l, LVL_MAX - 1)) * (l >= LVL_MAX ? Math.pow(l / (LVL_MAX - 1), MDEV.xp.p) : 1) * (MDEV.qMul[mercQ(f)] || 1)));
 const mtrRank = (f, k) => (f.trk && f.trk[k]) | 0;
 const mtrMax = f => MDEV.rankMax[mercQ(f)];
 const mtrSum = f => MTR_KEYS.reduce((a, k) => a + mtrRank(f, k), 0);
@@ -2451,7 +2459,7 @@ function addXp(f, n) {
   f.xp += n;
   while (f.lvl < LM && f.xp >= xpReqOf(f, f.lvl)) {
     f.xp -= xpReqOf(f, f.lvl); f.lvl++;
-    if (f.id === 'cmd') f.pts += 3; else allocate(f, MQ.lvlPts[f.q | 0]);
+    if (f.id === 'cmd') f.pts += cmdLvlPts(f.lvl); else allocate(f, MQ.lvlPts[f.q | 0]);
   }
   if (f.lvl >= LM) f.xp = 0;
   return f.lvl - was;
@@ -3367,7 +3375,7 @@ const Game = {
     s.last = now;
   },
   migrate(s) {
-    if (s && s.fighters && (s.mdevV | 0) < 1) { for (const f of s.fighters) if (f && f.id !== 'cmd') { if (f.xp > 0 && f.lvl < LVL_MAX) { const o = xpReq(f.lvl), n = xpReqOf(f, f.lvl); f.xp = Math.min(n - 1, Math.max(0, Math.round(f.xp * n / o))); } f.w = f.w | 0; } s.mdevV = 1; }   /* развитие 2.0 (2026-12-10) */
+    if (s && s.fighters && (s.mdevV | 0) < 1) { for (const f of s.fighters) if (f && f.id !== 'cmd') { if (f.xp > 0 && f.lvl < LVL_MAX) { const o = xpReqB(f.lvl), n = xpReqOf(f, f.lvl); f.xp = Math.min(n - 1, Math.max(0, Math.round(f.xp * n / o))); } f.w = f.w | 0; } s.mdevV = 1; }   /* развитие 2.0 (2026-12-10) */
     if (s && Array.isArray(s.inv) && s.spark != null) { const n = Math.max(0, s.spark | 0); delete s.spark; if (n && s.nid != null) addItems(s, 'ny_spark', n); }   /* искры праздника: счётчик → предметы в рюкзаке (2026-11-20) */
     // новогодняя шкала: зерно нужно заранее — клиент показывает семь карт деления до того, как игрок заплатит
     if (s && s.fighters) for (const f of s.fighters) if (isMerc(f) && CLASSES[f.cls] && f.eq && f.eq.weapon && ITEMS[f.eq.weapon.key] && ITEMS[f.eq.weapon.key].wt !== mercWt(f)) {
@@ -3733,8 +3741,7 @@ const Game = {
         if (!(c > 0)) throw new GameError('Ошибка цены.');
         pay(s, { c });
         if (k === 'ops') f.opsN = (f.opsN | 0) + 1;
-        f.tq = { k, to, xp, c, start: now, end: now + min * 60000 };
-        s.squad = s.squad.filter(x => x !== f.id);
+        f.tq = { k, to, xp, c, start: now, end: now + min * 60000 };   // 2026-12-10: боец на тренировке остаётся в отряде и воюет
         return { k, end: f.tq.end, c };
       }
       case 'mtrCancel': {
@@ -3769,7 +3776,7 @@ const Game = {
         if (ids.length > squadMax(cmd.lvl)) throw new GameError('В отряде не больше ' + squadMax(cmd.lvl) + ' бойцов. Шестой и пятый слоты открываются на ' + SQUAD_LVL + ' уровне.');
         if (new Set(ids).size !== ids.length) throw new GameError('Боец указан дважды.');
         if (!ids.includes('cmd')) throw new GameError('Командир всегда идёт в бой.');
-        ids.forEach(id => { const f = findFighter(s, id); if (f.away) throw new GameError(f.name + ' в экспедиции.'); if (f.tq) throw new GameError(f.name + ' на тренировке.'); });
+        ids.forEach(id => { const f = findFighter(s, id); if (f.away) throw new GameError(f.name + ' в экспедиции.'); });
         s.squad = ids.slice();
         return {};
       }
@@ -4012,6 +4019,7 @@ const Game = {
         const c = s.fighters[0], bg = p.bg || (c.ward && c.ward.bg) || 'cit', sk = p.skin || (c.ward && c.ward.skin) || 'base';
         if (!WARD.bg[bg] || !WARD.skin[sk]) throw new GameError('Нет такого варианта.');
         { const need = Math.max(WARD.bg[bg].sup || 0, WARD.skin[sk].sup || 0); if (need > supLv(s, now)) throw new GameError('Только для подписчиков Iron Divide на Boosty: уровень «' + SUP[need] + '» и выше.'); }
+        if ((WARD.bg[bg].adm || WARD.skin[sk].adm) && p.__adm !== true) throw new GameError('Этот вариант — только для администрации.');
         c.ward = { bg, skin: sk }; return { bg, skin: sk };
       }
       case 'useMedal': {   // особая медаль из рюкзака — навсегда на стенд профиля (бонус действует сразу)
@@ -4574,7 +4582,7 @@ function giCfgApply(c) {
     if (O.img) GI_IMG[k] = O.img;
   }
 }
-const Core = { AB_LIM, abLeft, C3, MODS, modCost, modSum, campB, stageReal, stageOf, STAGE_NAMES, bSlots, hqGate, defE, defHq, storeCap, c3cost, c3ms, XP_BON_MAX, surgeDn, SURGE_RUNK, xpReqV1, raidProt, TOYS, TOY_KEYS, TREE, treeOf, treeLvl, treeKinds, treeRate, treeGiftOf, CONS, CONS_FAM, consFor, MERC_PAL, mercPick, mercLook, SURGE, surgeOf, surgeWave, surgeReward, surgePay, SHOP, shopCost, shopDisc, campBuffs, energyMax, RES, RES_KEYS, FACT, FACT_ORDER, factCap, factRate, factStore, factCost, dailyMissions, eventMissions, EVENTS, BONUS, bonusOffer, allocate, simulate_: null, CFG, STAGES, STAGE_INFO, DIFFS, DIFF, MISSION_BY_ID, missionLock, stageState, nextControl, storyMission, diffOpen, recPower, repeatPct, levelReward, unlocksAt, nextUnlock, xpTotalTo, opsSlotsFor, OP_TYPES, syncOps, genOp, bestGear, invCap, shopMax, plusCap, gainXp, awardLevels, uniqueFor, clearedCount, SKINS, HEROES, BAT_ITEMS, GameError, MAX_TICKS, ENERGY_MAX, ENERGY_REGEN_MS, SQUAD_MAX, PEND_MIN, INV_CAP, LVL_MAX, PLUS_MAX, PK, PNAME, SLOTS, SLOT_NAME, TAB_OF, STAT_LABEL, CLASSES, FACTIONS, BUILD, ITEMS,
+const Core = { AB_LIM, abLeft, cmdLvlPts, xpGateMul, C3, MODS, modCost, modSum, campB, stageReal, stageOf, STAGE_NAMES, bSlots, hqGate, defE, defHq, storeCap, c3cost, c3ms, XP_BON_MAX, surgeDn, SURGE_RUNK, xpReqV1, raidProt, TOYS, TOY_KEYS, TREE, treeOf, treeLvl, treeKinds, treeRate, treeGiftOf, CONS, CONS_FAM, consFor, MERC_PAL, mercPick, mercLook, SURGE, surgeOf, surgeWave, surgeReward, surgePay, SHOP, shopCost, shopDisc, campBuffs, energyMax, RES, RES_KEYS, FACT, FACT_ORDER, factCap, factRate, factStore, factCost, dailyMissions, eventMissions, EVENTS, BONUS, bonusOffer, allocate, simulate_: null, CFG, STAGES, STAGE_INFO, DIFFS, DIFF, MISSION_BY_ID, missionLock, stageState, nextControl, storyMission, diffOpen, recPower, repeatPct, levelReward, unlocksAt, nextUnlock, xpTotalTo, opsSlotsFor, OP_TYPES, syncOps, genOp, bestGear, invCap, shopMax, plusCap, gainXp, awardLevels, uniqueFor, clearedCount, SKINS, HEROES, BAT_ITEMS, GameError, MAX_TICKS, ENERGY_MAX, ENERGY_REGEN_MS, SQUAD_MAX, PEND_MIN, INV_CAP, LVL_MAX, PLUS_MAX, PK, PNAME, SLOTS, SLOT_NAME, TAB_OF, STAT_LABEL, CLASSES, FACTIONS, BUILD, ITEMS,
   MISSIONS, HEAL_COST, RESET_COST, rnd, xpNeed, fstats, lookOf, unitOf, enemyUnit, missionUnits, opponents, battleInit, battleTick, simulate, incomeC, incomeS, rosterCap, healMs,
   buildCap, buildCost, buildMs, rushCost, regenMs, xpMul, dayKey, dailyReward, questRw, WARD, PRSHOP, HZB, HZB_NEED, DAILY_QUESTS, ACH, BUILD_ORDER, ECLS, sellPrice, upCost, hireCost, rates, missionUnlocked, itemMult, findItem, addItem, giveEquipped, addMerc, addXp, Game };
 // ==== CORE END

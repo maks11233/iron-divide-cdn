@@ -1149,7 +1149,7 @@ body.zlock #nav,body.zlock #hud{display:none!important}
 .zsqi{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.zsqi b{font:700 15px var(--font-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zsqi small{color:#a99d86;font-weight:500}
 .zhpbar{position:relative;height:16px;border-radius:4px;background:#2a0f0c;border:1px solid #000;overflow:hidden}.zhpbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#e2533a,#9a2a1a)}.zhpbar span{position:relative;display:block;text-align:center;font:700 11px/14px var(--font-d);color:#fff;text-shadow:0 1px 1px #000}
 .zhps{display:flex;gap:3px}.zhp{flex:1;height:6px;border-radius:2px;background:#1a1712;border:1px solid #000;overflow:hidden}.zhp i{display:block;height:100%;background:#5ec46a}.zhp.low i{background:#e8a23a}.zhp.dead{background:#3a1a14}
-.zmainb{flex:none;margin:0 auto}
+.zmainb{flex:none;margin:0 auto}.zfl2{display:flex;gap:8px;align-items:stretch}.zgo2.flee{min-width:92px;padding:2px 10px}.zgo2.flee span{font-size:13px}.zgo2.flee small{color:#fff3e0;font-size:11px}@media (max-width:700px){.zgo2.flee{min-width:74px;padding:2px 6px}.zfl2 .zgo2.fight{min-width:0}}
 .zgo2{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:120px;height:62px;padding:2px 14px;border-radius:10px;border:2px solid #4a4236;background:radial-gradient(circle at 50% 30%,#4a4236,#24201a);color:#f3ead8;font:700 22px/1 var(--font-d);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 0 #000}
 .zgo2 span{font-size:15px;letter-spacing:.04em}.zgo2 small{font:500 10px var(--font-b);color:#a99d86}
 .zgo2.fight{border-color:#6b1a10;background:linear-gradient(#ff6a4a,#a8200f);color:#fff;animation:zglow 1.6s infinite}
@@ -2280,6 +2280,7 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .panel:has(.dollbox.wbx-cit_scarlet){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_cit_scarlet.webp?v=2) 50% 40%/cover no-repeat!important}
 .panel:has(.dollbox.wbx-poly){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_poly.webp?v=2) 50% 40%/cover no-repeat!important}
 .panel:has(.dollbox.wbx-ny){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_ny.webp?v=2) 50% 40%/cover no-repeat!important}
+.panel:has(.dollbox.wbx-adm){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_adm.webp?v=2) 50% 40%/cover no-repeat!important}
 .panel:has(.dollbox.wbx-legend){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_legend.webp?v=2) 50% 40%/cover no-repeat!important}
 .panel:has(.dollbox.wbx) .dstat{text-shadow:0 2px 6px #000,0 0 2px #000}
 .dollbox.wbx .doll{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
@@ -5499,7 +5500,7 @@ function zoneSelectView() {
       <p class="muted" style="font-size:13px">Зайти — исследовать — рискнуть — вынести добычу. Добыча похода становится вашей только после эвакуации.</p>
       <ul class="zrules"><li><b>Вход</b> — ${E ? E + ' энергии' : 'энергия не тратится'}. Отряд идёт в текущем составе и снаряжении, раненых брать нельзя.</li>
         <li><b>Расписание</b>: Зона открывается ${ZONE_SCHED.hours.length} раз в сутки на 1 час, поход заканчивается вместе с открытием. Первый вход за открытие бесплатный (с VIP — ${VIP.zoneFree}), дальше ${ZONE_SCHED.price.join(' и ')} Nexus.</li>
-        <li><b>Снабжение ${ZONE_CFG.supplies}</b>: шаг −${ZONE_CFG.cost.move}, обыск −${ZONE_CFG.cost.search}, особое действие −${ZONE_CFG.cost.special}. На нуле можно ходить и уйти, но не обыскивать.</li>
+        <li><b>Снабжение ${ZONE_CFG.supplies}</b>: шаги бесплатно, «Убежать» −${ZONE_CFG.cost.flee} (неудача −${ZONE_CFG.cost.fleeFail}), обыск −${ZONE_CFG.cost.search}, особое действие −${ZONE_CFG.cost.special}. На нуле можно ходить и уйти, но не обыскивать.</li>
         <li><b>Рюкзак похода</b> — слоты: обычные не замедляют, <b style="color:#ff6a4a">красные</b> — перегрузка (+${ZG.over.per}% к времени шага за каждый, до ${ZG.over.max}%, и −${ZG.over.redStealth} скрытности). Рюкзак и транспорт добавляют слоты. Полный рюкзак — добыча остаётся на земле, не пропадает.</li>
         <li><b>Снаряжение Зоны</b> (раздел «Рюкзак»): шлем, броня, маскхалат, противогаз, детектор, ПНВ… Действует только в Зоне. Комплекты дают бонус за 2 и 4 части. Качество повышается в «Мастерской» из материалов Зоны.</li>
         <li><b>Скрытность</b>: маскхалат по местности, погода, перегрузка и шумный транспорт. Чем выше — тем чаще патрули проходят мимо и реже засады. Неуязвимости нет.</li>
@@ -5617,7 +5618,7 @@ function zPrimary(Z, M, now) {
     const to = Z.path[Z.path.length - 1], left = Z.path.filter(p => p.t > now).length;
     return `<div class="zgo2 busy"><span>Отряд в пути · ${left} ${left === 1 ? 'клетка' : left < 5 ? 'клетки' : 'клеток'}</span><div class="agbar">${zProg(Z.moveAt || Z.path[0].t - ZONE_CFG.stepMs, Z.busyUntil, now)}${zUntil(Z.busyUntil, now)}</div>${Z.state === 'inCombat' ? `<small class="zahead">впереди: ${esc(Z.fight.name)}</small>` : Z.cpAt ? '<small class="zahead">впереди блокпост</small>' : ''}</div>`;
   }
-  if (Z.state === 'inCombat') return `<button class="zgo2 fight zrow" data-act="zoneFight"><i class="zgi">⚔</i><span class="zgt"><span>В бой</span><small>${esc(Z.fight.name)}</small></span></button>`;
+  if (Z.state === 'inCombat') return `<div class="zfl2"><button class="zgo2 fight zrow" data-act="zoneFight"><i class="zgi">⚔</i><span class="zgt"><span>В бой</span><small>${esc(Z.fight.name)}</small></span></button>${Z.fight.noFlee ? '' : `<button class="zgo2 flee" data-act="zoneFlee" title="Шанс зависит от скрытности. Удача — −2 снабжения. Неудача — −5 снабжения, отряд теряет 8% здоровья, и бой неизбежен"><span>Убежать</span><small>шанс ${Math.round(zFleeCh(S, Z, now).ch * 100)}% · −${ZONE_CFG.cost.flee}/−${ZONE_CFG.cost.fleeFail}</small></button>`}</div>`;
   if (Z.act) return `<div class="zgo2 busy"><span>${esc(Z.act.name)}</span><div class="agbar">${zProg(Z.act.start, Z.act.finishAt, now)}${zUntil(Z.act.finishAt, now)}</div></div>`;
   const [x, y] = Z.cell, busy = now < Z.busyUntil, held = zHeldNow(Z, now);
   if (held) return `<div class="zgo2 busy trap" title="Капкан: отряд задержан"><span>${ZTRAP_UI.snare.svg}Капкан!</span><div class="agbar">${zProg(held.start, held.until, now)}${zUntil(held.until, now)}</div></div>`;
@@ -5708,7 +5709,7 @@ function zoneRunView(Z) {
   // правая панель: встреча, действие, клетка, цели, последние события
   const qs = M.quests.map(Q => { const ok = Q.done(Z); return `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${Q.name}${Q.onExtract && !ok ? ' <em class="zqx">при эвакуации</em>' : ''}${!ok && Q.steps ? `<ol class="zqs">${Q.steps.map(([nm, fn]) => { const d = (() => { try { return fn(Z); } catch (e) { return false; } })(); return `<li class="${d ? 'ok' : ''}">${d ? '✓' : '·'} ${esc(nm)}</li>`; }).join('')}</ol>` : ''}</li>`; }).join('');
   const act = Z.act ? `<div class="zact"><b>${esc(Z.act.name)}</b><div class="agbar">${zProg(Z.act.start, Z.act.finishAt, now)}${zUntil(Z.act.finishAt, now)}</div></div>` : '';
-  const fight = Z.state === 'inCombat' && now >= Z.busyUntil - 50 ? `<div class="zfight"><b>Встреча: ${esc(Z.fight.name)}</b>${Z.fight.boss ? '<span class="tag rare">босс</span>' : Z.fight.mini ? '<span class="tag rare">мини-босс</span>' : ''}<button class="btn hot full" data-act="zoneFight">В бой</button><small class="muted">Отступление вернёт отряд на клетку назад.</small></div>` : '';
+  const fight = Z.state === 'inCombat' && now >= Z.busyUntil - 50 ? `<div class="zfight"><b>Встреча: ${esc(Z.fight.name)}</b>${Z.fight.boss ? '<span class="tag rare">босс</span>' : Z.fight.mini ? '<span class="tag rare">мини-босс</span>' : ''}<button class="btn hot full" data-act="zoneFight">В бой</button>${Z.fight.noFlee ? '<small class="muted">Враг вас заметил — уйти не получится.</small>' : '<button class="btn full" style="margin-top:6px" data-act="zoneFlee">Убежать · шанс ' + (typeof zFleeCh === 'function' ? Math.round(zFleeCh(S, Z, now).ch * 100) : '?') + '%<small>зависит от скрытности; удача −' + ZONE_CFG.cost.flee + ' снабжения, неудача −' + ZONE_CFG.cost.fleeFail + ', урон и бой</small></button>'}<small class="muted">Отступление из боя вернёт отряд на клетку назад.</small></div>` : '';
   const panel = `${fight}${act}${zCellPanel(Z, M, now)}
     <h3 class="sqsub">Цели</h3><ul class="zq">${qs}</ul>
     <h3 class="sqsub">События</h3><ul class="zlog">${Z.log.slice(0, 4).map(l => `<li>${esc(l.m)}</li>`).join('')}</ul>`;
@@ -6080,7 +6081,7 @@ function bEffect(id, L) {   // этап 6: «Лагерь 3.0» — эффект
   const m = { hq: () => `Доход ${f(incomeC(L, S.faction))} ${ic(COIN)}/мин (копится ${40 + L} мин), здания до ${L} ур., этапы кампании до ${Math.min(12, Math.floor(L / CFG.camp.hqPerStage) + 1)}${L >= C3.slot6 ? ', 6-я бригада' : ''}`,
     depot: () => `Доход ${incomeS(L)} ${ic(CRATE)}/мин, склад ${fmt(B.store)}, буфер заводов ${f(B.bufH)} ч, защищено ${P(B.prot)}`, barracks: () => `Наёмников: ${rosterCap(L)}, тренировки дешевле на ${P(B.tr)}`,
     medbay: () => `Между волнами +${P(B.heal)} здоровья, раны экспедиций быстрее на ${P(B.exh)}${B.rev ? ', реанимация ' + P(B.rev) + ' (против компьютера)' : ', реанимация — с 20 ур.'}`,
-    workshop: () => `Усиление дешевле на ${P(B.upc)}, предел усиления +${plusCap(L)}`, academy: () => `Опыт за бой +${P(B.xp)}${L >= 20 ? ', наставник: наёмникам ниже командира +1% за уровень разницы (до 30%)' : ''}`,
+    workshop: () => `Усиление дешевле на ${P(B.upc)}, предел усиления +${plusCap(L)}`, academy: () => `Мест на тренировке: ${MDEV.slots.find(x => L >= x[0])[1]}, опыт за бой +${P(B.xp)}${L >= 20 ? ', наставник: наёмникам ниже командира +1% за уровень разницы (до 30%)' : ''}`,
     radio: () => `Спецопераций +${Math.min(CFG.ops.reconMax, Math.floor(L / CFG.ops.reconEvery))}${L >= 10 ? ', разведка обороны цели рейда' : ''}`, trade: () => `Снаряжение в магазине до ${shopMax(L)} ур., цена продажи +${P(B.sell)}`,
     gen: () => `Запас энергии +${B.emax}`, solar: () => `Восстановление энергии быстрее на ${P(B.solar)}`, ups: () => `Каждый день +${B.ups} энергии`,
     range: () => `Точность бойцов +${f(B.acc)} (в PvP — половина)`, obstacle: () => `Здоровье бойцов +${P(B.hp - 1)} (в PvP — половина)`,
@@ -6578,9 +6579,10 @@ function supBox() {
 let wardSel = null;   // выбор в гардеробе до «Сохранить»
 function restWard() {
   const c = S.fighters[0], cur = c.ward || { bg: 'cit', skin: 'base' }, W = wardSel || cur, ci = c.img || 'crown_m', fem = /_f$/.test(ci), changed = W.bg !== cur.bg || W.skin !== cur.skin;
-  const sl = supLvC(), lk = d => (d.sup || 0) > sl ? ` disabled title="Для подписчиков Iron Divide на Boosty: «${SUP[d.sup]}» и выше"` : '', lkt = d => (d.sup || 0) > sl ? `<i class="wlock">🔒 Boosty «${SUP[d.sup]}»</i>` : d.sup ? '<i class="wsup">Boosty</i>' : '';
-  const bgs = Object.entries(WARD.bg).map(([k, d]) => `<button class="wopt${W.bg === k ? ' on' : ''}${(d.sup || 0) > sl ? ' lock' : ''}" data-act="wardPick" data-bg="${k}"${lk(d)}>${lkt(d)}<img src="${wardBg(k, ci)}" alt="" draggable="false"><b>${d.n}</b>${cur.bg === k ? '<i>надето</i>' : ''}</button>`).join('');
-  const sks = Object.entries(WARD.skin).map(([k, d]) => `<button class="wopt sk${W.skin === k ? ' on' : ''}${(d.sup || 0) > sl ? ' lock' : ''}" data-act="wardPick" data-sk="${k}"${lk(d)}>${lkt(d)}<span class="wsb"><img src="${wardSk(k, ci)}" alt="" draggable="false"></span><b>${fem ? d.f : d.n}</b>${cur.skin === k ? '<i>надето</i>' : ''}</button>`).join('');
+  const sl = supLvC(), lk = d => (d.sup || 0) > sl ? ` disabled title="Для подписчиков Iron Divide на Boosty: «${SUP[d.sup]}» и выше"` : '', lkt = d => (d.sup || 0) > sl ? `<i class="wlock">🔒 Boosty «${SUP[d.sup]}»</i>` : d.adm ? '<i class="wsup" style="background:#11a6a0">Админ</i>' : d.sup ? '<i class="wsup">Boosty</i>' : '';
+  const okA = ([k, d]) => !d.adm || Online.admin || cur.bg === k || cur.skin === k;
+  const bgs = Object.entries(WARD.bg).filter(okA).map(([k, d]) => `<button class="wopt${W.bg === k ? ' on' : ''}${(d.sup || 0) > sl ? ' lock' : ''}" data-act="wardPick" data-bg="${k}"${lk(d)}>${lkt(d)}<img src="${wardBg(k, ci)}" alt="" draggable="false"><b>${d.n}</b>${cur.bg === k ? '<i>надето</i>' : ''}</button>`).join('');
+  const sks = Object.entries(WARD.skin).filter(okA).map(([k, d]) => `<button class="wopt sk${W.skin === k ? ' on' : ''}${(d.sup || 0) > sl ? ' lock' : ''}" data-act="wardPick" data-sk="${k}"${lk(d)}>${lkt(d)}<span class="wsb"><img src="${wardSk(k, ci)}" alt="" draggable="false"></span><b>${fem ? d.f : d.n}</b>${cur.skin === k ? '<i>надето</i>' : ''}</button>`).join('');
   return `<div class="ward"><div class="wprev">${wardPic(W.bg, W.skin, ci)}<div class="wpn"><b>${esc(c.name)}</b><small>так вас видят в «Рюкзаке», «Отряде», в профиле и на иконке — все игроки</small></div></div>
     <div class="wch2"><h3>Фон</h3><div class="wgrid">${bgs}</div><h3>Облик</h3><div class="wgrid">${sks}</div>
     <div class="btnrow" style="margin-top:12px"><button class="btn hot" data-act="wardSave" ${changed ? '' : 'disabled'}>${changed ? 'Сохранить' : 'Сохранено'}</button>${changed ? '<button class="btn dim" data-act="wardPick" data-reset="1">Отменить</button>' : ''}</div></div></div>`;
@@ -8972,6 +8974,7 @@ const H = {
   zoneAbandon: () => { armed = null; doAct('zoneAbandon'); },
   zoneAck: () => doAct('zoneAck'),
   zoneClaim: async () => { const r = await doAct('zoneClaim'); if (r) toast('Забрано предметов: ' + r.n + (r.left ? ', осталось ' + r.left : '')); },
+  zoneFlee: async () => { const r = await call('zoneFlee', {}); if (r) { const x = r.result || {}; toast(x.fled ? 'Отряд скрылся от врага (шанс ' + x.ch + '%).' : 'Уйти не вышло (шанс ' + x.ch + '%) — враг заметил отряд, придётся драться.'); renderHud(); render(); } },
   zoneFight: async () => { const r = await call('startBattle', { kind: 'zone', id: 'zone' }); if (r) { renderHud(); openBattle(r.result); } },
   zonePvp: d => zonePvpOpen(d.id),
   pvpRulesOff: () => { pvpRules = false; render(); },

@@ -221,12 +221,12 @@ const ZGR = {
   buggy: { t: 'veh', n: 'Багги «Скорпион»', need: { zs_veh: 100, zm_eng: 20, zm_frame: 20, zm_mech: 20 }, cr: 450000, min: 720 },
   suv: { t: 'veh', n: 'Внедорожник «Титан»', need: { zs_veh: 100, zm_eng: 30, zm_elec: 20, zm_frame: 30, zm_anom: 2 }, cr: 900000, min: 1440 },
   polar: { t: 'veh', n: '«Полярный экспресс»', need: { zs_veh: 100, zm_frame: 25, zm_eng: 10, zm_anom: 3 }, cr: 400000, min: 720 },
-  zc_phantom: { t: 'gear', n: 'Маскхалат «Фантом»', q: 2, need: { zs_phantom: 15, zm_anom: 6, zm_elec: 30 }, cr: 500000, min: 1440 }
+  zc_phantom: { t: 'gear', n: 'Маскхалат «Фантом»', q: 2, need: { zs_phantom: 100, zm_anom: 6, zm_elec: 30 }, cr: 500000, min: 1440 }
 };
 /* выпадение материалов Зоны (бросок вида 'zm' в zLootRoll) */
 /* 2026-12-10 (владелец): детали для транспорта (двигатель, покрышки, траки, пружины, листы железа) — только при обыске машин, с малым шансом: carPart за машину */
 const ZG_VEHMAT = ['zm_eng', 'zm_tire', 'zm_track', 'zm_spring', 'zm_sheet'];
-const ZGDROP = { w: { zm_mech: 26, zm_elec: 20, zm_frame: 20, zm_bp: 18 }, carPart: 0.05, zu: 0.1, anom: 0.04, anomDg: 0.08, anomTier: 0.04, sch: 0.025, schTier: 0.03, red: 0.012, redBoss: 0.05, redDg: 1.6 };
+const ZGDROP = { w: { zm_mech: 26, zm_elec: 20, zm_frame: 20, zm_bp: 18 }, carPart: 0.05, zu: 0.1, anom: 0.04, anomDg: 0.08, anomTier: 0.04, sch: 0.012, schTier: 0.015, red: 0.012, redBoss: 0.05, redDg: 1.6 };
 let ZG_CTX = { exped: true, dg: 1 };   // контекст броска добычи: тип похода и опасность сектора (ставит zone.js перед броском)
 
 /* ---------- настройки из админки: числа поверх стандартных (только известные поля) ---------- */
@@ -510,7 +510,7 @@ function zgLootZm(s, L, tier) {
   const rare = (C.exped ? 1 : 0.35) * K.rare / 2;
   if (zr(s) < ZGDROP.red * (dg >= ZGDROP.redDg || tier >= 3 ? 1 : 0) * rare * 2 + (tier >= 3 ? ZGDROP.redBoss : 0)) return zgZmEntry('zs_red', 1);
   if (zr(s) < (ZGDROP.anom + ZGDROP.anomDg * Math.max(0, dg - 1) * 5 + ZGDROP.anomTier * tier) * rare * (dg >= 1.25 || tier >= 2 ? 1 : 0.25)) return zgZmEntry('zm_anom', 1);
-  if (zr(s) < (ZGDROP.sch * dg + ZGDROP.schTier * tier) * rare) { const S = ['zs_cart', 'zs_quad', 'zs_phantom'].concat(NY_SCALE.on ? ['zs_sled'] : []); return zgZmEntry(S[Math.floor(zr(s) * S.length)], 1 + (zr(s) < 0.3 ? 1 : 0)); }
+  if (zr(s) < (ZGDROP.sch * dg + ZGDROP.schTier * tier) * rare) { const S = ['zs_cart', 'zs_quad', 'zs_phantom'].concat(NY_SCALE.on ? ['zs_sled'] : []); return zgZmEntry(S[Math.floor(zr(s) * S.length)], 1); }   // 2026-12-10: схемы реже и по одной (было 0.025/0.03, двойная 30%)
   if (zr(s) < ZGDROP.zu) { const U = ['zu_fuel', 'zu_rep', 'zu_ration']; return zgZmEntry(U[Math.floor(zr(s) * U.length)], 1); }
   const W = ZGDROP.w, tot = Object.values(W).reduce((a, b) => a + b, 0); let r = zr(s) * tot, key = 'zm_mech';
   for (const k in W) { r -= W[k]; if (r < 0) { key = k; break; } }

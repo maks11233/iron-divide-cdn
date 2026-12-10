@@ -489,7 +489,7 @@ function zCpOffer(s, run, cp) {
 const zHgt = (M, x, y) => (M.hgt && M.hgt[y] ? +M.hgt[y][x] || 0 : 0);   // высота клетки: 1 — холм, 2 — высота (обзор дальше, преимущество в бою)
 const zTerr = (M, x, y) => ZT[M.grid[y][x]] || (M.gates && M.gates[M.grid[y][x]] ? ZT['='] : ZT['.']);
 // проходимость клетки с учётом закрытых проходов (флаги похода)
-/* летающий транспорт (мотопланер «Феникс»): исправный и с топливом летит над любыми клетками открытой карты — стены, скалы, границы секторов */
+/* летающий транспорт (дельталёт «Феникс»): исправный и с топливом летит над любыми клетками открытой карты — стены, скалы, границы секторов */
 const zFly = (M, run) => { const V = run && run.kit && run.kit.veh; return !!(V && V.air && V.dur > 0 && !(V.fuel > 0 && !(run.fuel > 0)) && !M.indoor && !M.santa); };
 function zWalk(M, run, x, y, fx, fy) {   // fx, fy — откуда шаг: границу сектора пешком не пересечь (только через переход)
   if (!zIn(x, y, M)) return false;
@@ -691,7 +691,7 @@ function zTrap(s, run, x, y, t) {
   if (!kind || run.trapsDone[k]) return 0;
   run.trapsDone[k] = 1; if (run.traps.indexOf(k) < 0) run.traps.push(k);
   run.trapKind = run.trapKind || {}; run.trapKind[k] = kind;   // вид известной ловушки — для понятного значка на карте
-  { const V = run.kit && run.kit.veh; if (V && V.air && V.dur > 0 && !(V.fuel > 0 && !(run.fuel > 0))) { zLog(run, t, 'Мотопланер пролетел над ловушкой: ' + ZTRAP[kind].name.toLowerCase() + '.'); return 0; } }
+  { const V = run.kit && run.kit.veh; if (V && V.air && V.dur > 0 && !(V.fuel > 0 && !(run.fuel > 0))) { zLog(run, t, 'Дельталёт пролетел над ловушкой: ' + ZTRAP[kind].name.toLowerCase() + '.'); return 0; } }
   s.zc = s.zc || {};
   if ((s.zc.zc_kit || 0) > 0) { s.zc.zc_kit--; run.zcUsed = run.zcUsed || {}; run.zcUsed.zc_kit = (run.zcUsed.zc_kit || 0) + 1; zLog(run, t, 'Набор сапёра: ' + ZTRAP[kind].name.toLowerCase() + ' обезврежена.'); return 0; }
   zLog(run, t, ZTRAP[kind].text);

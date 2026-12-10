@@ -77,9 +77,10 @@ const ZGM = {
   zm_track: { n: 'Траки', ico: '⛓', st: 'zm', v: 150, text: 'Звенья гусениц и пальцы. Для снегохода и вездехода.' },
   zm_mech: { n: 'Механические детали', ico: '🔧', st: 'zm', v: 110, text: 'Пружины, шестерни, подшипники. Нужны почти везде.' },
   zm_anom: { n: 'Аномальный кристалл', ico: '💎', st: 'zmr', v: 1500, rare: 1, text: 'Светится изнутри. Встречается только в опасных секторах в экспедициях. Нужен для фиолетового и красного качества.' },
-  zs_cart: { n: 'Схема «Скорпион»', ico: '📐', st: 'zs', v: 400, rare: 1, text: 'Часть схемы тактического багги. Нужно 10 для сборки.' },
-  zs_quad: { n: 'Схема «Титан»', ico: '📐', st: 'zs', v: 600, rare: 1, text: 'Часть схемы бронированного внедорожника. Нужно 25.' },
-  zs_sled: { n: 'Схема «Полярный экспресс»', ico: '📐', st: 'zs', v: 600, rare: 1, text: 'Часть схемы новогоднего вездехода. Нужно 20.' },
+  zs_cart: { n: 'Схема «Скорпион»', ico: '📐', st: 'zs', v: 400, rare: 1, text: 'Часть схемы тактического багги. Идёт в общий счёт схем транспорта: для сборки любой техники нужно 100 любых схем.' },
+  zs_quad: { n: 'Схема «Титан»', ico: '📐', st: 'zs', v: 600, rare: 1, text: 'Часть схемы бронированного внедорожника. Идёт в общий счёт схем транспорта: для сборки любой техники нужно 100 любых схем.' },
+  zs_sled: { n: 'Схема «Полярный экспресс»', ico: '📐', st: 'zs', v: 600, rare: 1, text: 'Часть схемы новогоднего вездехода. Идёт в общий счёт схем транспорта: для сборки любой техники нужно 100 любых схем.' },
+  zs_veh: { n: 'Схемы транспорта (любые)', ico: '📐', st: 'zs', v: 0, virt: 1, pic: 'zs_cart', text: 'Любые схемы техники вместе: «Скорпион», «Титан», «Полярный экспресс». Для сборки любого транспорта нужно 100.' },
   zs_phantom: { n: 'Схема маскхалата «Фантом»', ico: '📐', st: 'zs', v: 800, rare: 1, text: 'Часть экспериментальной схемы. Нужно 15.' },
   zs_red: { n: 'Редкая схема', ico: '🟥', st: 'zs', v: 5000, rare: 1, text: 'Очень редкая находка опасных секторов и боссов. Нужна для красного качества.' },
   zu_fuel: { n: 'Канистра топлива', ico: '⛽', st: 'zu', v: 200, use: 1, text: '+10 л топлива квадроциклу.' },
@@ -182,7 +183,7 @@ const ZGV = {
   buggy: { name: 'Багги «Скорпион»', cls: 'Тактический багги', n: 6, r: 2, spd: 20, st: -14, load: 8, prot: 3, fuel: 0.24, tank: 90, dur: 140, lvl: 20, craft: 1, wheel: 1, text: 'Быстрый и вместительный, но шумный. Собирается по схеме.' },
   suv: { name: 'Внедорожник «Титан»', cls: 'Бронированный внедорожник', n: 8, r: 3, spd: 10, st: -20, load: 15, prot: 6, fuel: 0.32, tank: 120, dur: 220, lvl: 26, craft: 1, wheel: 1, text: 'Броня и груз. Медленнее и заметнее остальных. Собирается по схеме.' },
   snow: { name: 'Снегоход «Буран»', cls: 'Арктический снегоход', n: 5, r: 2, spd: 4, winter: 30, st: -10, load: 8, prot: 0, fuel: 0.18, tank: 60, dur: 120, lvl: 5, nx: 300, flk: 900, ny: 1, track: 1, text: 'Зимой — очень быстрый, вне снега — едва быстрее пешехода.' },
-  phoenix: { name: 'Дельталёт «Феникс»', cls: 'Летающий транспорт', n: 4, r: 1, spd: 26, st: -14, load: 6, prot: 1, fuel: 0.18, tank: 70, dur: 120, lvl: 1, sup: 4, air: 1, text: 'Эксклюзив подписчиков «Легенда Раскола» на Boosty. Летит над Зоной: над стенами, скалами и границами районов без блокпостов, над ловушками; самый быстрый и не теряет скорость на трудной местности. Груза берёт мало, в небе заметен; ветер и дождь мешают полёту. Летает, пока действует подписка.' },   // sup — уровень подписки (js/core.js SUP)
+  phoenix: { name: 'Дельталёт «Феникс»', cls: 'Летающий транспорт', n: 4, r: 1, spd: 26, st: -14, load: 6, prot: 1, fuel: 0.18, tank: 70, dur: 120, lvl: 1, sup: 4, air: 1, text: 'Эксклюзив подписчиков «Легенда Раскола» на Boosty. Летит над Зоной: над стенами, скалами и границами районов без блокпостов, над ловушками; с высоты видно вдвое дальше; самый быстрый и не теряет скорость на трудной местности. Груза берёт мало, в небе заметен; ветер и дождь мешают полёту. Летает, пока действует подписка.' },   // sup — уровень подписки (js/core.js SUP)
   polar: { name: '«Полярный экспресс»', cls: 'Новогодний вездеход', n: 8, r: 4, spd: 8, winter: 38, st: -8, load: 15, prot: 3, fuel: 0.2, tank: 100, dur: 180, lvl: 15, craft: 1, ny: 1, track: 1, text: 'Праздничный гусеничный вездеход: зимой быстрый, вмещает много. Собирается по схеме.' }
 };
 /* модули техники: 5 уровней качества (0 — заводской, белый … 4 — легендарный, красный); у каждого своё назначение и минусы.
@@ -217,9 +218,9 @@ const ZGSET = {
 };
 /* сборка в мастерской: from — что заменяется (транспорт), need — материалы, cr — кредиты, min — минут */
 const ZGR = {
-  buggy: { t: 'veh', n: 'Багги «Скорпион»', need: { zs_cart: 10, zm_eng: 20, zm_frame: 20, zm_mech: 20 }, cr: 450000, min: 720 },
-  suv: { t: 'veh', n: 'Внедорожник «Титан»', need: { zs_quad: 25, zm_eng: 30, zm_elec: 20, zm_frame: 30, zm_anom: 2 }, cr: 900000, min: 1440 },
-  polar: { t: 'veh', n: '«Полярный экспресс»', need: { zs_sled: 20, zm_frame: 25, zm_eng: 10, zm_anom: 3 }, cr: 400000, min: 720 },
+  buggy: { t: 'veh', n: 'Багги «Скорпион»', need: { zs_veh: 100, zm_eng: 20, zm_frame: 20, zm_mech: 20 }, cr: 450000, min: 720 },
+  suv: { t: 'veh', n: 'Внедорожник «Титан»', need: { zs_veh: 100, zm_eng: 30, zm_elec: 20, zm_frame: 30, zm_anom: 2 }, cr: 900000, min: 1440 },
+  polar: { t: 'veh', n: '«Полярный экспресс»', need: { zs_veh: 100, zm_frame: 25, zm_eng: 10, zm_anom: 3 }, cr: 400000, min: 720 },
   zc_phantom: { t: 'gear', n: 'Маскхалат «Фантом»', q: 2, need: { zs_phantom: 15, zm_anom: 6, zm_elec: 30 }, cr: 500000, min: 1440 }
 };
 /* выпадение материалов Зоны (бросок вида 'zm' в zLootRoll) */
@@ -588,9 +589,14 @@ function zgGround(run, x, y, arr) { const k = x + ',' + y; run.ground[k] = (run.
 
 /* ---------- склад, гараж, мастерская: команды вне похода ---------- */
 const zgLvlOf = s => s.fighters[0].lvl;
-const zgMatHave = (G, need, mul) => Object.keys(need).every(k => (G.mat[k] || 0) >= Math.ceil(need[k] * (mul || 1)));
-const zgMatTake = (G, need, mul) => { for (const k in need) G.mat[k] = (G.mat[k] || 0) - Math.ceil(need[k] * (mul || 1)); };
-const zgMatGive = (G, need, mul) => { for (const k in need) G.mat[k] = (G.mat[k] || 0) + Math.ceil(need[k] * (mul || 1)); };
+/* zs_veh — общий счёт схем транспорта (любые: «Скорпион», «Титан», «Полярный экспресс»); списываются начиная с самой большой стопки */
+const ZS_VEH = ['zs_cart', 'zs_quad', 'zs_sled'];
+const zgMatN = (G, k) => k === 'zs_veh' ? ZS_VEH.reduce((a, x) => a + (G.mat[x] || 0), 0) : (G.mat[k] || 0);
+const zgMatHave = (G, need, mul) => Object.keys(need).every(k => zgMatN(G, k) >= Math.ceil(need[k] * (mul || 1)));
+const zgMatTake = (G, need, mul) => { const got = {}; for (const k in need) { let n = Math.ceil(need[k] * (mul || 1));
+    if (k === 'zs_veh') { for (const x of ZS_VEH.slice().sort((a, b) => (G.mat[b] || 0) - (G.mat[a] || 0))) { const t = Math.min(n, G.mat[x] || 0); if (t > 0) { G.mat[x] -= t; got[x] = (got[x] || 0) + t; n -= t; } } }
+    else { G.mat[k] = (G.mat[k] || 0) - n; got[k] = (got[k] || 0) + n; } } return got; };
+const zgMatGive = (G, need, mul) => { for (const k in need) { const x = k === 'zs_veh' ? 'zs_cart' : k; G.mat[x] = (G.mat[x] || 0) + Math.ceil(need[k] * (mul || 1)); } };
 /* цена шага улучшения: q — текущее качество */
 /* цена улучшения модуля техники: дороже предметов в 1,5 раза; материалы — по назначению модуля */
 function zgModCost(v, m) {
@@ -743,10 +749,10 @@ function zgHandle(s, action, p, now) {
         if (G.veh.length + G.wq.filter(j => j.t === 'veh').length >= 6) throw new GameError('Гараж полон.'); if (L < ZGV[k].lvl) throw new GameError('Нужен ' + ZGV[k].lvl + ' уровень командира.'); }
       else if (G.it.length >= ZG.store) throw new GameError('Склад Зоны полон.');
       if (!zgMatHave(G, R.need)) throw new GameError('Не хватает материалов или частей схемы.');
-      const ps = zpPay(s, zpPs(R.cr)); zgMatTake(G, R.need);
+      const ps = zpPay(s, zpPs(R.cr)), took = zgMatTake(G, R.need);   // took — что именно списано (для возврата при отмене)
       if (item && G.vc === item) G.vc = null;   // на время сборки транспорт снят
       const Q = zgQueue(G, now, R.min * 60000), id = 'w' + (G.nid++);
-      G.wq.push({ id, t: R.t, item, to: k, q: R.q || 0, n: 'Сборка: ' + R.n, start: Q.start, end: Q.end, ps, need: R.need });
+      G.wq.push({ id, t: R.t, item, to: k, q: R.q || 0, n: 'Сборка: ' + R.n, start: Q.start, end: Q.end, ps, need: took });
       return { id, end: Q.end };
     }
     case 'zoneJobCancel': {   // отмена: всё возвращается

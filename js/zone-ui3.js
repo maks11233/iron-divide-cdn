@@ -224,7 +224,7 @@ function zg3ShopRows(G) {
     let btn = '';
     if (have) btn = '<span class="zg3have">в гараже</span>';
     else if (V.sup) { const ok = supLvC() >= V.sup; btn = `<button class="btn hot sm" data-act="zgVehBuy" data-id="${k}" data-cur="sup" ${!ok || !free || G.veh.length >= 6 ? 'disabled' : ''}>${ok ? 'Получить' : '🔒 Boosty'}<small>«${SUP[V.sup]}»</small></button>`; }
-    else if (V.craft) btn = `<button class="btn sm" data-act="zgTab" data-id="work" data-sel="r:${k}">Собрать<small>${R ? Object.entries(R.need).filter(([m]) => /^zs_/.test(m)).map(([m, n]) => 'схема ' + (G.mat[m] || 0) + '/' + n).join('') : ''}</small></button>`;
+    else if (V.craft) btn = `<button class="btn sm" data-act="zgTab" data-id="work" data-sel="r:${k}">Собрать<small>${R ? Object.entries(R.need).filter(([m]) => /^zs_/.test(m)).map(([m, n]) => 'схемы ' + zgMatN(G, m) + '/' + n).join('') : ''}</small></button>`;
     else { if (V.price) btn += `<button class="btn hot sm" data-act="zgVehBuy" data-id="${k}" data-cur="c" ${lock || !free || (S.pc || 0) < zpPc(V.price) || G.veh.length >= 6 ? 'disabled' : ''}>${lock ? 'С ' + V.lvl + ' ур.' : 'Купить'}<small>${zpCT(zpPc(V.price))}</small></button>`;
       if (V.nx) btn += `<button class="btn hot sm" data-act="zgVehBuy" data-id="${k}" data-cur="nx" ${lock || !free || (S.nx || 0) < V.nx || G.veh.length >= 6 ? 'disabled' : ''}>Nexus<small>${V.nx}</small></button>`;
       if (V.flk) btn += `<button class="btn sm" data-act="zgVehBuy" data-id="${k}" data-cur="flk" ${lock || !free || ny || (S.flk || 0) < V.flk || G.veh.length >= 6 ? 'disabled' : ''}>Снежинки<small>${ny ? 'в сезон' : V.flk + ' ❄'}</small></button>`; }
@@ -251,7 +251,7 @@ function zg3VehBtn(k, G) {
   const V = ZGV[k], L = S.fighters[0].lvl, free = zgFree0(), lock = L < V.lvl, ny = V.ny && !NY_SCALE.on, Rr = ZGR[k], full = G.veh.length >= 6;
   if (G.veh.some(v => v.k === k)) return '<span class="zg3have">в гараже</span>';
   if (V.sup) { const ok = supLvC() >= V.sup; return `<button class="btn hot sm" data-act="zgVehBuy" data-id="${k}" data-cur="sup" ${!ok || !free || full ? 'disabled' : ''}>${ok ? 'Получить' : '🔒 Boosty'}<small>«${SUP[V.sup]}»</small></button>`; }
-  if (V.craft) return `<button class="btn sm" data-act="zgTab" data-id="work" data-sel="r:${k}">Собрать<small>${Rr ? Object.entries(Rr.need).filter(([m]) => /^zs_/.test(m)).map(([m, n]) => 'схема ' + (G.mat[m] || 0) + '/' + n).join('') : 'в мастерской'}</small></button>`;
+  if (V.craft) return `<button class="btn sm" data-act="zgTab" data-id="work" data-sel="r:${k}">Собрать<small>${Rr ? Object.entries(Rr.need).filter(([m]) => /^zs_/.test(m)).map(([m, n]) => 'схемы ' + zgMatN(G, m) + '/' + n).join('') : 'в мастерской'}</small></button>`;
   let b = '';
   if (V.price) b += `<button class="btn hot sm" data-act="zgVehBuy" data-id="${k}" data-cur="c" ${lock || !free || (S.pc || 0) < zpPc(V.price) || full ? 'disabled' : ''}>${lock ? 'С ' + V.lvl + ' ур.' : 'Купить'}<small>${zpCT(zpPc(V.price))}</small></button>`;
   if (V.nx) b += `<button class="btn hot sm" data-act="zgVehBuy" data-id="${k}" data-cur="nx" ${lock || !free || (S.nx || 0) < V.nx || full ? 'disabled' : ''}>Nexus<small>${V.nx}</small></button>`;
@@ -290,7 +290,7 @@ function zgShopView() {
 /* ---------- МАСТЕРСКАЯ ---------- */
 let zgWorkTab = 'gear';
 function zg3NeedList(G, need, cr) {
-  return `<div class="zg3need">${Object.entries(need).map(([k, n]) => { const h = G.mat[k] || 0; return `<div class="${h >= n ? 'ok' : 'no'}"${zgTipA('<b>' + ZGM[k].n + '</b><br>' + ZGM[k].text)}><span class="p">${zgPic(k)}</span><span>${esc(ZGM[k].n)}</span><b>${h}/${n}</b></div>`; }).join('')}<div class="${zpHave() >= zpPs(cr) ? 'ok' : 'no'}"><span class="p">${zpI}</span><span>Р-осколки</span><b>${zpHave()}/${zpPs(cr)}</b></div></div>`;
+  return `<div class="zg3need">${Object.entries(need).map(([k, n]) => { const h = zgMatN(G, k); return `<div class="${h >= n ? 'ok' : 'no'}"${zgTipA('<b>' + ZGM[k].n + '</b><br>' + ZGM[k].text)}><span class="p">${zgPic(k)}</span><span>${esc(ZGM[k].n)}</span><b>${h}/${n}</b></div>`; }).join('')}<div class="${zpHave() >= zpPs(cr) ? 'ok' : 'no'}"><span class="p">${zpI}</span><span>Р-осколки</span><b>${zpHave()}/${zpPs(cr)}</b></div></div>`;
 }
 function zgWorkView() {
   const G = zgOf(S), now = Date.now(), free = zgFree0(), full = G.wq.length >= ZG.jobs.max;
@@ -306,7 +306,7 @@ function zgWorkView() {
   if (zgWorkTab === 'gear') list = G.it.filter(it => ZGI[it.k]).sort((a, b) => b.q - a.q || ZG.slots.indexOf(ZGI[a.k].slot) - ZG.slots.indexOf(ZGI[b.k].slot)).map(it => { const D = ZGI[it.k], wk = G.wq.some(j => j.item === it.id);
     return `<button class="zg3wl${ws === 'i:' + it.id ? ' sel' : ''}" data-act="zgWork" data-id="i:${it.id}" style="--qc:${zgQc(it.q)}"><span class="p">${zgPic(it.k, D.slot)}</span><span class="t"><b>${esc(D.name)}</b><small style="color:${zgQc(it.q)}">${ZG.q[it.q | 0].n}${wk ? ' · в работе' : it.q >= 4 ? ' · максимум' : ''}</small></span></button>`; }).join('') || '<p class="muted zg3txt">Нет предметов.</p>';
   else if (zgWorkTab === 'veh') list = G.veh.filter(v => ZGV[v.k]).map(v => `<div class="zg3wv"><b>${esc(ZGV[v.k].name)}</b>${ZVM_KEYS.map(m => { const q = zgModL(v, m); return `<button class="zg3wl sm${ws === 'm:' + v.id + ':' + m ? ' sel' : ''}" data-act="zgWork" data-id="m:${v.id}:${m}" style="--qc:${zgQc(q)}"><span class="p">${zgPic(zgModPic(v, m), 'veh')}</span><span class="t"><b>${zgModN(v, m)}</b><small style="color:${zgQc(q)}">${ZG.q[q].n}</small></span></button>`; }).join('')}</div>`).join('') || '<p class="muted zg3txt">Гараж пуст.</p>';
-  else list = Object.keys(ZGR).map(k => { const R = ZGR[k]; return `<button class="zg3wl${ws === 'r:' + k ? ' sel' : ''}" data-act="zgWork" data-id="r:${k}"><span class="p">${zgPic(k, ZGV[k] ? 'veh' : 'camo')}</span><span class="t"><b>${esc(R.n)}</b><small>${Object.entries(R.need).filter(([m]) => /^zs_/.test(m)).map(([m, n]) => 'схема ' + (G.mat[m] || 0) + '/' + n).join(', ')}</small></span></button>`; }).join('');
+  else list = Object.keys(ZGR).map(k => { const R = ZGR[k]; return `<button class="zg3wl${ws === 'r:' + k ? ' sel' : ''}" data-act="zgWork" data-id="r:${k}"><span class="p">${zgPic(k, ZGV[k] ? 'veh' : 'camo')}</span><span class="t"><b>${esc(R.n)}</b><small>${Object.entries(R.need).filter(([m]) => /^zs_/.test(m)).map(([m, n]) => 'схемы ' + zgMatN(G, m) + '/' + n).join(', ')}</small></span></button>`; }).join('');
   // центр и правая колонка
   let pic = '', title = '', sub = '', btn = '', right = '';
   const cmpRows = (a, b, names, lowGood) => Object.keys(names).filter(k => (a[k] || 0) !== (b[k] || 0) || a[k]).map(k => { const x = a[k] || 0, y = b[k] || 0, d = Math.round((y - x) * 1000) / 1000;

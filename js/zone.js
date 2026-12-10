@@ -9,7 +9,7 @@ const ZONE_CFG = {
   balance: 1,
   supplies: 100, cost: { move: 1, search: 3, special: 5 }, entry: 0,   // вход без энергии (решение игрока 2026-11-16; было 3), плата — только Nexus по расписанию; за шаги энергия не тратится
   stepMs: 1000, hardMs: 2000, cap: 20, slowAt: 0.8, slowMul: 1.25,
-  vis: 2, detect: 0, patrolStepMs: 4500,          // обзор 2 клетки (патруль виден только в нём); патруль делает шаг раз в 4,5 с
+  vis: 2, airVis: 2, detect: 0, patrolStepMs: 4500,          // обзор 2 клетки (патруль виден только в нём); патруль делает шаг раз в 4,5 с
   nvg: { ms: 180000, add: 2, storm: 1 },           // ПНВ: 3 мин обзор +2 клетки (в метель +1)
   searchMs: { box: 3000, gift: 3000, cache: 5000, car: 4000, house: 4000 }, actMs: 3000, extractMs: 5000,
   keepFail: 0.5,                                  // PvE: неудача — 50% стоимости походной добычи кредитами
@@ -516,7 +516,7 @@ function zPatrolAt(P, run, t) {
 }
 const zStorm = (run, t) => { const M = ZONE_MAPS[run.map]; if (M.indoor) return false; if (!M.ny && !(M.stormSec && run.cell && M.stormSec.includes(zSec(M, run.cell[0], run.cell[1])))) return false; const e = t - run.started; return ZONE_CFG.storms.some(([a, d]) => e >= a && e < a + d); };
 // радиус обзора: открывает местность и показывает патрули (они скрытны — видны только в этом радиусе); ПНВ расширяет
-const zVis = (run, t) => Math.max(1, zVis0(run, t) + (typeof zgVisAdd === 'function' && run.kit ? zgVisAdd(run, t) : 0));
+const zVis = (run, t) => Math.max(1, zVis0(run, t) + (typeof zgVisAdd === 'function' && run.kit ? zgVisAdd(run, t) : 0) + (zFly(ZONE_MAPS[run.map], run) ? ZONE_CFG.airVis : 0));   // в полёте (дельталёт) видно дальше
 const zVis0 = (run, t) => { const st = zStorm(run, t), M0 = ZONE_MAPS[run.map]; return (run.cell && M0.hgt ? zHgt(M0, run.cell[0], run.cell[1]) : 0) + (st ? 1 : ZONE_CFG.vis) + (t < (run.nvgUntil || 0) ? (st ? ZONE_CFG.nvg.storm : ZONE_CFG.nvg.add) : 0); };
 const zWeight = run => run.cargo.reduce((a, c) => a + c.w, 0);   // прежний «вес» (PvP «Разлом» и старые походы); Зона 2.0 — слоты (zgUsed / zgCapOf)
 const zSeenHas = (run, x, y) => run.seen.indexOf(zKey(x, y)) >= 0;

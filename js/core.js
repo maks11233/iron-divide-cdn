@@ -851,10 +851,11 @@ function fstats(f, faction) {
     for (const k in d.st) if (k in g) g[k] += d.st[k] * m;
   }
   const atk = (FACTIONS[faction] || FACTIONS.scarlet).atk;
-  const dmg = w.dmg * wm * (1 + (f.lvl - 1) * 0.04 + p.acc * 0.01) * atk, rate = w.rate;
+  const qm = f.id !== 'cmd' && !f.hero ? mqMul(f) : 1;   // развитие 2.0: качество — к базе (уровень и параметры), не к оружию
+  const dmg = w.dmg * wm * (1 + ((f.lvl - 1) * 0.04 + p.acc * 0.01) * qm) * atk, rate = w.rate;
   // герой сильнее красного наёмника (×1.2): здоровье ×1.3, броня ×1.2, урон ×1.22 (2026-11-22)
   const pv = CAMP.pvp ? 0.5 : 1, chp = 1 + ((CAMP.hp || 1) - 1) * pv + (CAMP.pvp ? 0 : CAMP.pveHp || 0);   // этап 6: бонусы лагеря в PvP — наполовину, модули — только PvE
-  const o = { hp: (50 + f.lvl * 8 + p.end * 9 + g.hp) * (f.hero ? 1.3 : 1) * chp, dmg: dmg * (f.hero ? 1.22 : 1), acc: 60 + p.acc * 1.6 + g.acc + (CAMP.acc || 0) * pv + (CAMP.pvp ? 0 : CAMP.pveAcc || 0), crit: 2 + p.luck * 0.7 + g.crit + (CAMP.crit || 0) * pv, critMul: 1.5 + p.skl * 0.02,
+  const o = { hp: ((50 + f.lvl * 8 + p.end * 9) * qm + g.hp) * (f.hero ? 1.3 : 1) * chp, dmg: dmg * (f.hero ? 1.22 : 1), acc: 60 + p.acc * 1.6 + g.acc + (CAMP.acc || 0) * pv + (CAMP.pvp ? 0 : CAMP.pveAcc || 0), crit: 2 + p.luck * 0.7 + g.crit + (CAMP.crit || 0) * pv, critMul: 1.5 + p.skl * 0.02,
     eva: p.spd * 0.6 + g.eva, armor: g.armor * (f.hero ? 1.2 : 1), pierce: g.pierce, abPow: 1 + p.skl * 0.03, spd: 6 + rate * 3 + p.spd * 0.35 };
   mercMods(f, o);   // цвет, специализация и черты наёмника
   return fin(o);
@@ -1391,7 +1392,7 @@ function surgeArena(M, nA, nE, fence) {
   M.obs = M.obs.filter(o => !(near(o, ia, 16) || near(o, ib, 14) || (o.h > 0 && P.slice(ib, ie + 1).some((p, k) => k % 4 === 0 && Math.hypot(o.x - p.x, o.z - p.z) < 7))));
   for (let k = -3; k <= 3; k++) M.obs.push({ x: r2(P[ib].x + nx * k * 2.6), z: r2(P[ib].z + nz * k * 2.6), w: 2.4, d: 0.8, a: r2(Math.atan2(nz, nx)), h: 0, t: 'bags', v: 100 + k });
   M.spawnA = Array.from({ length: Math.max(6, nA) }, (_, i) => { const s = (i - (Math.min(nA, 6) - 1) / 2) * 2.4; return { x: r2(P[ib].x - tx * 1.3 + nx * s), z: r2(P[ib].z - tz * 1.3 + nz * s) }; });   // вплотную за мешками: укрытие засчитывается (≤ 2 м)
-  M.posts = Array.from({ length: Math.max(1, nE) }, (_, i) => { const row = Math.floor(i / 5), col = i % 5, s = (col - 2) * 3.2 + (row % 2) * 1.6, back = row * 3.5;
+  M.posts = Array.from({ length: Math.max(1, nE) }, (_, i) => { const W = nE > 15 ? 7 : 5, row = Math.floor(i / W), col = i % W, s = (col - (W - 1) / 2) * 3.2 + (row % 2) * 1.6, back = row * 3.5;
     const p = P[Math.min(P.length - 1, ie + Math.round(back))]; return { x: r2(p.x + nx * s), z: r2(p.z + nz * s), wave: 0 }; });
   M.nests = []; M.surge = { line: { x: P[ib].x, z: P[ib].z, nx, nz } };
   if (fence) M.surge.fence = { x: P[ib].x, z: P[ib].z, tx, tz, min: SURGE.fenceGap };   // сплошная линия поперёк всей карты: враги держатся впереди (s ≥ min)
@@ -1579,6 +1580,11 @@ function attack(b, src, tgt) {
   if (src.fx === 'ball' && tgt.alive && rnd(b) < 0.25) { tgt.stunUntil = Math.max(tgt.stunUntil, b.tick + 6); b.ev.push({ t: b.tick, k: 'stun', d: tgt.id, v: 6 }); }   // снежок оглушает
   if (src.sup > 0 && tgt.alive) addBuff(b, tgt, 'supd', { spd: [-0.3 * src.sup, 0], acc: [0, -12 * src.sup] }, 12);   // патроны подавления (сила — по качеству)
 }
+/* 2026-12-10: только у компьютерных врагов щит и лечение одной цели с каждым разом слабее (×0,7 за повтор), у компьютерных врагов (look.etype) — ещё вдвое: бой не превращается в вечный */
+const AB_LIM = 3;   // 2026-12-10 (решение владельца): умение бойца — не больше 3 раз за бой (боссы — без лимита)
+const abLeft = f => !!f.bab || (f.abN | 0) < AB_LIM;
+const SUP_DECAY = 0.7, SUP_FOE = 0.5;
+function supDecay(f, t, key) { if (!(f.side === 'E' && f.look && f.look.etype)) return 1; const n = t[key] | 0; t[key] = n + 1; return Math.pow(SUP_DECAY, n) * SUP_FOE; }   // у игроков — без изменений
 function useAbility(b, f, foes, friends) {
   const name = CLASSES[f.cls].ab;
   if (f.cls === 'assault') {
@@ -1597,7 +1603,7 @@ function useAbility(b, f, foes, friends) {
     const hurt = friends.filter(x => x.hp < x.maxHp);
     if (!hurt.length) return false;
     const t = hurt.reduce((m, x) => (x.hp / x.maxHp < m.hp / m.maxHp ? x : m), hurt[0]);
-    const v = Math.min(t.maxHp - t.hp, Math.round(t.maxHp * (f.look && f.look.hero === 'kap' ? 0.55 : 0.4) * f.abPow));   // Капельница лечит сильнее
+    const v = Math.min(t.maxHp - t.hp, Math.round(t.maxHp * (f.look && f.look.hero === 'kap' ? 0.55 : 0.4) * f.abPow * supDecay(f, t, 'hlN')));   // Капельница лечит сильнее; повторное лечение той же цели слабее
     t.hp += v;
     b.ev.push({ t: b.tick, k: 'ab', s: f.id, n: name });
     b.ev.push({ t: b.tick, k: 'heal', s: f.id, d: t.id, v });
@@ -1606,7 +1612,7 @@ function useAbility(b, f, foes, friends) {
   if (f.cls === 'heavy') {
     b.ev.push({ t: b.tick, k: 'ab', s: f.id, n: name });
     // щит не копится бесконечно: не больше половины максимального здоровья
-    for (const t of friends) { const v = Math.max(0, Math.min(Math.round(t.maxHp * (f.look && f.look.hero ? 0.3 : 0.22) * f.abPow), Math.round(t.maxHp * 0.5 - t.shield))); t.shield += v; if (v) b.ev.push({ t: b.tick, k: 'shield', s: f.id, d: t.id, v }); }
+    for (const t of friends) { const v = Math.max(0, Math.min(Math.round(t.maxHp * (f.look && f.look.hero ? 0.3 : 0.22) * f.abPow * supDecay(f, t, 'shN')), Math.round(t.maxHp * 0.5 - t.shield))); t.shield += v; if (v) b.ev.push({ t: b.tick, k: 'shield', s: f.id, d: t.id, v }); }
     return true;
   }
   if (f.cls === 'engineer') {
@@ -1644,13 +1650,13 @@ function act(b, f) {
   }
   const all = b.sb ? sbFoes(b, f) : b.f.filter(x => x.alive && x.side !== f.side && !wvWait(b, x)), friends = b.f.filter(x => x.alive && x.side === f.side && (!b.sb || x.sq === f.sq));
   if (!all.length) return !b.sb;   // «Битва сильнейших»: напротив никого — ждёт, ход не тратит
-  let foes = all.filter(o => canShoot(b, f, o)); const want = !f.rat && !(f.mon && !f.bab) && f.charge >= f.cd && (f.queued || (b.live ? (!f.own || b.autoO[f.own] !== false) : (f.side === 'E' || b.auto)));   // живая битва: умения — по автобою своего хозяина или по его команде; боты — сами   // у крыс и монстров умений нет, у боссов — свои
+  let foes = all.filter(o => canShoot(b, f, o)); const want = !f.rat && !(f.mon && !f.bab) && f.charge >= f.cd && abLeft(f) && (f.queued || (b.live ? (!f.own || b.autoO[f.own] !== false) : (f.side === 'E' || b.auto)));   // живая битва: умения — по автобою своего хозяина или по его команде; боты — сами   // у крыс и монстров умений нет, у боссов — свои
   if (f.side === 'A' && !f.sym && all.some(o => o.active)) foes = foes.filter(o => o.active);   // пока идёт бой с волной — спящих впереди не будим
   if (!foes.length) {   // медик лечит и на марше
-    if (want && f.cls === 'medic' && useAbility(b, f, foes, friends)) { f.charge = 0; f.queued = false; return true; }
+    if (want && f.cls === 'medic' && useAbility(b, f, foes, friends)) { f.charge = 0; f.queued = false; f.abN = (f.abN | 0) + 1; return true; }
     return false;
   }
-  if (want && (f.bab ? bossAbility(b, f, foes, friends) : useAbility(b, f, foes, friends))) { f.charge = 0; f.queued = false; return true; }
+  if (want && (f.bab ? bossAbility(b, f, foes, friends) : useAbility(b, f, foes, friends))) { f.charge = 0; f.queued = false; if (!f.bab) f.abN = (f.abN | 0) + 1; return true; }
   f.charge = Math.min(f.cd, f.charge + (f.focus > 0 ? 2 : 1));   // стимулятор «Концентрация» — вдвое быстрее
   const t = foes.find(o => o.id === f.tgt) || foes.reduce((m, o) => (dist2(o, f) < dist2(m, f) ? o : m), foes[0]);
   attack(b, f, t);
@@ -1753,12 +1759,12 @@ function battleTick(b, cmds) {
       if (c.auto !== undefined) b.autoO[c.o] = !!c.auto;
       else if (c.use) { useConsumable(b, c.use, c.o); checkEnd(b); }
       else if (c.go !== undefined || c.hold !== undefined || c.focus !== undefined || c.cover !== undefined) ordCmd(b, c.o, c);   /* Битвы 2.0: приказы своим бойцам (этап 4) */
-      else { const f = b.f.find(x => x.id === c.id); if (f && f.alive && f.own === c.o && f.charge >= f.cd) f.queued = true; }
+      else { const f = b.f.find(x => x.id === c.id); if (f && f.alive && f.own === c.o && f.charge >= f.cd && abLeft(f)) f.queued = true; }
       continue;
     }
     if (c.auto !== undefined) b.auto = !!c.auto;
     else if (c.use) { useConsumable(b, c.use); checkEnd(b); }
-    else { const f = b.f.find(x => x.id === c.id); if (f && f.alive && f.side === 'A' && f.charge >= f.cd) f.queued = true; }
+    else { const f = b.f.find(x => x.id === c.id); if (f && f.alive && f.side === 'A' && f.charge >= f.cd && abLeft(f)) f.queued = true; }
   }
   if (b.over) return;
   b.tick++;
@@ -1922,7 +1928,7 @@ function sbSim(A, E, seed) {
       if (!x.alive) continue;
       const foes = foesOf(x); if (!foes.length) { x.meter = Math.min(x.meter, 100); continue; }
       const friends = SQ[x.side][x.sq].filter(y => y.alive), hp0 = new Map(foes.map(y => [y, y.hp]));
-      if (x.charge >= x.cd && useAbility(b, x, foes, friends)) { x.charge = 0; x.meter -= 100; }
+      if (x.charge >= x.cd && abLeft(x) && useAbility(b, x, foes, friends)) { x.charge = 0; x.abN = (x.abN | 0) + 1; x.meter -= 100; }
       else { x.charge = Math.min(x.cd, x.charge + (x.focus > 0 ? 2 : 1)); const tg = foes.find(y => y.id === x.tgt) || foes[Math.floor(rnd(b) * foes.length)]; x.tgt = tg.id; attack(b, x, tg); x.meter -= 100;
         shots.push([x.side + x.sq + ':' + SQ[x.side][x.sq].indexOf(x), tg.side + tg.sq + ':' + SQ[tg.side][tg.sq].indexOf(tg)]); }
       let dd = 0; for (const [y, h] of hp0) { dd += Math.max(0, h - Math.max(0, y.hp)); if (h > 0 && !y.alive) { st[x.side][x.sq].k++; LOG.push([b.tick, 'down', y.side, y.sq, SQ[y.side][y.sq].indexOf(y)]); } }
@@ -2217,6 +2223,68 @@ const MERC_ROSTER = {
   scout: [['Тушкан', 'Быстрый, мелкий, везде пролезет.'], ['Ласка', 'Мягко ступает, больно кусает.'], ['Стриж', 'Обходит с фланга, пока враг перезаряжается.'], ['Гюрза', 'Одна атака — и всё решено.'], ['Призрак', 'Был здесь? Уже нет.']]
 };
 const mercQ = f => (f.hero ? 4 : f.q | 0);
+/* ---------- Развитие наёмников 2.0 (ТЗ владельца 2026-12-10, ориентир RiotZone) ----------
+   Все числа — здесь. Качество: коэффициент к БАЗОВЫМ характеристикам (уровень и параметры; снаряжение не умножается), абсолютный от серого.
+   Тренировочный центр = «Тренировочная площадка» (academy): места по её уровню; 8 тренировок характеристик + учебные операции (опыт).
+   Ранг тренировки даёт постоянную прибавку (MTR: pct — доля, add — единицы); профильные (по специализации) — ×profK.
+   Повышение качества: уровень, боевые победы (f.w), сумма рангов, два профильных ранга, уровень площадки, кредиты. Опыт наёмника: 120·L^1,7·q, предел 100 ур. */
+const MDEV = {
+  qMul: [1, 1.10, 1.25, 1.45, 1.70],
+  lvlMax: 100, xp: { p: 1.7 },
+  rankMax: [10, 20, 30, 40, 50],
+  cost: { a: 250, p: 1.5 }, time: { a: 5, p: 1.3 }, refund: 0.8, profK: 1.25,
+  slots: [[45, 5], [30, 4], [20, 3], [10, 2], [0, 1]],   // уровень «Тренировочной площадки» → мест (таблица ТЗ 1–20 растянута на уровни построек)
+  up: [{ lvl: 20, wins: 30, c: 15000, sum: 20, prof: 5, b: 2 }, { lvl: 40, wins: 75, c: 75000, sum: 60, prof: 12, b: 5 },
+    { lvl: 60, wins: 150, c: 350000, sum: 120, prof: 22, b: 10 }, { lvl: 80, wins: 300, c: 1500000, sum: 200, prof: 35, b: 15 }],
+  winGap: 5,   // победа засчитывается бойцу, если самый сильный противник не ниже его уровня − winGap и сложность не «Лёгкая»
+  ops: { c: 300, cp: 1.4, min: 20, minL: 2, share: 0.1, day: 2 }   // учебные операции: цена 300·L^1,4, время 20 + 2·L мин, +10% опыта уровня, 2 в день на бойца
+};
+const MTR = {
+  str: { n: 'Силовая подготовка', s: 'Сила', d: 'урон', st: 'dmg', pct: 0.006 },
+  end: { n: 'Физическая подготовка', s: 'Выносливость', d: 'здоровье', st: 'hp', pct: 0.008 },
+  acc: { n: 'Огневая подготовка', s: 'Меткость', d: 'меткость', st: 'acc', add: 0.5 },
+  rea: { n: 'Тренировка реакции', s: 'Реакция', d: 'темп', st: 'spd', add: 0.08 },
+  agi: { n: 'Полоса препятствий', s: 'Ловкость', d: 'уклонение', st: 'eva', add: 0.3 },
+  res: { n: 'Психологическая подготовка', s: 'Стойкость', d: 'броня', st: 'armor', pct: 0.008 },
+  con: { n: 'Снайперская подготовка', s: 'Концентрация', d: 'шанс крита', st: 'crit', add: 0.15, st2: 'critMul', add2: 0.005 },
+  tac: { n: 'Тактические занятия', s: 'Тактика', d: 'сила умения', st: 'abPow', add: 0.008 }
+};
+const MTR_KEYS = Object.keys(MTR);
+const MSPEC_PROF = { storm: ['str', 'con'], bastion: ['end', 'res'], ghost: ['agi', 'rea'], breach: ['str', 'con'], marks: ['acc', 'con'], tactic: ['tac', 'rea'] };   // vet — два самых прокачанных
+const MCLS_PROF = { assault: ['str', 'acc'], sniper: ['acc', 'con'], medic: ['tac', 'res'], heavy: ['end', 'res'], engineer: ['tac', 'acc'], scout: ['agi', 'rea'] };
+const mqMul = f => MDEV.qMul[mercQ(f)] || 1;
+const lvlMaxOf = f => (f.id === 'cmd' ? LVL_MAX : MDEV.lvlMax);
+/* опыт наёмника: до 60 ур. — кривая игры (на неё рассчитаны награды за бои), после 60 — рост L^1,7 (ТЗ); всё × множитель качества.
+   Буквальная формула ТЗ 120·L^1,7 в масштабе опыта игры требует до 20 ур. в 20 раз больше опыта, чем даёт игра, — поэтому калибровка (отчёт docs/MDEV_REPORT.md) */
+const xpReqOf = (f, l) => (f.id === 'cmd' ? xpReq(l) : Math.round(xpReq(Math.min(l, LVL_MAX - 1)) * (l >= LVL_MAX ? Math.pow(l / (LVL_MAX - 1), MDEV.xp.p) : 1) * (MDEV.qMul[mercQ(f)] || 1)));
+const mtrRank = (f, k) => (f.trk && f.trk[k]) | 0;
+const mtrMax = f => MDEV.rankMax[mercQ(f)];
+const mtrSum = f => MTR_KEYS.reduce((a, k) => a + mtrRank(f, k), 0);
+function mProf(f) { if (f.sp && f.sp.id === 'vet') return MTR_KEYS.slice().sort((a, b) => mtrRank(f, b) - mtrRank(f, a)).slice(0, 2); return (f.sp && MSPEC_PROF[f.sp.id]) || MCLS_PROF[f.cls] || ['str', 'end']; }
+const mtrCost = (f, R) => Math.round(MDEV.cost.a * Math.pow(R, MDEV.cost.p) * mqMul(f));
+const mtrMin = (f, R) => Math.round(MDEV.time.a * Math.pow(R, MDEV.time.p) * mqMul(f));
+const mtrSlots = s => { const L = (s.b && s.b.academy) | 0; for (const [l, n] of MDEV.slots) if (L >= l) return n; return 1; };
+const mtrBusy = s => s.fighters.filter(f => f.tq).length;
+const mOpsCost = f => Math.round(MDEV.ops.c * Math.pow(f.lvl, MDEV.ops.cp) / 10) * 10;
+const mOpsMin = f => MDEV.ops.min + MDEV.ops.minL * f.lvl;
+const mOpsXp = f => Math.max(1, Math.round(xpReqOf(f, f.lvl) * MDEV.ops.share));
+const mtrBon = (f, k, r) => { const T = MTR[k], pk = mProf(f).includes(k) ? MDEV.profK : 1; return { v: (T.pct || T.add) * r * pk, v2: T.add2 ? T.add2 * r * pk : 0 }; };
+function mtrApply(f, o) { for (const k of MTR_KEYS) { const r = mtrRank(f, k); if (!r) continue; const T = MTR[k], b = mtrBon(f, k, r); if (!(T.st in o)) continue; o[T.st] = T.pct ? o[T.st] * (1 + b.v) : o[T.st] + b.v; if (T.st2) o[T.st2] += b.v2; } }
+/* требования повышения качества — список с прогрессом (сервер и карточка берут одно и то же) */
+function mqNeed(s, f) {
+  const q = mercQ(f); if (f.id === 'cmd' || f.hero || q >= 4) return null;
+  const U = MDEV.up[q], pr = mProf(f);
+  return { to: q + 1, c: U.c, items: [
+    { k: 'lvl', n: 'Уровень бойца', have: f.lvl, need: U.lvl }, { k: 'wins', n: 'Боевые победы', have: f.w | 0, need: U.wins },
+    { k: 'sum', n: 'Сумма рангов тренировок', have: mtrSum(f), need: U.sum },
+    { k: 'p1', n: 'Профиль: ' + MTR[pr[0]].s, have: mtrRank(f, pr[0]), need: U.prof }, { k: 'p2', n: 'Профиль: ' + MTR[pr[1]].s, have: mtrRank(f, pr[1]), need: U.prof },
+    { k: 'b', n: 'Тренировочная площадка', have: (s.b && s.b.academy) | 0, need: U.b }, { k: 'c', n: 'Кредиты', have: s.credits, need: U.c }] };
+}
+function mtrDone(s, f) {   // завершить тренировку (по времени; идемпотентно — f.tq удаляется)
+  const Q = f.tq; if (!Q) return; delete f.tq;
+  if (Q.k === 'ops') { const g = gainXp(s, f, Q.xp | 0); pushLog(s, Q.end, f.name + ': учебная операция завершена, +' + Q.xp + ' оп.' + (g > 0 ? ' Уровень ' + f.lvl + '!' : '')); }
+  else if (MTR[Q.k]) { f.trk = f.trk || {}; f.trk[Q.k] = Math.max(f.trk[Q.k] | 0, Q.to | 0); pushLog(s, Q.end, f.name + ': ' + MTR[Q.k].n.toLowerCase() + ' — ранг ' + f.trk[Q.k] + '.'); }
+}
 function rollQ(s, min) {
   const L = s.fighters[0].lvl, ok = MQ.w.map((w, q) => (q >= (min || 0) && L >= MQ.need[q] ? w : 0)), tot = ok.reduce((a, b) => a + b, 0);
   if (!tot) return 0;
@@ -2326,10 +2394,11 @@ const trSlotsOpen = f => TR_SLOTS.filter(([lv]) => f.sp && f.sp.l >= lv).length;
 function mercMods(f, o) {
   if (f.id === 'cmd') return;
   const q = mercQ(f);
-  if (!f.hero && q) { o.hp *= MQ.mul[q]; o.dmg *= MQ.mul[q]; }
+  /* развитие 2.0: множитель качества — в fstats (к базе), здесь только специализация, черты и тренировки */
   const ap = (e, n) => { for (const k in e) if (k in o) o[k] = o[k] * (1 + e[k][0] * n) + e[k][1] * n; };
   if (f.sp && SPECS[f.sp.id]) ap(SPECS[f.sp.id].e, f.sp.l);
   for (const t of Array.isArray(f.tr) ? f.tr : []) if (t && TRAITS[t.k] && TRAITS[t.k].e) ap(TRAITS[t.k].e, t.l);
+  mtrApply(f, o);   // ранги тренировочного центра
 }
 // боевые черты: { dr, reg, wind, rage, lead, press, aveng, first } — их отрабатывает бой (mkFighter, battleInit, dealDamage)
 function battleTraits(f) {
@@ -2370,14 +2439,14 @@ function addHero(s, id, lvl) {
   return f;
 }
 function addXp(f, n) {
-  const was = f.lvl;
-  if (f.lvl >= LVL_MAX) return 0;
+  const was = f.lvl, LM = lvlMaxOf(f);
+  if (f.lvl >= LM) return 0;
   f.xp += n;
-  while (f.lvl < LVL_MAX && f.xp >= xpReq(f.lvl)) {
-    f.xp -= xpReq(f.lvl); f.lvl++;
+  while (f.lvl < LM && f.xp >= xpReqOf(f, f.lvl)) {
+    f.xp -= xpReqOf(f, f.lvl); f.lvl++;
     if (f.id === 'cmd') f.pts += 3; else allocate(f, MQ.lvlPts[f.q | 0]);
   }
-  if (f.lvl >= LVL_MAX) f.xp = 0;
+  if (f.lvl >= LM) f.xp = 0;
   return f.lvl - was;
 }
 function awardLevels(s, from, to) {
@@ -3147,7 +3216,7 @@ function exGive(s, rw) { grant(s, rw); if (rw.item && ITEMS[rw.item]) addItem(s,
 // Волны 1–20 — разгон: враги слабее и прибавляют медленно; с 21-й сложность растёт быстро (сила, число, уровень).
 /* сложность пересмотрена 2026-11-22 (игрок 8 ур. дошёл до 29 волны): рост силы с 10-й волны вдвое быстрее, восстановление между волнами 15% (было 25%).
    Проверка: node tools/balance/surge-sim.js */
-const SURGE = { cost: 1, nx: 100, regen: 0.15, m0: 0.34, dm: 0.012, easy: 10, dm2: 0.05, lvlEvery: 10, lvlEvery2: 4, fenceGap: 1.0, sniperFrom: 10, rot: ['assault', 'assault', 'heavy', 'sniper', 'scout', 'engineer', 'medic'] };
+const SURGE = { cost: 1, nx: 100, regen: 0.15, m0: 0.34, dm: 0.012, easy: 10, dm2: 0.05, lvlEvery: 10, lvlEvery2: 4, fenceGap: 1.0, sniperFrom: 10, crowdFrom: 20, maxE: 30, crowdK: 0.85, rot: ['assault', 'assault', 'heavy', 'sniper', 'scout', 'engineer', 'medic'] };
 // «Море волн» — 1 бесплатный забег в день (по часам игрока), каждый следующий в тот же день — SURGE.nx Nexus (решение игрока 2026-11-17)
 const SURGE_RUNK = [1, 0.85, 0.7, 0.55, 0.4];   // этап 6: множитель награды забегов дня; цена платного — пропорционально (награда за 1 Nexus та же)
 const surgeDn = (s, now) => { const S = surgeOf(s); return S.day !== dayKey(now, s.tz) ? 0 : (S.dn | 0) + 1; };
@@ -3159,7 +3228,7 @@ function surgeCurve(n) {   // сила врагов, прибавка к уро�
 }
 function surgeWave(s, n, nA) {   // nA — сколько бойцов в отряде на этой волне: врагов на 1 меньше в начале, дальше их больше
   const th = surgeTheme(n), B = n % 10 === 0 ? surgeBoss(n) : null, sol = th === 0 && n > 2 ? 1 : 0;   // солдаты бьют все разом издалека — их на 2 меньше и они слабее
-  const C = surgeCurve(n), L = Math.max(1, s.fighters[0].lvl), lvl = Math.max(1, L - 1 + C.lvl), cnt = Math.max(2, Math.min(10, (nA || 4) - 1 + C.cnt - 2 * sol)), mult = C.mult * (sol ? 0.85 : 1), boss = n % 5 === 0;
+  const C = surgeCurve(n), L = Math.max(1, s.fighters[0].lvl), lvl = Math.max(1, L - 1 + C.lvl), xn = Math.max(0, Math.floor((n - SURGE.crowdFrom) / 2)), cnt = Math.max(2, Math.min(SURGE.maxE, 10 + xn, (nA || 4) - 1 + C.cnt - 2 * sol + xn)), mult = C.mult * (sol ? 0.85 : 1) * (cnt > 10 ? Math.pow(10 / cnt, SURGE.crowdK) : 1), boss = n % 5 === 0;
   return Array.from({ length: cnt }, (_, i) => {
     if (B && i === 0) return monsterUnit(B.et, lvl, mult * (1 + 0.25 * Math.floor((n / 10 - 1) / BOSSES.length)), B);
     const big = boss && !B && i === 0;
@@ -3282,11 +3351,13 @@ const Game = {
     if (NY_SCALE.on && s.tree && s.tree.pts > 0) { const T = s.tree; T.pend = (T.pend || 0) + treeRate(T) * dt / 60; const k = Math.floor(T.pend); if (k > 0) { s.flk = (s.flk || 0) + k; T.pend -= k; T.made = (T.made || 0) + k; } }   // ёлка: снежинки сами
     syncOps(s, now);
     exState(s);   // доска экспедиций
+    for (const f of s.fighters) if (f.tq && now >= f.tq.end) mtrDone(s, f);   // развитие 2.0: тренировки завершаются сами (и офлайн)
     for (const f of s.fighters) if (f.xh && !(f.hurt > now)) delete f.xh;
     if (typeof zoneSync === 'function') zoneSync(s, now);   // Зона: завершить действия по времени, конец похода по таймеру
     s.last = now;
   },
   migrate(s) {
+    if (s && s.fighters && (s.mdevV | 0) < 1) { for (const f of s.fighters) if (f && f.id !== 'cmd') { if (f.xp > 0 && f.lvl < LVL_MAX) { const o = xpReq(f.lvl), n = xpReqOf(f, f.lvl); f.xp = Math.min(n - 1, Math.max(0, Math.round(f.xp * n / o))); } f.w = f.w | 0; } s.mdevV = 1; }   /* развитие 2.0 (2026-12-10) */
     if (s && Array.isArray(s.inv) && s.spark != null) { const n = Math.max(0, s.spark | 0); delete s.spark; if (n && s.nid != null) addItems(s, 'ny_spark', n); }   /* искры праздника: счётчик → предметы в рюкзаке (2026-11-20) */
     // новогодняя шкала: зерно нужно заранее — клиент показывает семь карт деления до того, как игрок заплатит
     if (s && s.fighters) for (const f of s.fighters) if (isMerc(f) && CLASSES[f.cls] && f.eq && f.eq.weapon && ITEMS[f.eq.weapon.key] && ITEMS[f.eq.weapon.key].wt !== mercWt(f)) {
@@ -3629,10 +3700,56 @@ const Game = {
         pay(s, trCost(t.l + 1, p.slot)); t.l++;
         return { l: t.l };
       }
+      /* ---- развитие 2.0: тренировочный центр и повышение качества ---- */
+      case 'mtrStart': {
+        const f = findMerc(s, p.fid), k = String(p.k || '');
+        if (k !== 'ops' && !MTR[k]) throw new GameError('Нет такой тренировки.');
+        if (f.tq) throw new GameError(f.name + ' уже на тренировке.');
+        if (f.away) throw new GameError(f.name + ' в экспедиции.');
+        if (s.zone && s.zone.state !== 'done' && (s.zone.squad || []).includes(f.id)) throw new GameError(f.name + ' сейчас в Зоне.');
+        if (s.active && (s.active.allies || []).some(u => u.fid === f.id)) throw new GameError(f.name + ' сейчас в бою.');
+        if (mtrBusy(s) >= mtrSlots(s)) throw new GameError('Все места тренировочного центра заняты (' + mtrSlots(s) + '). Мест больше — с уровнем «Тренировочной площадки».');
+        let c, min, to = 0, xp = 0;
+        if (k === 'ops') {
+          if (f.lvl >= lvlMaxOf(f)) throw new GameError('У бойца максимальный уровень.');
+          const d = dayKey(now, s.tz); if (f.opsD !== d) { f.opsD = d; f.opsN = 0; }
+          if ((f.opsN | 0) >= MDEV.ops.day) throw new GameError('Учебные операции — не больше ' + MDEV.ops.day + ' в день для одного бойца.');
+          c = mOpsCost(f); min = mOpsMin(f); xp = mOpsXp(f);
+        } else {
+          to = mtrRank(f, k) + 1;
+          if (to > mtrMax(f)) throw new GameError('Предел ранга для качества «' + MQ.name[mercQ(f)] + '» — ' + mtrMax(f) + '. Повысьте качество бойца.');
+          c = mtrCost(f, to); min = mtrMin(f, to);
+        }
+        if (!(c > 0)) throw new GameError('Ошибка цены.');
+        pay(s, { c });
+        if (k === 'ops') f.opsN = (f.opsN | 0) + 1;
+        f.tq = { k, to, xp, c, start: now, end: now + min * 60000 };
+        s.squad = s.squad.filter(x => x !== f.id);
+        return { k, end: f.tq.end, c };
+      }
+      case 'mtrCancel': {
+        const f = findMerc(s, p.fid), Q = f.tq; if (!Q) throw new GameError('Боец не тренируется.');
+        if (now >= Q.end) { mtrDone(s, f); return { done: true, back: 0 }; }
+        const left = Math.max(0, Math.min(1, (Q.end - now) / Math.max(1, Q.end - Q.start))), back = Math.floor((Q.c | 0) * MDEV.refund * left);
+        delete f.tq; s.credits += back;
+        return { back };
+      }
+      case 'mqUp': {
+        const f = findMerc(s, p.fid), N = mqNeed(s, f);
+        if (!N) throw new GameError(f.hero ? 'Герои не меняют качество.' : 'Качество уже наивысшее.');
+        if (f.tq) throw new GameError(f.name + ' на тренировке.');
+        if (f.away) throw new GameError(f.name + ' в экспедиции.');
+        const miss = N.items.filter(x => x.have < x.need); if (miss.length) throw new GameError('Не выполнено: ' + miss.map(x => x.n.toLowerCase()).join(', ') + '.');
+        if ((p.q | 0) !== mercQ(f)) throw new GameError('Качество уже изменилось — обновите карточку.');   // повтор запроса не повышает дважды
+        pay(s, { c: N.c }); f.q = N.to;
+        pushLog(s, now, f.name + ': качество повышено — ' + MQ.name[f.q] + '.');
+        return { q: f.q };
+      }
       case 'dismiss': {
         const f = findFighter(s, p.fid);
         if (f.id === 'cmd') throw new GameError('Командира уволить нельзя.');
         if (f.away) throw new GameError(f.name + ' в экспедиции — дождитесь возвращения.');
+        if (f.tq) throw new GameError(f.name + ' на тренировке — дождитесь конца или отмените её.');
         for (const sl of SLOTS) if (f.eq[sl]) s.inv.push({ uid: f.eq[sl].uid, key: f.eq[sl].key, plus: f.eq[sl].plus || 0, n: 1 });
         s.fighters = s.fighters.filter(x => x.id !== f.id); s.squad = s.squad.filter(x => x !== f.id);
         return { name: f.name };
@@ -3642,7 +3759,7 @@ const Game = {
         if (ids.length > squadMax(cmd.lvl)) throw new GameError('В отряде не больше ' + squadMax(cmd.lvl) + ' бойцов. Шестой и пятый слоты открываются на ' + SQUAD_LVL + ' уровне.');
         if (new Set(ids).size !== ids.length) throw new GameError('Боец указан дважды.');
         if (!ids.includes('cmd')) throw new GameError('Командир всегда идёт в бой.');
-        ids.forEach(id => { const f = findFighter(s, id); if (f.away) throw new GameError(f.name + ' в экспедиции.'); });
+        ids.forEach(id => { const f = findFighter(s, id); if (f.away) throw new GameError(f.name + ' в экспедиции.'); if (f.tq) throw new GameError(f.name + ' на тренировке.'); });
         s.squad = ids.slice();
         return {};
       }
@@ -4211,6 +4328,7 @@ const Game = {
           const f = findFighter(s, id); if (f.id === 'cmd') throw new GameError('Командир в экспедиции не ходит.');
           if (fs.includes(f)) throw new GameError('Боец указан дважды.');
           if (f.away) throw new GameError(f.name + ' уже в экспедиции.');
+          if (f.tq) throw new GameError(f.name + ' на тренировке.');
           if (f.hurt > now) throw new GameError(f.name + ' ранен.');
           if (s.zone && s.zone.state !== 'done' && (s.zone.squad || []).includes(f.id)) throw new GameError(f.name + ' сейчас в Зоне.');
           if (s.active && (s.active.allies || []).some(u => u.fid === f.id)) throw new GameError(f.name + ' сейчас в бою.');
@@ -4360,6 +4478,8 @@ const Game = {
             }
           }
           s.credits += rw.c; s.supplies += rw.s; s.parts += rw.p; s.wins++;
+          if (a.diff !== 'easy') { const foeL = b.f.filter(x => x.side !== mySide).reduce((q, x) => Math.max(q, x.lvl | 0), 0);   // развитие 2.0: боевые победы наёмников (не по слабым)
+            for (const id of s.squad) { const f = s.fighters.find(x => x.id === id); if (f && f.id !== 'cmd' && foeL >= f.lvl - MDEV.winGap) f.w = (f.w | 0) + 1; } }
         } else {
           s.losses++;
           if ((a.kind === 'duel' || a.kind === 'pvp') && !retreated) { rw.rating = -Math.min(s.rating, a.kind === 'pvp' ? 4 + (a.gain > 12 ? 4 : 2) : 6); s.rating += rw.rating; }
@@ -4444,7 +4564,7 @@ function giCfgApply(c) {
     if (O.img) GI_IMG[k] = O.img;
   }
 }
-const Core = { C3, MODS, modCost, modSum, campB, stageReal, stageOf, STAGE_NAMES, bSlots, hqGate, defE, defHq, storeCap, c3cost, c3ms, XP_BON_MAX, surgeDn, SURGE_RUNK, xpReqV1, raidProt, TOYS, TOY_KEYS, TREE, treeOf, treeLvl, treeKinds, treeRate, treeGiftOf, CONS, CONS_FAM, consFor, MERC_PAL, mercPick, mercLook, SURGE, surgeOf, surgeWave, surgeReward, surgePay, SHOP, shopCost, shopDisc, campBuffs, energyMax, RES, RES_KEYS, FACT, FACT_ORDER, factCap, factRate, factStore, factCost, dailyMissions, eventMissions, EVENTS, BONUS, bonusOffer, allocate, simulate_: null, CFG, STAGES, STAGE_INFO, DIFFS, DIFF, MISSION_BY_ID, missionLock, stageState, nextControl, storyMission, diffOpen, recPower, repeatPct, levelReward, unlocksAt, nextUnlock, xpTotalTo, opsSlotsFor, OP_TYPES, syncOps, genOp, bestGear, invCap, shopMax, plusCap, gainXp, awardLevels, uniqueFor, clearedCount, SKINS, HEROES, BAT_ITEMS, GameError, MAX_TICKS, ENERGY_MAX, ENERGY_REGEN_MS, SQUAD_MAX, PEND_MIN, INV_CAP, LVL_MAX, PLUS_MAX, PK, PNAME, SLOTS, SLOT_NAME, TAB_OF, STAT_LABEL, CLASSES, FACTIONS, BUILD, ITEMS,
+const Core = { AB_LIM, abLeft, C3, MODS, modCost, modSum, campB, stageReal, stageOf, STAGE_NAMES, bSlots, hqGate, defE, defHq, storeCap, c3cost, c3ms, XP_BON_MAX, surgeDn, SURGE_RUNK, xpReqV1, raidProt, TOYS, TOY_KEYS, TREE, treeOf, treeLvl, treeKinds, treeRate, treeGiftOf, CONS, CONS_FAM, consFor, MERC_PAL, mercPick, mercLook, SURGE, surgeOf, surgeWave, surgeReward, surgePay, SHOP, shopCost, shopDisc, campBuffs, energyMax, RES, RES_KEYS, FACT, FACT_ORDER, factCap, factRate, factStore, factCost, dailyMissions, eventMissions, EVENTS, BONUS, bonusOffer, allocate, simulate_: null, CFG, STAGES, STAGE_INFO, DIFFS, DIFF, MISSION_BY_ID, missionLock, stageState, nextControl, storyMission, diffOpen, recPower, repeatPct, levelReward, unlocksAt, nextUnlock, xpTotalTo, opsSlotsFor, OP_TYPES, syncOps, genOp, bestGear, invCap, shopMax, plusCap, gainXp, awardLevels, uniqueFor, clearedCount, SKINS, HEROES, BAT_ITEMS, GameError, MAX_TICKS, ENERGY_MAX, ENERGY_REGEN_MS, SQUAD_MAX, PEND_MIN, INV_CAP, LVL_MAX, PLUS_MAX, PK, PNAME, SLOTS, SLOT_NAME, TAB_OF, STAT_LABEL, CLASSES, FACTIONS, BUILD, ITEMS,
   MISSIONS, HEAL_COST, RESET_COST, rnd, xpNeed, fstats, lookOf, unitOf, enemyUnit, missionUnits, opponents, battleInit, battleTick, simulate, incomeC, incomeS, rosterCap, healMs,
   buildCap, buildCost, buildMs, rushCost, regenMs, xpMul, dayKey, dailyReward, questRw, WARD, PRSHOP, HZB, HZB_NEED, DAILY_QUESTS, ACH, BUILD_ORDER, ECLS, sellPrice, upCost, hireCost, rates, missionUnlocked, itemMult, findItem, addItem, giveEquipped, addMerc, addXp, Game };
 // ==== CORE END

@@ -20,6 +20,7 @@ const ZG_SVG = {
 };
 const zgSvg = (k, cls) => `<svg class="zgsv${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ZG_SVG[k] || ZG_SVG.mat}</svg>`;
 function zgPic(key, fb) {   // fb — ключ временного значка
+  if (typeof ZGM !== 'undefined' && ZGM[key] && ZGM[key].pic) key = ZGM[key].pic;   // общий счёт схем — картинка схемы
   if (typeof ZC_IMG !== 'undefined' && ZC_IMG[key]) return `<img src="${ZC_IMG[key]}" alt="" draggable="false" loading="lazy">`;   // своя картинка из админки
   if (ZG_ART.has(key)) return `<img src="assets/zone2/${key}.webp${typeof ZG_ART_V !== 'undefined' ? '?v=' + ZG_ART_V : ''}" alt="" draggable="false" loading="lazy">`;
   if (ZGM[key] && !fb) return `<span class="zgemo" title="временный значок">${ZGM[key].ico}</span>`;
@@ -138,7 +139,7 @@ function zgVehView() {
 }
 let zgWorkSel = null;
 function zgNeedHtml(G, need, cr) {
-  return `<div class="zgneed">${Object.entries(need).map(([k, n]) => { const h = G.mat[k] || 0; return `<span class="${h >= n ? 'ok' : 'no'}"${zgTipA('<b>' + ZGM[k].n + '</b><br>' + ZGM[k].text)}>${zgPic(k)}<b>${h}/${n}</b></span>`; }).join('')}<span class="${S.credits >= cr ? 'ok' : 'no'}">💰<b>${fmt(cr)}</b></span></div>`;
+  return `<div class="zgneed">${Object.entries(need).map(([k, n]) => { const h = zgMatN(G, k); return `<span class="${h >= n ? 'ok' : 'no'}"${zgTipA('<b>' + ZGM[k].n + '</b><br>' + ZGM[k].text)}>${zgPic(k)}<b>${h}/${n}</b></span>`; }).join('')}<span class="${S.credits >= cr ? 'ok' : 'no'}">💰<b>${fmt(cr)}</b></span></div>`;
 }
 function zgWorkView() {
   const G = zgOf(S), now = Date.now(), free = !(S.zone && S.zone.state !== 'done'), full = G.wq.length >= ZG.jobs.max;
@@ -161,7 +162,7 @@ function zgWorkView() {
     ${jobs ? `<h3 class="sqsub">В работе</h3><div class="zgjobs">${jobs}</div>` : ''}
     ${det}
     <h3 class="sqsub">Улучшить снаряжение</h3><div class="zgstore">${items.map(it => `<button class="zgit${zgWorkSel === it.id ? ' sel' : ''}" data-act="zgWork" data-id="${it.id}" style="--qc:${zgQc(it.q)}"${zgTipA(zgItemTip(it))}>${zgPic(it.k, ZGI[it.k].slot)}${G.wq.some(j => j.item === it.id) ? '<i class="zgw wk">в работе</i>' : ''}</button>`).join('') || '<p class="muted">Нет предметов для улучшения.</p>'}</div>
-    <h3 class="sqsub">Сборка по схемам</h3><div class="zgrec">${Object.keys(ZGR).map(k => { const R = ZGR[k]; return `<button class="zgr${zgWorkSel === 'r:' + k ? ' sel' : ''}" data-act="zgWork" data-id="r:${k}">${zgPic(k, ZGV[k] ? 'veh' : 'camo')}<b>${esc(R.n)}</b><small>${zgMatHave(G, R.need) ? 'материалы есть' : Object.entries(R.need).filter(([m]) => /^zs_/.test(m)).map(([m, n]) => 'схема ' + (G.mat[m] || 0) + '/' + n).join(', ') || 'нужны материалы'}</small></button>`; }).join('')}</div>
+    <h3 class="sqsub">Сборка по схемам</h3><div class="zgrec">${Object.keys(ZGR).map(k => { const R = ZGR[k]; return `<button class="zgr${zgWorkSel === 'r:' + k ? ' sel' : ''}" data-act="zgWork" data-id="r:${k}">${zgPic(k, ZGV[k] ? 'veh' : 'camo')}<b>${esc(R.n)}</b><small>${zgMatHave(G, R.need) ? 'материалы есть' : Object.entries(R.need).filter(([m]) => /^zs_/.test(m)).map(([m, n]) => 'схемы ' + zgMatN(G, m) + '/' + n).join(', ') || 'нужны материалы'}</small></button>`; }).join('')}</div>
     <h3 class="sqsub">Качество</h3><div class="zgqs">${ZG.q.map((q, i) => `<span style="--qc:${q.c}"><b>${q.n}</b><small>${i ? '×' + q.m.toFixed(2) + ' к параметрам · ' + (ZG.up.min[i - 1] >= 60 ? ZG.up.min[i - 1] / 60 + ' ч' : ZG.up.min[i - 1] + ' мин') : 'в магазине'}</small></span>`).join('')}</div></div>`;
 }
 

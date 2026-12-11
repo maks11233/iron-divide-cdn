@@ -571,6 +571,88 @@
         lm: Object.assign({ k: 'pylon' }, q(30, -90)),
         festC: q(0, 3.5), obs, props };
     })(),
+    /* Новогодние групповые бои (2026-12-10), по картинкам tools/art/maps/ny_snow.png и ny_santa.png. Кадр как у pv_guard:
+       u — вправо по картинке, v — к зрителю (вниз по картинке); центр арены (festC) — q(0, 0). */
+    ny_snow: (() => {   /* «Снеговик-громила»: заснеженная площадь на закате — пять снежных валов по кругу (ставит core festArena),
+       нарядная ёлка справа сзади, дворец с гирляндами слева сзади, руины, ярмарочные ларьки, чугунные фонари с венками и гирляндами между ними,
+       грузовик и легковушка в снегу, внизу — обломки каменной ограды; улица из левого нижнего угла */
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 60, CZ = 0;
+      const p = (u, v) => [r2(CX + u * Rx - v * Fx), r2(CZ + u * Rz - v * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const aU = r2(Math.atan2(Rz, Rx));   /* угол оси u в мире */
+      const face = (u, v) => { const [x, z] = p(u, v), tx = CX - x, tz = CZ - z, l = Math.hypot(tx, tz) || 1; return r2(Math.atan2(-tx / l, tz / l)); };   /* перед (+z) — к центру */
+      const B = (t, u, v, w, d, h, a, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(a), h }, ex || {});
+      const Cc = (t, u, v, r, h, ex) => Object.assign({ t }, q(u, v), { r, h }, ex || {});
+      const pr = (k, u, v, a, ex) => Object.assign({ k }, q(u, v), a == null ? {} : { a: r2(a) }, ex || {});
+      const obs = [], props = [];
+      obs.push(Cc('xtree', 17, -18, 2.8, 1, { fence: 1, hh: 12 }));
+      obs.push(B('gov', -25, -31, 26, 12, 1, face(-25, -60)));
+      obs.push(B('ruin', 4, -38, 12, 7, 1, face(4, -60)), B('ruin', 30, -33, 9, 7, 1, face(40, -50)), B('ruin', 40, -6, 9, 6, 1, face(60, -6)), B('ruin', -44, 2, 8, 6, 1, face(-60, 2)));
+      obs.push(B('house', 42, 14, 10, 7, 1, face(42, 14)));
+      for (const [u, v, c] of [[-24, -10, 0], [-3, -24, 1], [10, -22, 0], [27, 13, 1], [12, 24, 0]]) obs.push(B('xstall', u, v, 3.4, 2.4, 1, face(u, v), c ? { col: '#a82a3a' } : {}));
+      obs.push(B('truck', -32, 4, 7, 2.6, 1, aU + 0.5), B('carwreck', 31, -1, 4.6, 2.2, 1, aU - 0.4));
+      for (const [u, v, w] of [[-2, 30, 8], [11, 31, 7], [24, 30, 8]]) obs.push(B('ruinwall', u, v, w, 0.6, 1, aU));
+      for (const [u, v, r] of [[52, -30, 4], [-52, 30, 3.5], [56, 24, 3.5], [-56, -22, 3.5]]) obs.push(Cc('snowforest', u, v, r, 1));
+      /* фонари кругом площади и гирлянды между ними */
+      const L = [[-25, -7], [-20, 11], [-12, -19], [2, -21], [24, -8], [22, 8], [12, 17], [-6, 20]];
+      for (const [u, v] of L) props.push(pr('xlamp', u, v, face(u, v)));
+      for (let i = 0; i < L.length; i++) { const A = q(...L[i]), Bq = q(...L[(i + 1) % L.length]), w = Math.hypot(Bq.x - A.x, Bq.z - A.z); if (w > 22) continue;
+        props.push({ k: 'garland', x: r2((A.x + Bq.x) / 2), z: r2((A.z + Bq.z) / 2), a: r2(Math.atan2(Bq.z - A.z, Bq.x - A.x)), w: r2(w), h: 3.95, sag: 0.8 }); }
+      props.push(pr('garland', -25, -24.6, aU, { w: 22, h: 5.8, sag: 0.5 }), pr('garland', -25, -24.6, aU, { w: 22, h: 9.6, sag: 0.4 }));   /* гирлянды по фасаду дворца */
+      for (const [u, v] of [[-21, -9], [14, -16], [20, -15], [26, 15], [-5, -22]]) props.push(pr('gifts', u, v, 0, { r: 0.9, n: 4 }));
+      for (const [u, v] of [[-17, 4], [16, 5], [6, -16], [-8, 15]]) props.push(pr('snowballs', u, v, 0, { n: 3 }));
+      const RT = [[-60, 40], [-48, 32], [-36, 24], [-26, 17], [-17, 11], [-8, 5], [0, 1]];
+      return { W: 120, H: 84, look: { decid: 0 }, softRoads: 3.2, cover: ['crates', 'bags'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1, noRats: 1, noPostCover: 1,
+        hills: [], plates: [Object.assign(q(0, 0), { r: 20, h: 0.15 })],
+        routes: [RT.map(([u, v]) => p(u, v))],
+        plazas: [Object.assign(q(-44, 29), { r: 4 })],   /* площадь — утоптанный снег, не грунт: «площадка» маршрута — у въезда */
+        lm: Object.assign({ k: 'church' }, q(10, -90)),
+        festC: q(0, 0), obs, props };
+    })(),
+    ny_santa: (() => {   /* «Охрана Деда Мороза»: лагерь в снежной степи в метель — кольцо из мешков с гирляндами (проход к дороге слева спереди),
+       сзади ёлка, штабной шатёр, вышка с прожектором и тарелка, ящики и подарки, пулемётное гнездо справа спереди, фонари на столбах;
+       вокруг — равнина: воронки, колючка, ежи, камни, по краям ельник; грунтовка из левого нижнего угла */
+      const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 60, CZ = 0;
+      const p = (u, v) => [r2(CX + u * Rx - v * Fx), r2(CZ + u * Rz - v * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
+      const aU = r2(Math.atan2(Rz, Rx));
+      const face = (u, v) => { const [x, z] = p(u, v), tx = CX - x, tz = CZ - z, l = Math.hypot(tx, tz) || 1; return r2(Math.atan2(-tx / l, tz / l)); };
+      const B = (t, u, v, w, d, h, a, ex) => Object.assign({ t }, q(u, v), { w, d, a: r2(a), h }, ex || {});
+      const Cc = (t, u, v, r, h, ex) => Object.assign({ t }, q(u, v), { r, h }, ex || {});
+      const pr = (k, u, v, a, ex) => Object.assign({ k }, q(u, v), a == null ? {} : { a: r2(a) }, ex || {});
+      const inMap = (u, v, m = 1) => { const [x, z] = p(u, v); return x > m && x < 120 - m && z > -42 + m && z < 42 - m; };
+      const obs = [], props = [], R0 = 14;
+      /* задняя часть лагеря: ёлка, шатёр, вышка, тарелка */
+      obs.push(Cc('xtree', -2, -14, 2.4, 1, { hh: 10 }), B('tent', 9, -14, 8, 5.5, 1, aU, { col: '#5d6440' }), B('wtower', -15, -15, 3, 3, 1, aU), Cc('dish', 10, -21, 1.6, 1));
+      obs.push(B('crates', -8, -13, 2.2, 1.2, 0, aU + 0.1), B('crates', 18, -11, 2.2, 1.2, 0, aU - 0.3));
+      props.push(pr('gifts', 4, -10, 0, { r: 1.3, n: 6 }), pr('gifts', 14, -9.5, 0, { r: 0.9, n: 4 }), pr('gifts', -5, -10.5, 0, { r: 0.8, n: 3 }));
+      /* кольцо мешков: дуги с проходами, проход к дороге — слева спереди (к дороге), гирлянды по мешкам */
+      const GAP = Math.atan2(10, -7);   /* направление на въезд в (u, v) */
+      for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, d0 = Math.abs(((a - GAP + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (d0 < 0.3 || k % 7 === 3) continue;
+        const u = Math.cos(a) * R0 * 1.15, v = Math.sin(a) * R0 * 0.95; if (v < -9 && Math.abs(u) < 12) continue;   /* сзади — шатёр и ёлка */
+        const P0 = q(u, v), P1 = q(Math.cos(a + 0.01) * R0 * 1.15, Math.sin(a + 0.01) * R0 * 0.95), t = Math.atan2(P1.z - P0.z, P1.x - P0.x);   /* касательная в мире */
+        obs.push(B('bags', r2(u), r2(v), 3.4, 0.9, 0, t));
+        if (k % 2 === 0) props.push(pr('garland', r2(u), r2(v), t, { w: 3.4, h: 1.0, sag: 0.25 })); }
+      obs.push(B('mgnest', 8, 11, 3.4, 3.4, 1, face(8, 11) + Math.PI));
+      for (const [u, v] of [[-14, 4], [-6, 9], [17, 4], [16, -6], [-17, -6], [5, 13]]) props.push(pr('lantern', u, v, face(u, v)));
+      for (const [u, v, w, a] of [[-8, -18, 12, 0], [8, -19.5, 10, 0.1], [20, -2, 12, 1.4], [-20, -2, 12, -1.4]]) props.push(pr('garland', u, v, aU + a, { w, h: 3.4, sag: 0.7, posts: 1 }));
+      /* колючая проволока кругом (проход у дороги), ежи и бетон */
+      const RW = 24;
+      for (let k = 0; k < 22; k++) { const a0 = k / 22 * Math.PI * 2, a1 = (k + 1) / 22 * Math.PI * 2, am = (a0 + a1) / 2; if (Math.abs(((am - GAP + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.25 || k % 5 === 2) continue;
+        const u0 = Math.cos(a0) * RW * 1.2, v0 = Math.sin(a0) * RW, u1 = Math.cos(a1) * RW * 1.2, v1 = Math.sin(a1) * RW;
+        const A = q(u0, v0), Bq = q(u1, v1); props.push(pr('wire', r2((u0 + u1) / 2), r2((v0 + v1) / 2), Math.atan2(Bq.z - A.z, Bq.x - A.x), { w: r2(Math.hypot(u1 - u0, v1 - v0)) })); }
+      for (const a of [0.4, 1.3, 2.0, 3.1, 3.8, 4.7, 5.5]) props.push(pr('czech', r2(Math.cos(a) * (RW + 3) * 1.2), r2(Math.sin(a) * (RW + 3)), r2(a)));
+      for (const [u, v, r] of [[-32, -8, 2], [28, 20, 1.8], [-14, 32, 2.2], [36, -20, 2], [-38, 18, 1.6], [14, -32, 1.8], [42, 4, 1.6]]) props.push(pr('crater', u, v, 0, { r }));
+      for (const [u, v, r] of [[-38, -24, 2.6], [30, 30, 2.4], [-24, 34, 2.2], [44, -10, 2.4], [-46, 6, 2.2], [18, -38, 2.4], [-6, 30, 2]]) if (inMap(u, v, 2)) obs.push(Cc('rocks', u, v, r, 1));
+      for (const [u, v, r] of [[-58, -30, 4], [-50, -40, 3.5], [-60, 14, 3.5], [58, 30, 4], [50, 40, 3.5], [60, -12, 3.5], [-20, -48, 3.5], [24, 48, 3.5], [44, -36, 3.5], [-44, 40, 3.5], [0, -50, 3], [8, 50, 3]]) if (inMap(u, v, 2)) obs.push(Cc('snowforest', u, v, r, 1));
+      for (const [u, v] of [[-30, 26], [22, 36], [36, -30], [-40, -14]]) props.push(pr('deadbush', u, v, 0));
+      for (const [u, v] of [[-26, 30], [-34, 36]]) obs.push(B('woodfence', u, v, 6.6, 0.3, 0, aU + 0.6));
+      const RT = [[-58, 40], [-48, 32], [-38, 25], [-28, 19], [-19, 14], [-11, 9], [-4, 4], [0, 1]];
+      return { W: 120, H: 84, look: { decid: 0, weather: 'snow' }, softRoads: 2.4, cover: ['bags', 'crates'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1, noRats: 1, noPostCover: 1,
+        hills: [Object.assign(q(-50, -34), { r: 14, h: 3 }), Object.assign(q(52, 34), { r: 14, h: 3 })], plates: [Object.assign(q(0, 0), { r: 12, h: 0.3 })],
+        routes: [RT.map(([u, v]) => p(u, v))],
+        plazas: [Object.assign(q(-44, 29), { r: 4 })],
+        lm: Object.assign({ k: 'pylon' }, q(30, -90)),
+        festC: q(0, 0), obs, props };
+    })(),
     s3m1: (() => {
       const Fx = 0.78, Fz = -0.62, Rx = 0.62, Rz = 0.78, CX = 62, CZ = 0, A1 = r2(Math.atan2(Rz, Rx));
       const p = (u, v) => [r2(CX + u * Rx - v * Fx), r2(CZ + u * Rz - v * Fz)], q = (u, v) => { const [x, z] = p(u, v); return { x, z }; };
@@ -2958,7 +3040,7 @@
     }
     if (!HD) for (const p of M.plazas) for (let q = 0; q < 3; q++) { const a = R() * 6.28, d = p.r * (0.45 + R() * 0.4), t = reg.cover[(R() * reg.cover.length) | 0], o = coverOf(t, p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, a + 1.57, R); if (!nearDeco(o.x, o.z, 1) && free(o, 0.3) && dRoute(o.x, o.z) > 1.8) put(o); }
     // укрытия у позиций врагов (со стороны, откуда придёт отряд)
-    if (!(HD && (HD.capPts || HD.pvSpawn))) for (const p of M.posts) if (p && R() < 0.75) {   /* «Три высоты»: карта симметрична — без случайных укрытий */ const i = nearestIdx(P, p.x, p.z), a = P[Math.max(0, i - 3)], dx = a.x - P[i].x, dz = a.z - P[i].z, l = Math.hypot(dx, dz) || 1; const o = coverOf(((HD && HD.cover) || reg.cover)[0], p.x + dx / l * 1.6, p.z + dz / l * 1.6, Math.atan2(dz, dx) + 1.57, R); if (free(o, 0.2) && (!HD || dRoute(o.x, o.z) > 2.2)) put(o); }
+    if (!(HD && (HD.capPts || HD.pvSpawn || HD.noPostCover))) for (const p of M.posts) if (p && R() < 0.75) {   /* «Три высоты»: карта симметрична — без случайных укрытий */ const i = nearestIdx(P, p.x, p.z), a = P[Math.max(0, i - 3)], dx = a.x - P[i].x, dz = a.z - P[i].z, l = Math.hypot(dx, dz) || 1; const o = coverOf(((HD && HD.cover) || reg.cover)[0], p.x + dx / l * 1.6, p.z + dz / l * 1.6, Math.atan2(dz, dx) + 1.57, R); if (free(o, 0.2) && (!HD || dRoute(o.x, o.z) > 2.2)) put(o); }
     // гнёзда крыс: небольшие свалки у дороги на перегонах между волнами (подальше от постов); нора — к дороге.
     // Свой генератор случайных чисел — остальная карта не меняется.
     M.nests = [];

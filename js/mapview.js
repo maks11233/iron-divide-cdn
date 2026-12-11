@@ -19,7 +19,7 @@ const fbm3 = (x, y, z, s) => noise3(x, y, z, s) * 0.55 + noise3(x * 2.1, y * 2.1
 /* ---------- материал детали по её цвету (слой фото-текстуры, js/gfx3d.js MATS: номер слоя + 1, 0 — без текстуры) ---------- */
 const MT = { rock: 1, concrete: 2, metal: 3, rust: 4, wood: 5, canvas: 6, bark: 7, foliage: 8, plaster: 9, brick: 10, rubber: 11, snow: 12, lit: 20 };
 // тёплые «светящиеся» цвета (окна, лампы, жар) — получают материал lit: вечером и ночью горят
-const LIT_HEX = { '#e8b060': 1, '#ffc870': 1, '#e8b868': 1, '#ffd27a': 1, '#fff0b8': 1, '#ffe8b0': 1, '#ffd890': 1, '#e0a050': 1, '#fff2c8': 1, '#ff9a40': 1, '#ff8a3a': 1, '#f0c870': 1, '#ffc871': 1, '#ff6a1a': 1, '#ffb040': 1 };   // + расплав металла
+const LIT_HEX = { '#e8b060': 1, '#ffc870': 1, '#e8b868': 1, '#ffd27a': 1, '#fff0b8': 1, '#ffe8b0': 1, '#ffd890': 1, '#e0a050': 1, '#fff2c8': 1, '#ff9a40': 1, '#ff8a3a': 1, '#f0c870': 1, '#ffc871': 1, '#ff6a1a': 1, '#ffb040': 1, '#ff4a3a': 1, '#ffd84a': 1, '#5aff7a': 1, '#6ab8ff': 1, '#ff6ad8': 1 };   // + расплав металла
 const MT_HEX = {};
 for (const [m, list] of Object.entries({
   concrete: '#9a978e #8a867e #6a665e #7d7d72 #a8a296 #9a988f #b8b6ae #c4c0b6 #a8a69e #6a6460 #5a5650 #55575c #7a7a7e #6a6e74 #7a766e #b9b3a6 #d8d2c4 #b0a890 #9a968e #6a6458 #7a786f #3a3c40 #d8d4c8 #a39a8a #8a8070 #5a5048 #8a8478',
@@ -510,6 +510,13 @@ function vatLiquid(o) { const r = Math.min(o.w, o.d) / 2, Hv = o.huge ? 7.6 : o.
   const m1 = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r * 0.9, lv, 24, 1, true), new THREE.MeshStandardMaterial({ color: gl, emissive: gl, emissiveIntensity: 0.55, transparent: true, opacity: 0.42, roughness: 0.05, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide }));
   m1.position.y = 0.5 + lv / 2; m1.renderOrder = 2; g.add(m1);
   const m2 = new THREE.Mesh(new THREE.CircleGeometry(r * 0.9, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: gl, transparent: true, opacity: 0.55, depthWrite: false })); m2.position.y = 0.5 + lv; g.add(m2); return g; }
+/* новогодние мелочи: лампочки гирлянд, подарки, горки снежков */
+const XBULB = ['#ff4a3a', '#ffd84a', '#5aff7a', '#6ab8ff', '#ff6ad8'];
+function xGifts(P, R, x0, z0, rad, n) { const GC = [['#b8262a', '#e8d070'], ['#2a6a3a', '#e8e0d0'], ['#d8a83a', '#b8262a'], ['#2a4a9a', '#e8d070'], ['#e8e0d0', '#b8262a']];
+  for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R() * 0.5, q = rad * (0.7 + R() * 0.4), s = 0.4 + R() * 0.35, h = s * (0.7 + R() * 0.5), x = x0 + Math.cos(a) * q, z = z0 + Math.sin(a) * q, ry = R() * 1.5, [c, rb] = GC[i % 5];
+    P.use('canvas'); P.box(s, h, s, x, 0, z, c, ry); P.box(s + 0.02, h + 0.02, 0.07, x, 0, z, rb, ry); P.box(0.07, h + 0.02, s + 0.02, x, 0, z, rb, ry);
+    P.add(new THREE.TorusGeometry(0.09, 0.03, 5, 8), rb, x - 0.06, h + 0.06, z, ry, 0, 0.5); P.add(new THREE.TorusGeometry(0.09, 0.03, 5, 8), rb, x + 0.06, h + 0.06, z, ry, 0, -0.5); } P.use(null); }
+function xBalls(P, x, z, lv) { P.use('snow'); const r = 0.15; for (let l = 0; l < lv; l++) { const m = lv - l; for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) P.add(new THREE.SphereGeometry(r, 7, 5), '#f2f6fa', x + (i - (m - 1) / 2) * r * 2, r + l * r * 1.5, z + (j - (m - 1) / 2) * r * 2); } P.use(null); }
 function buildObstacle(o, R, look) {
   const P = new Parts(), w = o.w, d = o.d, r = o.r, rand = a => a[(R() * a.length) | 0];
   let height = 2;
@@ -747,6 +754,43 @@ function buildObstacle(o, R, look) {
     case 'substation': { for (let i = 0; i < 4; i++) P.box(2, 2.6, 2, -w / 3 + (i % 2) * w / 1.6, 0, -d / 4 + (i >> 1) * d / 2, '#7a7f84'); P.box(w, 2.2, 0.08, 0, 0, d / 2, '#5a5a5a'); P.box(w, 2.2, 0.08, 0, 0, -d / 2, '#5a5a5a'); P.box(w * 0.9, 1.2, d * 0.5, 0, 0, 0, '#6a6e72'); height = 3; break; }
     case 'monument': { P.box(r * 1.5, 1.5, r * 1.5, 0, 0, 0, '#8a8478'); P.cyl(r * 0.25, 8, 0, 1.5, 0, '#b0a890', 8, r * 0.08); height = 9.5; break; }
     case 'landmark': height = landmark(P, o, R, look); break;
+    /* ---- новогодние арены (2026-12-10, «Снеговик-громила» и «Охрана Деда Мороза», по картинкам tools/art/maps/ny_*.png) ---- */
+    case 'xtree': {   // нарядная ёлка: ель в снегу, шары, гирлянда по спирали, звезда; низкая оградка и подарки
+      const h = o.hh || 11, rad = r * 0.95, rr = y => Math.max(0.25, rad * (1 - (y - h * 0.12) / (h * 0.9)));
+      P.pine(R, 0, 0, 0, h, rad, '#2f5a3c', '#284e34', false);   /* без снежных шапок: игрушки и гирлянда видны */
+      const BC = ['#c8262a', '#d8a83a', '#c8262a', '#2a5ac8', '#e0e0e0'];
+      for (let i = 0; i < 48; i++) { const y = h * 0.18 + R() * h * 0.66, a = R() * 6.28, q = rr(y) * 0.86; P.add(new THREE.SphereGeometry(0.16 + R() * 0.09, 8, 6), BC[i % 5], Math.cos(a) * q, y, Math.sin(a) * q); }
+      for (let i = 0; i < 130; i++) { const t = i / 130, y = h * 0.16 + t * h * 0.7, a = t * 6.283 * 5.5, q = rr(y) * 0.9; P.box(0.13, 0.13, 0.13, Math.cos(a) * q, y, Math.sin(a) * q, XBULB[i % 5]); }
+      const sh = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = k / 10 * 6.2832 + Math.PI / 2, q = k % 2 ? 0.34 : 0.85; if (k) sh.lineTo(Math.cos(a) * q, Math.sin(a) * q); else sh.moveTo(Math.cos(a) * q, Math.sin(a) * q); } sh.closePath();
+      const sg = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false }); sg.deleteAttribute('uv'); sg.translate(0, 0, -0.1);
+      P.add(sg, '#ffd27a', 0, h * 0.93, 0); P.add(sg.clone(), '#ffd27a', 0, h * 0.93, 0, Math.PI / 2);
+      if (o.fence) { P.use('wood'); const fr = r + 1.3, n = 20; for (let k = 0; k < n; k++) { if (k % 10 === 7) continue; const a = k / n * 6.2832, a2 = (k + 1) / n * 6.2832;
+        P.box(0.12, 0.85, 0.12, Math.cos(a) * fr, 0, Math.sin(a) * fr, '#5a4430'); P.beam([Math.cos(a) * fr, 0.62, Math.sin(a) * fr], [Math.cos(a2) * fr, 0.62, Math.sin(a2) * fr], 0.08, '#6a5236'); P.beam([Math.cos(a) * fr, 0.3, Math.sin(a) * fr], [Math.cos(a2) * fr, 0.3, Math.sin(a2) * fr], 0.07, '#5a4430'); } P.use(null); }
+      xGifts(P, R, 0, 0, rad * 0.95, 8);
+      height = h + 1.4; break;
+    }
+    case 'xstall': {   // ярмарочный ларёк: прилавок, стойки, полосатый навес под снегом, лампа и гирлянда по краю, товар
+      const h = 2.5; P.use('wood');
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.box(0.14, h + (b < 0 ? 0.5 : 0), 0.14, a * (w / 2 - 0.1), 0, b * (d / 2 - 0.1), '#4a3826');
+      P.box(w - 0.1, 1.0, 0.5, 0, 0, d / 2 - 0.3, '#6a5236'); P.box(w + 0.1, 0.07, 0.7, 0, 1.0, d / 2 - 0.3, '#7a6040');   // прилавок
+      P.box(w - 0.2, h, 0.08, 0, 0, -d / 2 + 0.1, '#5a4430');   // задняя стенка
+      for (const sx of [-1, 1]) P.box(0.06, 1.2, d - 0.3, sx * (w / 2 - 0.1), 0, 0, '#5a4430');
+      P.use('canvas'); const n = Math.max(4, Math.round(w / 0.5)), L = d + 0.6, ang = 0.32, ye = h + 0.28 - Math.sin(ang) * L / 2, ze = 0.1 + L / 2 * Math.cos(ang);
+      for (let k = 0; k < n; k++) P.add(new THREE.BoxGeometry(w / n + 0.01, 0.05, L), k % 2 ? '#e8e0d0' : (o.col || '#b8262a'), -w / 2 + (k + 0.5) * w / n, h + 0.28, 0.1, 0, ang);
+      for (let k = 0; k < n; k++) P.add(new THREE.BoxGeometry(w / n + 0.01, 0.32, 0.04), k % 2 ? '#e8e0d0' : (o.col || '#b8262a'), -w / 2 + (k + 0.5) * w / n, ye - 0.14, ze);   // фестон
+      P.use('snow'); P.add(new THREE.BoxGeometry(w + 0.1, 0.12, L * 0.9), '#eef3f7', 0, h + 0.38, 0.05, 0, ang);
+      P.use(null); P.box(0.3, 0.3, 0.3, 0, h - 0.55, d / 2 - 0.6, '#ffc870');   // лампа под навесом
+      for (let k = 0; k < Math.round(w / 0.4); k++) P.box(0.1, 0.1, 0.1, -w / 2 + 0.2 + k * 0.4, ye - 0.36 - 0.06 * Math.abs(Math.sin(k * 0.8)), ze + 0.05, XBULB[k % 5]);
+      for (let k = 0; k < 4; k++) crate(P, 0.42, 0.28, 0.32, -w / 2 + 0.5 + k * (w - 1) / 3, 1.07, d / 2 - 0.35, ['#9a3a2a', '#c89a3a', '#5a7a3a', '#8a5a3a'][k], (R() - 0.5) * 0.3);
+      height = h + 0.9; break;
+    }
+    case 'snowwall': {   // снежный вал-укрытие: слежавшиеся комья, за ним — ящики и горки снежков
+      P.use('snow'); const n = Math.max(2, Math.round(w / 1.4));
+      for (let k = 0; k < n; k++) { const x = -w / 2 + (k + 0.5) * w / n; P.rock(R, w / n * 0.95, 1.15 + R() * 0.25, d * 0.85, x, 0.4, (R() - 0.5) * 0.15, '#e8eef3'); }
+      P.use(null); crate(P, 0.8, 0.5, 0.6, -w * 0.25, 0, -d / 2 - 0.6, '#6a5a3a', 0.2);
+      xBalls(P, w * 0.2, -d / 2 - 0.7, 3); xBalls(P, -w * 0.42, -d / 2 - 0.5, 2);
+      height = 1.2; break;
+    }
     /* ---- объекты ручных карт (2026-12-01, гл. 1 м. 1 «Блокпост у моста») ---- */
     case 'tent': {   // армейская палатка: брезент одним профилем (стенки + скаты), вынос крыши по скату, полог входа, окна, печная труба, растяжки
       const hw = 1.35, hr = 3.0, c = o.col || rand(['#5d6a3a', '#56633a', '#626b40']), dk = C(c).multiplyScalar(0.7).getStyle(), rf = C(c).multiplyScalar(0.92).getStyle();
@@ -3294,6 +3338,14 @@ function nightLights(scene, M, H, mob) {
       if (LCTX.halo > 0) { const hm = new THREE.SpriteMaterial({ map: T2, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0.12 * LCTX.halo, color: col }); const hs = new THREE.Sprite(hm); hs.position.set(x, y, z); hs.scale.set(sz * 5, sz * 5, 1); scene.add(hs); } },
       rot = (o, lx, lz) => { const c = Math.cos(o.a || 0), sn = Math.sin(o.a || 0); return [o.x + lx * c - lz * sn, o.z + lx * sn + lz * c]; };
     // подземный зал (гл.9): много тёплых ламп, как на картинке — фонари-столбики, лампы колонн, бра на стенах, лампочки на углах клеток
+    /* новогодние огни: звезда и гирлянда ёлки, фонари с венками, лампы ларьков, лампочки гирлянд */
+    for (const o of M.obs || []) if (o.t === 'xtree') { const h = o.hh || 11, y0 = H(o.x, o.z), rad = o.r * 0.95; glow(o.x, y0 + h * 0.93, o.z, 0xffe070, 2.2, 1); LCTX.list.push({ kind: 'lamp', c: '#ffd890', I: 80, r: 14, x: o.x, z: o.z, y: y0 + h * 0.5 });
+      if (!mob) for (let i = 0; i < 130; i += 4) { const t = i / 130, y = h * 0.16 + t * h * 0.7, a = t * 6.283 * 5.5, q = Math.max(0.25, rad * (1 - (y - h * 0.12) / (h * 0.9))) * 0.9;
+        glow(o.x + Math.cos(a) * q, y0 + y, o.z + Math.sin(a) * q, [0xff4a3a, 0xffd84a, 0x5aff7a, 0x6ab8ff, 0xff6ad8][i % 5], 0.45, 0.9); } }
+    for (const d of M.props || []) if (d.k === 'xlamp') { const y = H(d.x, d.z) + 3.8; LCTX.list.push({ kind: 'lamp', c: '#ffd890', I: 70, r: 12, x: d.x, z: d.z, y: y + 0.3 }); for (const s2 of [-1, 1]) { const [x, z] = rot(d, s2 * 0.62, 0); glow(x, y, z, 0xffd890, 0.9); } }
+    for (const o of M.obs || []) if (o.t === 'xstall') { const [x, z] = rot(o, 0, o.d / 2 - 0.6), y = H(o.x, o.z) + 2.1; LCTX.list.push({ kind: 'lantern', c: '#ffc070', I: 34, r: 8, x, z, y }); glow(x, y, z, 0xffc870, 0.6); }
+    if (!mob) for (const d of M.props || []) if (d.k === 'garland') { const w = d.w || 6, h = d.h || 3, sag = d.sag != null ? d.sag : Math.min(0.9, w * 0.08), y0 = H(d.x, d.z) + h, n = Math.max(3, Math.round(w / 0.45));
+      for (let k = 0; k < n; k += 2) { const t = (k + 0.5) / n, [x, z] = rot(d, -w / 2 + t * w, 0); glow(x, y0 - sag * 4 * t * (1 - t) - 0.1, z, [0xff4a3a, 0xffd84a, 0x5aff7a, 0x6ab8ff, 0xff6ad8][(k + ((d.x * 3) | 0)) % 5], 0.35, 0.85); } }
     for (const d of M.props || []) if (d.k === 'flamp') { const y = H(d.x, d.z) + 1.25; LCTX.list.push({ kind: 'lantern', c: '#ffc860', I: 34, r: 9, x: d.x, z: d.z, y: y + 0.3 }); glow(d.x, y, d.z, 0xffd080, 0.55); }
     for (const d of M.props || []) if (d.k === 'wlamp') { const [x, z] = rot(d, 0, 0.35), y = H(d.x, d.z) + 3.2; LCTX.list.push({ kind: 'lantern', c: '#ffcf80', I: 60, r: 12, x, z, y }); glow(x, y, z, 0xffd890, 0.8); }
     for (const o of M.obs || []) if (o.t === 'lpillar') { const [x, z] = rot(o, 0, o.d / 2 + 0.3), y = H(o.x, o.z) + 3.3; LCTX.list.push({ kind: 'lamp', c: '#ffd890', I: 90, r: 14, x, z, y: y + 1 }); glow(x, y, z, 0xffe0a0, 0.9); }
@@ -4265,6 +4317,18 @@ export function buildWorld(scene, M, opt) {
         if (d.up) for (let k = 0; k < 8; k++) P.box(0.14, 0.7, 0.14, 0.05, 1.2 + k * 0.7, 0, k % 2 ? '#e8e4dc' : '#b8262a');   // поднят — проезд открыт
         else for (let k = 0; k < 8; k++) P.box(0.7, 0.14, 0.14, 0.45 + k * 0.7, 1.12, 0, k % 2 ? '#e8e4dc' : '#b8262a');
         P.box(0.2, 0.9, 0.2, 6.1, 0, 0, '#3a3c40'); }
+      else if (d.k === 'garland') {   // гирлянда: провисший провод с цветными лампочками; с posts — на деревянных столбах
+        const w = d.w || 6, h = d.h || 3, sag = d.sag != null ? d.sag : Math.min(0.9, w * 0.08), y0 = h, Y = t => y0 - sag * 4 * t * (1 - t), n = Math.max(3, Math.round(w / 0.45));
+        if (d.posts) { P.use('wood'); for (const s2 of [-1, 1]) P.cyl(0.08, h + 0.25, s2 * w / 2, 0, 0, '#4a3826', 6); }
+        P.use('rubber'); for (let k = 0; k < 8; k++) { const t0 = k / 8, t1 = (k + 1) / 8; P.beam([-w / 2 + t0 * w, Y(t0), 0], [-w / 2 + t1 * w, Y(t1), 0], 0.025, '#1e1e1c'); }
+        P.use(null); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; P.box(0.09, 0.13, 0.09, -w / 2 + t * w, Y(t) - 0.08, 0, XBULB[(k + ((d.x * 3) | 0)) % 5]); } }
+      else if (d.k === 'xlamp') {   // чугунный фонарь: столб, два фонаря на кронштейне, еловый венок с красным бантом
+        P.use('metal'); P.cyl(0.24, 0.5, 0, 0, 0, '#26282c', 10, 0.16); P.cyl(0.08, 3.5, 0, 0.5, 0, '#2a2c30', 8, 0.11); P.box(1.4, 0.07, 0.07, 0, 4.0, 0, '#2a2c30');
+        for (const s2 of [-1, 1]) { P.cyl(0.12, 0.25, s2 * 0.62, 3.35, 0, '#26282c', 6, 0.06); P.box(0.26, 0.38, 0.26, s2 * 0.62, 3.6, 0, '#ffd890'); P.add(new THREE.ConeGeometry(0.24, 0.28, 6), '#26282c', s2 * 0.62, 4.12, 0); }
+        P.cyl(0.05, 0.3, 0, 4.07, 0, '#26282c', 6); P.use('foliage'); P.add(new THREE.TorusGeometry(0.34, 0.12, 6, 14), '#2f5a3c', 0, 2.4, 0.14, 0, 0, 0);
+        P.use('canvas'); for (const s2 of [-1, 1]) P.add(new THREE.BoxGeometry(0.22, 0.12, 0.05), '#c8262a', s2 * 0.12, 2.12, 0.22, 0, 0, s2 * 0.5); P.box(0.06, 0.32, 0.04, 0.05, 1.8, 0.22, '#c8262a'); }
+      else if (d.k === 'gifts') xGifts(P, rng(((d.x * 11 + d.z * 5) | 0) + 9), 0, 0, d.r || 1.1, d.n || 5);
+      else if (d.k === 'snowballs') xBalls(P, 0, 0, d.n || 3);
       else if (d.k === 'lamp') { P.use('metal'); P.cyl(0.09, 5.2, 0, 0, 0, '#3a3c40', 8); P.box(1.1, 0.08, 0.08, 0.5, 5.1, 0, '#3a3c40'); P.box(0.5, 0.16, 0.3, 1.0, 4.95, 0, '#2a2c30'); P.box(0.42, 0.04, 0.22, 1.0, 4.93, 0, '#ffe8b0'); }
       else if (d.k === 'sign') { P.use('wood'); for (const s2 of [-1, 1]) P.box(0.12, 1.8, 0.12, 0, 0, s2 * 0.9, '#4a3a28'); P.use('metal'); P.box(0.06, 1.0, 2.2, 0, 1.2, 0, '#e8e0c8'); P.box(0.07, 0.24, 2.2, 0, 1.95, 0, '#b8262a'); P.box(0.07, 0.1, 1.6, 0, 1.55, 0, '#2a2c30'); P.box(0.07, 0.1, 1.2, 0, 1.38, -0.2, '#2a2c30'); }
       else if (d.k === 'lot' || d.k === 'square') continue;

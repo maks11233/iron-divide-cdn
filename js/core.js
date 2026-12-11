@@ -2872,13 +2872,13 @@ function festInfo(s, p) {
   const helpers = []; while (helpers.length < F.n - 1) { const h = PS.ally(); helpers.push(h ? asAlly(h.team[0], helpers.length) : botFighter(s, helpers.length)); }
   const base = { title: F.name, cost: 1, fs: [s.fighters[0]], helpers, first: false, drop: null, scene: 33, gain: 0, reward: { c: Math.round(30 + 12 * L), s: Math.round(5 + 2 * L), xp: Math.round((12 + 4 * L) * XP_PACE), flk: F.flk }, fest: p.id };
   const seed = (rnd(s) * 1e9) | 0;
-  if (p.id === 'snow') return Object.assign(base, { enemies: [snowmanUnit(L)], map: { region: 7, type: 3, waves: 1, seed, guard: false, fest: 'snow' }, freeSnow: 1 });
+  if (p.id === 'snow') return Object.assign(base, { enemies: [snowmanUnit(L)], map: { region: 7, type: 3, waves: 1, seed, guard: false, fest: 'snow', hand: 'ny_snow', tod: 'evening' }, freeSnow: 1 });
   if (p.id === 'santa') {
     const santa = enemyUnit('Дед Мороз', 'medic', L, 20); santa.fid = 'santa'; santa.fx = 'vip'; santa.name = 'Дед Мороз'; santa.look.etype = 'santa';
     helpers.push(santa);
     const cl = ['assault', 'scout', 'heavy', 'assault'], enemies = [];   // без снайперов: мародёры идут к Деду Морозу
     for (let w = 0; w < 3; w++) for (let i = 0; i < 3 + (w === 2 ? 1 : 0); i++) { const e = enemyUnit(w === 2 && i === 0 ? 'Атаман метели' : 'Снежный мародёр', cl[(i + w) % 4], L, 0.18 + 0.05 * w, w === 2 && i === 0); nySnowE(e); e.wv = w; enemies.push(e); }
-    return Object.assign(base, { enemies, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'santa' } });
+    return Object.assign(base, { enemies, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'santa', hand: 'ny_santa', tod: 'evening' } });
   }
   // снежная перестрелка: 3 на 3 командиров, урон слабее, попадание может оглушить, здоровья больше
   const enemies = []; while (enemies.length < 3) { const o = PS.foe(); enemies.push(o ? asFoe(o.team[0]) : botFighter(s, enemies.length, true)); }
@@ -3038,12 +3038,12 @@ function festSides(L) {
   const base = L.members[0].team[0];
   for (const sd of two ? [0, 1] : [0]) for (let k = 0; T[sd].length < n; k++) T[sd].push(Object.assign({}, base, { own: undefined, fid: null, help: undefined, bot: 1, name: BOT_NAMES[k % 2] + (two && sd ? '' : ' · союзник') }));
   const seed = L.seed | 0, live = { owners, cons };
-  if (L.id === 'snow') return { allies: T[0], enemies: [snowmanUnit(Lv)], seed, map: { region: 7, type: 3, waves: 1, seed, guard: false, fest: 'snow', live }, free: { ny_snw: 999 } };
+  if (L.id === 'snow') return { allies: T[0], enemies: [snowmanUnit(Lv)], seed, map: { region: 7, type: 3, waves: 1, seed, guard: false, fest: 'snow', hand: 'ny_snow', tod: 'evening', live }, free: { ny_snw: 999 } };
   if (L.id === 'santa') {
     const santa = enemyUnit('Дед Мороз', 'medic', Lv, 20); santa.fid = 'santa'; santa.fx = 'vip'; santa.name = 'Дед Мороз'; santa.look.etype = 'santa'; T[0].push(santa);
     const cl = ['assault', 'scout', 'heavy', 'assault'], E = [];
     for (let w = 0; w < 3; w++) for (let i = 0; i < 3 + (w === 2 ? 1 : 0); i++) { const e = enemyUnit(w === 2 && i === 0 ? 'Атаман метели' : 'Снежный мародёр', cl[(i + w) % 4], Lv, 0.18 + 0.05 * w, w === 2 && i === 0); nySnowE(e); e.wv = w; E.push(e); }
-    return { allies: T[0], enemies: E, seed, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'santa', live } };
+    return { allies: T[0], enemies: E, seed, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'santa', hand: 'ny_santa', tod: 'evening', live } };
   }
   return { allies: T[0].map(ballUnit), enemies: T[1].map(ballUnit), seed, map: { region: 7, type: 1, waves: 1, seed, guard: false, fest: 'ball', live } };
 }
@@ -3055,7 +3055,7 @@ function festArena(M, nA, nE, kind) {
   M.nests = [];
   if (kind === 'snow') {   // пятеро по кругу (r = 10 м), у каждого — горка со снежками за спиной; снеговик в центре
     M.spawnA = Array.from({ length: Math.max(6, nA) }, (_, i) => { const a = i / Math.max(1, nA) * Math.PI * 2; return { x: r2(c.x + Math.cos(a) * 10), z: r2(c.z + Math.sin(a) * 10) }; });
-    for (let i = 0; i < nA; i++) { const a = i / nA * Math.PI * 2; M.obs.push({ x: r2(c.x + Math.cos(a) * 12.2), z: r2(c.z + Math.sin(a) * 12.2), r: 1.1, h: 0, t: 'rocks', v: 300 + i }); }
+    for (let i = 0; i < nA; i++) { const a = i / nA * Math.PI * 2; M.obs.push(HC ? { x: r2(c.x + Math.cos(a) * 12.4), z: r2(c.z + Math.sin(a) * 12.4), w: 3.4, d: 1.2, a: r2(a - Math.PI / 2), h: 0, t: 'snowwall', v: 300 + i } : { x: r2(c.x + Math.cos(a) * 12.2), z: r2(c.z + Math.sin(a) * 12.2), r: 1.1, h: 0, t: 'rocks', v: 300 + i }); }   /* ручная площадь — снежные валы со снежками */
     M.posts = [{ x: r2(c.x), z: r2(c.z), wave: 0 }];
   } else if (SG) {   // Дед Мороз в центре (последний союзник), командиры — кругом в 5 м; мародёры — тремя волнами всё дальше
     M.spawnA = Array.from({ length: Math.max(6, nA) }, (_, i) => { if (i === nA - 1) return { x: r2(c.x), z: r2(c.z) }; const a = i / Math.max(1, nA - 1) * Math.PI * 2; return { x: r2(c.x + Math.cos(a) * 5), z: r2(c.z + Math.sin(a) * 5) }; });

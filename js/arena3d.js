@@ -119,8 +119,10 @@ function loadModel(base, quiet) {
     if (!meta) {   // модель Meshy: анимации уже по отдельности и с именами (idle, walk, hit, death)
       const clips = {};
       for (const c of g.animations) { c.rzSpeed = 1; c.rzLoop = /^(idle|walk|run)/.test(c.name); clips[c.name] = c; }
+      // рукопашный монстр (снеговик, 2026-12-11): анимации из библиотеки могут сдвигать корпус — двигает сама игра, клипы «на месте»
+      if (clips.attack) for (const c of [clips.walk, clips.attack, clips.idle]) if (c) for (const t of c.tracks) if (/^Hips\.position$/i.test(t.name)) { const v = t.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } }
       // стойка с оружием: кадр «ходьбы со стрельбой», где ноги стоят как в стрелковой стойке (оружие у плеча, двумя руками)
-      if (clips.walk) {
+      if (clips.walk && !clips.attack) {
         const t0 = Math.min(0.6, clips.walk.duration * 0.2);
         const tracks = clips.walk.tracks.map(t => {
           const v = t.createInterpolant().evaluate(t0).slice();
@@ -738,7 +740,8 @@ function makeUnit(f) {
     // набор анимаций под оружие: rifle_idle / shield_idle / rpg_idle, у героев — просто idle
     const st = WSTYLE[wt] || 'rifle';
     for (const k of ['idle', 'walk', 'shoot', 'hit', 'death']) {
-      const c = (M.ai && (k === 'idle' || k === 'shoot') && M.clips.aim) || M.clips[st + '_' + k] || M.clips['rifle_' + k] || M.clips[k] || (M.ai && k === 'shoot' ? M.clips.idle : null); if (!c) continue;
+      const mel = M.ai && M.clips.attack;   /* рукопашный монстр (снеговик): своя стойка с опущенными руками, ходьба и удары кулаками вместо позы с оружием */
+      const c = mel ? (k === 'shoot' ? M.clips.attack : M.clips[k]) : (M.ai && (k === 'idle' || k === 'shoot') && M.clips.aim) || M.clips[st + '_' + k] || M.clips['rifle_' + k] || M.clips[k] || (M.ai && k === 'shoot' ? M.clips.idle : null); if (!c) continue;
       const a = U.mixer.clipAction(c); a.setLoop(c.rzLoop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = !c.rzLoop; U.acts[k] = a;
     }
     if (M.ai) {   // модель Meshy: оружие отдельной моделью, держится между кистями
@@ -834,7 +837,9 @@ function updateRat(U, f, m, now, dt, x, gh) {
 function bite(sid, did) {
   if (!R) return; const U = R.units[sid]; if (!U) return; const now = performance.now();
   U.biteUntil = now + 220;
-  if (U.model) { U.shootEnd = now + 380; const T = did && R.units[did]; if (T) { U.aim = T.root.position.clone(); U.aimUntil = now + 500; } }   // нежить/мутант: удар когтями — рывок корпусом к цели
+  const atk = U.model && U.M && U.M.ai && U.M.clips.attack;   /* снеговик: серия ударов руками целиком */
+  if (atk) { U.shootEnd = now + Math.min(2200, atk.duration * 1000); play(U, 'shoot', true); }
+  if (U.model) { if (!atk) U.shootEnd = now + 380; const T = did && R.units[did]; if (T) { U.aim = T.root.position.clone(); U.aimUntil = now + 500; } }   // нежить/мутант: удар когтями — рывок корпусом к цели
 }
 /* зверь со статичной моделью (мутопёс): разворот к цели, бег — галоп корпусом, укус — рывок, гибель — набок */
 function updateBeast(U, f, m, now, dt) {

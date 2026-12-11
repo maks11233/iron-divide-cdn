@@ -8089,7 +8089,7 @@ function flushEvents() {
   const ev = battle.b.ev;
   while (battle.shown < ev.length) {
     const e = ev[battle.shown++];
-    if (e.k === 'ab') { Snd.ability(); pushLine(`${nmOf(e.s)}: «${e.n}»`); }
+    if (e.k === 'ab') { Snd.ability(); pushLine(`${nmOf(e.s)}: «${e.n}»`); const sm = battle.b.f.find(q => q.id === e.s); if (sm && sm.fx === 'snowman' && G3.on && G3.bite) G3.bite(e.s, sm.tgt); }   /* снеговик бьёт руками */
     else if (e.k === 'item') {
       pushLine(`<span class="a">Использовано: ${e.n}</span>`);
       // 3D: граната летит от ближайшего бойца, авиаудар — самолёты и бомбы; урон по целям показывается в момент взрыва

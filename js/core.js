@@ -523,7 +523,7 @@ const giftsOn = (s, now) => Object.entries(s.gbuf || {}).filter(([k, u]) => u > 
 function buffSum(s, now) {
   const o = { p: {}, m: {}, a: {}, eco: {} };
   const add = e => { for (const t in o) for (const k in e[t] || {}) o[t][k] = Math.round(((o[t][k] || 0) + e[t][k]) * 1000) / 1000; };
-  for (const b of buffsOn(s, now)) add(ITEMS[b.k].be);
+  for (const b of buffsOn(s, now)) for (let i = 0; i < Math.max(1, Math.min(ITEMS[b.k].stack || 1, b.n | 0)); i++) add(ITEMS[b.k].be);   // инъектор: столько раз, сколько доз
   for (const g of giftsOn(s, now)) add(GIFTS[g.k].be);   // подарки друзей
   return o;
 }
@@ -1687,6 +1687,7 @@ function useConsumable(b, k, o) {
   const own = o && b.consO && b.consO[o] ? o : null, cons = own ? b.consO[own] : b.cons, used = own ? b.usedO[own] : b.used;
   const S = own ? ((b.f.find(x => x.own === own) || {}).side || 'A') : 'A', OS = S === 'A' ? 'E' : 'A';
   if ((cons[k] || 0) - used[k] <= 0) return;
+  if (own && !b.f.some(x => x.own === own && x.alive)) return;   /* 2026-12-11: живая битва — все бойцы игрока пали: расходка не действует (раньше погибший поднимал себя реаниматором) */
   const d = ITEMS[k], e = d.e, fam = d.fam, allies = b.f.filter(x => x.alive && x.side === S && (!own || x.own === own));   /* живая битва (решение владельца 2026-12-05): расходник игрока — только на его бойцов, не на союзников-игроков и не на бойцов гарнизона */
   if (consCdLeft(b, k, own) > 0) return;   // вид ещё перезаряжается
   const ev = { t: b.tick, k: 'item', n: d.name, key: k, f: fam, ...(own ? { o: own } : {}) };
@@ -2466,12 +2467,41 @@ function addXp(f, n) {
   if (f.lvl >= LM) f.xp = 0;
   return f.lvl - was;
 }
+/* ===== Наградные коробки за уровни и «Р-стабилизатор» (2026-12-11, по образцу RiotZone) =====
+   На уровнях LVBOX командир получает «Наградную коробку» этого уровня. Внутри — кредиты, Nexus, расходка (×10, с 15-го ×20),
+   красные инъекторы и коробка следующего уровня (её можно открыть, только дойдя до него). Полученные коробки — s.lvbx[N] = 1,
+   чтобы коробка из цепочки и коробка за уровень не пришли дважды.
+   «Красный инъектор» — баф, который складывается: каждая доза +2% урона и +2% здоровья отряду, до 20 доз; новая доза
+   добавляется к прежним и обновляет срок (60 мин). */
+const LVBOX = [5, 10, 15, 20, 30, 40, 50, 55, 60];
+const INJ = { dmg: 0.02, hp: 0.02, max: 20, min: 60 };
+BUFF_FAM.inj = { name: 'Р-стабилизатор', min: INJ.min };
+def('pstab', 'Р-стабилизатор', 'use', 4, 1, 0, {});
+Object.assign(ITEMS.pstab, { fam: 'inj', sn: 'Р-стаб.', be: { m: { dmg: INJ.dmg, hp: INJ.hp } }, bg: 'inj', dur: INJ.min, ck: 'pstab', buff: 1, stack: INJ.max, art: 'pstab', noShop: 1,
+  btx: '+2% урона и +2% здоровья отряду за каждую капсулу',
+  desc: 'Пояс с капсулами Р-состава для всего отряда: каждая капсула — +2% урона и +2% здоровья. Дозы складываются (до ' + INJ.max + ': +' + Math.round(INJ.max * INJ.dmg * 100) + '%), новая капсула обновляет срок — ' + INJ.min + ' мин. Выпадает из наградных коробок за уровни.' });
+function lvboxOf(N) {   // что лежит в коробке уровня N
+  const i = LVBOX.indexOf(N), big = N >= 15, n = big ? 20 : 10;
+  const cons = big ? ['ammo', 'gren', 'med', 'stim', 'air', 'stun', 'rev'] : ['ammo', 'gren', 'med', 'stim', 'air'];
+  return { c: Math.round(60 * Math.pow(N, 1.35) / 50) * 50, nx: N >= 50 ? 20 : N >= 30 ? 10 : 5, cons: cons.map(f => [consFor(f, N), n]).filter(x => x[0]),
+    inj: [3, 4, 5, 6, 8, 10, 12, 14, 20][i], next: LVBOX[i + 1] || 0 };
+}
+for (const N of LVBOX) { def('lvbox_' + N, 'Наградная коробка (ур. ' + N + ')', 'use', N >= 40 ? 4 : N >= 15 ? 3 : 2, N, 0, {});
+  Object.assign(ITEMS['lvbox_' + N], { lvbox: N, art: 'lvbox_' + N, noShop: 1, desc: 'Награда за ' + N + ' уровень командира. Открывается с ' + N + ' уровня: кредиты, Nexus, расходка, Р-стабилизаторы' + (N < 60 ? ' и коробка следующего уровня.' : '.') }); }
+/* «Стартовый ящик» (2026-12-11): каждому новому игроку в рюкзак. Белая расходка и бафы, 10 ящиков «Состав Р», кредиты, ресурсы
+   и наградная коробка 5 уровня (лежит в рюкзаке, открывается с 5 уровня). */
+const START_BOX = { c: 1500, res: { wood: 500, coal: 300, iron: 300, chips: 60 }, pr: 10,
+  items: [['grenade', 5], ['medkit', 5], ['stim', 5], ['ammo', 5], ['fl1', 3], ['airstrike', 2], ['dr_acc', 2], ['dr_end', 2], ['dr_spd', 2], ['cn_xp', 2], ['cn_cr', 2]] };
+def('box_start', 'Стартовый ящик', 'use', 1, 1, 0, {});
+Object.assign(ITEMS.box_start, { startBox: 1, art: 'box_start', noShop: 1, desc: 'Подарок новобранцу: расходка и бафы, 10 ящиков «Состав Р», ' + START_BOX.c + ' кредитов, ресурсы для лагеря и наградная коробка 5 уровня.' });
+function giveLvbox(s, N) { s.lvbx = s.lvbx || {}; if (s.lvbx[N]) return false; s.lvbx[N] = 1; addItem(s, 'lvbox_' + N, true); return true; }
 function awardLevels(s, from, to) {
   const rewards = [];
   for (let l = from + 1; l <= to; l++) {
     if (s.lvlGot[l]) continue;
     s.lvlGot[l] = 1;
     const r = levelReward(l);
+    if (LVBOX.includes(l) && !(s.lvbx && s.lvbx[l])) { (s.lvbx = s.lvbx || {})[l] = 1; r.items = r.items.concat('lvbox_' + l); }   /* наградная коробка уровня */
     s.credits += r.c; s.supplies += r.s; s.parts += r.p; r.items.forEach(k => addItem(s, k, true));
     if (r.title) s.title = r.title;
     rewards.push({ lvl: l, c: r.c, s: r.s, p: r.p, items: r.items.slice(), title: r.title, rare: !!r.rare, big: !!r.big, unlocks: unlocksAt(l) });
@@ -3336,6 +3366,7 @@ const Game = {
     for (let i = 0; i < 3; i++) addItem(s, 'medkit');
     for (let i = 0; i < 2; i++) addItem(s, 'grenade');
     addItem(s, 'stim'); addItem(s, 'ammo');
+    addItem(s, 'box_start');   /* 2026-12-11: стартовый ящик новобранца */
     const m = addMerc(s, cls === 'medic' ? 'assault' : 'medic', 1, 0);
     s.squad.push(m.id);
     if (p && p.bseed != null) { const offer = bonusOffer(p.bseed), id = offer[Math.max(0, Math.min(6, (p.pick | 0)))]; applyBonus(s, cmd, id); s.bonus = id; }
@@ -4063,13 +4094,14 @@ const Game = {
         s.buffs = s.buffs || {}; for (const g in s.buffs) if (s.buffs[g].until <= now) delete s.buffs[g];
         let gone = null; for (const g in s.buffs) if (g !== d.bg && ITEMS[s.buffs[g].k] && ITEMS[s.buffs[g].k].fam === d.fam) { gone = ITEMS[s.buffs[g].k].name; delete s.buffs[g]; }   // 2026-11-29: один баф каждого вида — старые ячейки «вид:эффект» снимаются
         const old = s.buffs[d.bg], ms = d.dur * 60000;
-        if (old && old.k === d.key) old.until = Math.min(now + 3 * ms, old.until + ms);   // тот же предмет — продлевает
-        else s.buffs[d.bg] = { k: d.key, until: now + ms, from: now };
+        if (d.stack && old && old.k === d.key) { old.n = Math.min(d.stack, (old.n || 1) + 1); old.until = now + ms; }   /* инъектор: дозы складываются, срок обновляется */
+        else if (old && old.k === d.key) old.until = Math.min(now + 3 * ms, old.until + ms);   // тот же предмет — продлевает
+        else s.buffs[d.bg] = Object.assign({ k: d.key, until: now + ms, from: now }, d.stack ? { n: 1 } : {});
         const it = s.inv[x]; if (it.n > 1) it.n--; else s.inv.splice(x, 1); s.st.box = (s.st.box || 0) + 1;
         if (d.drug) { s.xpb = 0; s.xpl = 0; }   // препарат из рюкзака сменяет купленный по-старому (до 2026-11-30)
         pushLog(s, now, 'Баф: ' + d.name + '.');
         s.st.buf = (s.st.buf || 0) + 1;   // Медали 2.0
-        return { name: d.name, until: s.buffs[d.bg].until, replaced: old && old.k !== d.key ? ITEMS[old.k].name : gone, ext: !!(old && old.k === d.key) };
+        return { name: d.name, until: s.buffs[d.bg].until, replaced: old && old.k !== d.key ? ITEMS[old.k].name : gone, ext: !!(old && old.k === d.key), n: s.buffs[d.bg].n || 0 };
       }
       case 'nyStep': {   // новогодняя шкала: открыть следующее деление за снежинки
         if (!NY_SCALE.on || !NY_SCALE.open) throw new GameError(NY_SCALE.offText || 'Шкала сейчас закрыта.');
@@ -4171,6 +4203,34 @@ const Game = {
         return {};
       }
       case 'openBox': {   // ящик: по одному предмету каждого вида; p.n — открыть сразу несколько (2026-11-23), до 100
+        if (p.key === 'box_start') {   /* стартовый ящик новобранца */
+          const x = s.inv.findIndex(i => i.key === p.key); if (x < 0) throw new GameError('Ящика нет в рюкзаке.');
+          const got = []; START_BOX.items.forEach(([k, n]) => { if (ITEMS[k]) for (let i = 0; i < n; i++) got.push(k); });
+          for (let i = 0; i < START_BOX.pr; i++) got.push('box_pr');
+          const lb = !(s.lvbx && s.lvbx[5]);
+          const free = invCap(s) - invUsed(s) + (s.inv[x].n === 1 ? 1 : 0), need = new Set(got.filter(q => !s.inv.some(i => i.key === q && i.n < STACK_MAX))).size + (lb ? 1 : 0);
+          if (need > free) throw new GameError('Рюкзак полон: нужно ' + need + ' свободных ячеек.');
+          const it = s.inv[x]; if (it.n > 1) it.n--; else s.inv.splice(x, 1); s.st.box = (s.st.box || 0) + 1;
+          got.forEach(q => addItem(s, q, true)); if (lb) { giveLvbox(s, 5); got.push('lvbox_5'); }
+          s.credits += START_BOX.c; s.res = s.res || {}; for (const k in START_BOX.res) s.res[k] = (s.res[k] || 0) + START_BOX.res[k];
+          pushLog(s, now, 'Стартовый ящик: ' + START_BOX.c + ' кр., ресурсы, расходка, бафы, 10 ящиков «Состав Р»' + (lb ? ', коробка 5 уровня' : '') + '.');
+          return { name: ITEMS[p.key].name, got, n: 1, c: START_BOX.c, res: Object.assign({}, START_BOX.res), stop: '' };
+        }
+        if (ITEMS[p.key] && ITEMS[p.key].lvbox) {   /* наградная коробка уровня: всё сразу, внутри — коробка следующего уровня */
+          const d = ITEMS[p.key], N = d.lvbox, x = s.inv.findIndex(i => i.key === p.key); if (x < 0) throw new GameError('Коробки нет в рюкзаке.');
+          if (cmd.lvl < N) throw new GameError('Коробку можно открыть с ' + N + ' уровня командира.');
+          const B = lvboxOf(N), got = [];
+          B.cons.forEach(([k, n]) => { for (let i = 0; i < n; i++) got.push(k); });
+          for (let i = 0; i < B.inj; i++) got.push('pstab');
+          const nx = B.next && !(s.lvbx && s.lvbx[B.next]);
+          const free = invCap(s) - invUsed(s) + (s.inv[x].n === 1 ? 1 : 0), need = new Set(got.filter(q => !s.inv.some(i => i.key === q && i.n < STACK_MAX))).size + (nx ? 1 : 0);
+          if (need > free) throw new GameError('Рюкзак полон: нужно ' + need + ' свободных ячеек.');
+          const it = s.inv[x]; if (it.n > 1) it.n--; else s.inv.splice(x, 1); s.st.box = (s.st.box || 0) + 1;
+          got.forEach(q => addItem(s, q, true)); if (nx) { giveLvbox(s, B.next); got.push('lvbox_' + B.next); }
+          s.credits += B.c; s.nx = (s.nx || 0) + B.nx;
+          pushLog(s, now, d.name + ': ' + B.c + ' кр., ' + B.nx + ' Nexus, расходка, Р-стабилизатор ×' + B.inj + (nx ? ', коробка ' + B.next + ' уровня' : '') + '.');
+          return { name: d.name, got, n: 1, c: B.c, nx: B.nx, stop: '' };
+        }
         const d = ITEMS[p.key]; if (!d || !d.box) throw new GameError('Это не ящик.');
         if (p.key === 'box_pr') {   // ящик «Состав Р»: находка — предметами в рюкзак (пыль, осколки, кристаллы)
           const have = s.inv.filter(i => i.key === p.key).reduce((a, i) => a + i.n, 0); if (!have) throw new GameError('Ящика нет в рюкзаке.');

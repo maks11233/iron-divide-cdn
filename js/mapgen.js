@@ -601,7 +601,7 @@
       for (const [u, v] of [[-21, -9], [14, -16], [20, -15], [26, 15], [-5, -22]]) props.push(pr('gifts', u, v, 0, { r: 0.9, n: 4 }));
       for (const [u, v] of [[-17, 4], [16, 5], [6, -16], [-8, 15]]) props.push(pr('snowballs', u, v, 0, { n: 3 }));
       const RT = [[-60, 40], [-48, 32], [-36, 24], [-26, 17], [-17, 11], [-8, 5], [0, 1]];
-      return { W: 120, H: 84, look: { decid: 0 }, softRoads: 3.2, cover: ['crates', 'bags'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1, noRats: 1, noPostCover: 1,
+      return { W: 120, H: 84, look: { decid: 0 }, cover: ['crates', 'bags'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1, noRats: 1, noPostCover: 1, noRoad: 1,
         hills: [], plates: [Object.assign(q(0, 0), { r: 20, h: 0.15 })],
         routes: [RT.map(([u, v]) => p(u, v))],
         plazas: [Object.assign(q(-44, 29), { r: 4 })],   /* площадь — утоптанный снег, не грунт: «площадка» маршрута — у въезда */
@@ -624,15 +624,16 @@
       obs.push(Cc('xtree', -2, -14, 2.4, 1, { hh: 10 }), B('tent', 9, -14, 8, 5.5, 1, aU, { col: '#5d6440' }), B('wtower', -15, -15, 3, 3, 1, aU), Cc('dish', 10, -21, 1.6, 1));
       obs.push(B('crates', -8, -13, 2.2, 1.2, 0, aU + 0.1), B('crates', 18, -11, 2.2, 1.2, 0, aU - 0.3));
       props.push(pr('gifts', 4, -10, 0, { r: 1.3, n: 6 }), pr('gifts', 14, -9.5, 0, { r: 0.9, n: 4 }), pr('gifts', -5, -10.5, 0, { r: 0.8, n: 3 }));
-      /* кольцо мешков: дуги с проходами, проход к дороге — слева спереди (к дороге), гирлянды по мешкам */
+      /* 2026-12-11: сплошное кольцо мешков (r 9.5 м) вокруг охраны — Дед Мороз в центре, командиры в 5 м; гирлянды по мешкам */
+      for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2, x = r2(CX + Math.cos(a) * 9.5), z = r2(CZ + Math.sin(a) * 9.5), t = r2(a + Math.PI / 2);
+        obs.push({ t: 'bags', x, z, w: 3.1, d: 0.9, a: t, h: 0 }); if (k % 2 === 0) props.push({ k: 'garland', x, z, a: t, w: 3.1, h: 1.0, sag: 0.25 }); }
       const GAP = Math.atan2(10, -7);   /* направление на въезд в (u, v) */
-      for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, d0 = Math.abs(((a - GAP + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (d0 < 0.3 || k % 7 === 3) continue;
+      for (let k = 0; k < 0; k++) { const a = k / 28 * Math.PI * 2, d0 = Math.abs(((a - GAP + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (d0 < 0.3 || k % 7 === 3) continue;
         const u = Math.cos(a) * R0 * 1.15, v = Math.sin(a) * R0 * 0.95; if (v < -9 && Math.abs(u) < 12) continue;   /* сзади — шатёр и ёлка */
         const P0 = q(u, v), P1 = q(Math.cos(a + 0.01) * R0 * 1.15, Math.sin(a + 0.01) * R0 * 0.95), t = Math.atan2(P1.z - P0.z, P1.x - P0.x);   /* касательная в мире */
         obs.push(B('bags', r2(u), r2(v), 3.4, 0.9, 0, t));
         if (k % 2 === 0) props.push(pr('garland', r2(u), r2(v), t, { w: 3.4, h: 1.0, sag: 0.25 })); }
-      obs.push(B('mgnest', 8, 11, 3.4, 3.4, 1, face(8, 11) + Math.PI));
-      for (const [u, v] of [[-14, 4], [-6, 9], [17, 4], [16, -6], [-17, -6], [5, 13]]) props.push(pr('lantern', u, v, face(u, v)));
+        for (const [u, v] of [[-14, 4], [-6, 9], [17, 4], [16, -6], [-17, -6], [5, 13]]) props.push(pr('lantern', u, v, face(u, v)));
       for (const [u, v, w, a] of [[-8, -18, 12, 0], [8, -19.5, 10, 0.1], [20, -2, 12, 1.4], [-20, -2, 12, -1.4]]) props.push(pr('garland', u, v, aU + a, { w, h: 3.4, sag: 0.7, posts: 1 }));
       /* колючая проволока кругом (проход у дороги), ежи и бетон */
       const RW = 24;
@@ -646,7 +647,7 @@
       for (const [u, v] of [[-30, 26], [22, 36], [36, -30], [-40, -14]]) props.push(pr('deadbush', u, v, 0));
       for (const [u, v] of [[-26, 30], [-34, 36]]) obs.push(B('woodfence', u, v, 6.6, 0.3, 0, aU + 0.6));
       const RT = [[-58, 40], [-48, 32], [-38, 25], [-28, 19], [-19, 14], [-11, 9], [-4, 4], [0, 1]];
-      return { W: 120, H: 84, look: { decid: 0, weather: 'snow' }, softRoads: 2.4, cover: ['bags', 'crates'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1, noRats: 1, noPostCover: 1,
+      return { W: 120, H: 84, look: { decid: 0, weather: 'snow' }, cover: ['bags', 'crates'], dirt: 1, noDeco: 1, noFence: 1, noRouteExt: 1, noRats: 1, noPostCover: 1, noRoad: 1,
         hills: [Object.assign(q(-50, -34), { r: 14, h: 3 }), Object.assign(q(52, 34), { r: 14, h: 3 })], plates: [Object.assign(q(0, 0), { r: 12, h: 0.3 })],
         routes: [RT.map(([u, v]) => p(u, v))],
         plazas: [Object.assign(q(-44, 29), { r: 4 })],
@@ -2793,6 +2794,7 @@
     if (HD && HD.backWall) M.backWall = HD.backWall;
     if (HD && HD.capPts) { M.capPts = HD.capPts; M.capSpawn = HD.capSpawn; }
     if (HD && HD.festC) M.festC = HD.festC;
+    if (HD && HD.noRoad) M.noRoad = 1;   /* 2026-12-11: новогодние арены — дорожка не рисуется */
     if (HD && HD.walk) M.walk = HD.walk;   /* 2026-12-06: где можно ходить (болотная переправа — мостки, насыпи, острова) */   /* Битвы 2.0, «Узел связи»: где стоит узел (ворота) — с картинки */   /* Битвы 2.0, «Три высоты»: точки и места сторон с картинки */
     if (HD && HD.canyon) M.canyon = HD.canyon;   // рельеф-каньон: { pts (мир), hw, h, edge }   // (depth — ширина ровной полосы перед стеной; по умолчанию до края карты)   // стена-задник: перед ней за краем ровно, горы только за ней
     const dRoute = (x, z) => { let b = 1e9; for (const rt of routes) for (let i = 0; i < rt.length; i += 2) { const d = Math.hypot(rt[i].x - x, rt[i].z - z); if (d < b) b = d; } return b; };

@@ -1510,6 +1510,7 @@ function moveAll(b) {
     if ((b.fest === 'santa' || b.fest === 'guard') && f.side === 'E') { const v = b.f.find(x => x.fx === 'vip' && x.alive); if (v) { tgt = v; bd = dist2(v, f); } }   // мародёры идут к Деду Морозу (и к узлу связи в «Охране»)
     if (f.oFoc) { const T = b.f.find(x => x.id === f.oFoc && x.alive); if (T) { tgt = T; bd = dist2(T, f); } else f.oFoc = null; }   /* приказ «фокус» */
     f.tgt = tgt ? tgt.id : null;
+    if (b.fest === 'santa' && f.side === 'A') continue;   /* 2026-12-11: охрана Деда Мороза стоит на месте за кольцом мешков — только разворачивается и стреляет */
     if (f.oHold) continue;   /* приказ «держать позицию» */
     const og = f.go ? goPt(b, f) : null; if (og && og.d <= og.r) continue;   /* Битвы 2.0: приказ игрока «туда» — идёт, стреляя на ходу; дошёл — держит место */
     if (b.hold && f.side === 'A') continue;                                                    // «Море волн»: отряд держит позицию за заграждением
@@ -1665,6 +1666,7 @@ function act(b, f) {
   const all = b.sb ? sbFoes(b, f) : b.f.filter(x => x.alive && x.side !== f.side && !wvWait(b, x)), friends = b.f.filter(x => x.alive && x.side === f.side && (!b.sb || x.sq === f.sq));
   if (!all.length) return !b.sb;   // «Битва сильнейших»: напротив никого — ждёт, ход не тратит
   let foes = all.filter(o => canShoot(b, f, o)); const want = !f.rat && !(f.mon && !f.bab) && f.charge >= f.cd && abLeft(f) && (f.queued || (b.live ? (!f.own || b.autoO[f.own] !== false) : (f.side === 'E' || b.auto)));   // живая битва: умения — по автобою своего хозяина или по его команде; боты — сами   // у крыс и монстров умений нет, у боссов — свои
+  if (b.fest === 'santa' && f.side === 'E') foes = foes.filter(o => o.fx === 'vip');   /* 2026-12-11: мародёры и атаманы бьют только по Деду Морозу */
   if (f.side === 'A' && !f.sym && all.some(o => o.active)) foes = foes.filter(o => o.active);   // пока идёт бой с волной — спящих впереди не будим
   if (!foes.length) {   // медик лечит и на марше
     if (want && f.cls === 'medic' && useAbility(b, f, foes, friends)) { f.charge = 0; f.queued = false; f.abN = (f.abN | 0) + 1; return true; }
@@ -2863,6 +2865,10 @@ function copSides(L) {
 /* снеговик-громила: огромный, медленный, пули почти не берут */
 /* снежные мародёры и атаман — свои модели (Meshy по картинке миссии «Охрана Деда Мороза») */
 function nySnowE(e) { e.look.etype = e.boss ? 'snowataman' : 'snowraider'; if (!e.boss) e.name = 'Снежный мародёр'; return e; }
+/* «Охрана Деда Мороза» (2026-12-11): три волны со всех сторон — 5 мародёров, 6 мародёров, 3 атамана метели */
+const NY_SANTA_W = [5, 6, 3];
+function nySantaE(L) { const cl = ['assault', 'scout', 'heavy', 'assault', 'scout', 'heavy'], E = [];
+  NY_SANTA_W.forEach((n, w) => { for (let i = 0; i < n; i++) { const at = w === 2, e = enemyUnit(at ? 'Атаман метели' : 'Снежный мародёр', at ? (i % 2 ? 'assault' : 'heavy') : cl[(i + w) % 6], L, at ? 0.42 : 0.2 + 0.05 * w, at); nySnowE(e); e.wv = w; E.push(e); } }); return E; }
 function snowmanUnit(L) { const u = monsterUnit('brute', L, 1, { name: 'Снеговик-громила', hp: 13, dmg: 2.2, arm: 0.5, k: 2.2 }); u.look.etype = 'snowman'; u.look.tint = null; u.fx = 'snowman'; u.mv = 0.75; u.boss = true; return u; }
 function festInfo(s, p) {
   const F = FEST[p.id]; if (!F) throw new GameError('Нет такой битвы.');
@@ -2874,10 +2880,9 @@ function festInfo(s, p) {
   const seed = (rnd(s) * 1e9) | 0;
   if (p.id === 'snow') return Object.assign(base, { enemies: [snowmanUnit(L)], map: { region: 7, type: 3, waves: 1, seed, guard: false, fest: 'snow', hand: 'ny_snow', tod: 'evening' }, freeSnow: 1 });
   if (p.id === 'santa') {
-    const santa = enemyUnit('Дед Мороз', 'medic', L, 20); santa.fid = 'santa'; santa.fx = 'vip'; santa.name = 'Дед Мороз'; santa.look.etype = 'santa';
+    const santa = enemyUnit('Дед Мороз', 'medic', L, 30); santa.fid = 'santa'; santa.fx = 'vip'; santa.name = 'Дед Мороз'; santa.look.etype = 'santa';
     helpers.push(santa);
-    const cl = ['assault', 'scout', 'heavy', 'assault'], enemies = [];   // без снайперов: мародёры идут к Деду Морозу
-    for (let w = 0; w < 3; w++) for (let i = 0; i < 3 + (w === 2 ? 1 : 0); i++) { const e = enemyUnit(w === 2 && i === 0 ? 'Атаман метели' : 'Снежный мародёр', cl[(i + w) % 4], L, 0.18 + 0.05 * w, w === 2 && i === 0); nySnowE(e); e.wv = w; enemies.push(e); }
+    const enemies = nySantaE(L);
     return Object.assign(base, { enemies, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'santa', hand: 'ny_santa', tod: 'evening' } });
   }
   // снежная перестрелка: 3 на 3 командиров, урон слабее, попадание может оглушить, здоровья больше
@@ -3040,9 +3045,8 @@ function festSides(L) {
   const seed = L.seed | 0, live = { owners, cons };
   if (L.id === 'snow') return { allies: T[0], enemies: [snowmanUnit(Lv)], seed, map: { region: 7, type: 3, waves: 1, seed, guard: false, fest: 'snow', hand: 'ny_snow', tod: 'evening', live }, free: { ny_snw: 999 } };
   if (L.id === 'santa') {
-    const santa = enemyUnit('Дед Мороз', 'medic', Lv, 20); santa.fid = 'santa'; santa.fx = 'vip'; santa.name = 'Дед Мороз'; santa.look.etype = 'santa'; T[0].push(santa);
-    const cl = ['assault', 'scout', 'heavy', 'assault'], E = [];
-    for (let w = 0; w < 3; w++) for (let i = 0; i < 3 + (w === 2 ? 1 : 0); i++) { const e = enemyUnit(w === 2 && i === 0 ? 'Атаман метели' : 'Снежный мародёр', cl[(i + w) % 4], Lv, 0.18 + 0.05 * w, w === 2 && i === 0); nySnowE(e); e.wv = w; E.push(e); }
+    const santa = enemyUnit('Дед Мороз', 'medic', Lv, 30); santa.fid = 'santa'; santa.fx = 'vip'; santa.name = 'Дед Мороз'; santa.look.etype = 'santa'; T[0].push(santa);
+    const E = nySantaE(Lv);
     return { allies: T[0], enemies: E, seed, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'santa', hand: 'ny_santa', tod: 'evening', live } };
   }
   return { allies: T[0].map(ballUnit), enemies: T[1].map(ballUnit), seed, map: { region: 7, type: 1, waves: 1, seed, guard: false, fest: 'ball', live } };
@@ -3059,7 +3063,9 @@ function festArena(M, nA, nE, kind) {
     M.posts = [{ x: r2(c.x), z: r2(c.z), wave: 0 }];
   } else if (SG) {   // Дед Мороз в центре (последний союзник), командиры — кругом в 5 м; мародёры — тремя волнами всё дальше
     M.spawnA = Array.from({ length: Math.max(6, nA) }, (_, i) => { if (i === nA - 1) return { x: r2(c.x), z: r2(c.z) }; const a = i / Math.max(1, nA - 1) * Math.PI * 2; return { x: r2(c.x + Math.cos(a) * 5), z: r2(c.z + Math.sin(a) * 5) }; });
-    M.posts = Array.from({ length: nE }, (_, i) => { const w = i < 3 ? 0 : i < 7 ? 1 : 2, a = i * 2.39996, d = 20 + w * 9; return { x: r2(c.x + Math.cos(a) * d), z: r2(c.z + Math.sin(a) * d), wave: 0 }; });
+    const NW = kind === 'santa' && nE === NY_SANTA_W.reduce((a, b) => a + b, 0) ? NY_SANTA_W : null;   /* Дед Мороз: каждая волна — по кругу со всех сторон */
+    M.posts = Array.from({ length: nE }, (_, i) => { if (NW) { let w = 0, j = i; while (j >= NW[w]) j -= NW[w++]; const a = j / NW[w] * Math.PI * 2 + w * 0.6, d = 30 + w * 3; return { x: r2(c.x + Math.cos(a) * d), z: r2(c.z + Math.sin(a) * d), wave: 0 }; }
+      const w = i < 3 ? 0 : i < 7 ? 1 : 2, a = i * 2.39996, d = 20 + w * 9; return { x: r2(c.x + Math.cos(a) * d), z: r2(c.z + Math.sin(a) * d), wave: 0 }; });
     if (!HC) for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.5; M.obs.push({ x: r2(c.x + Math.cos(a) * 8), z: r2(c.z + Math.sin(a) * 8), w: 2.4, d: 0.8, a: r2(a + Math.PI / 2), h: 0, t: 'bags', v: 400 + i }); }
     else { const bd = M.bounds; for (const p of M.spawnA.concat(M.posts)) { if (!p) continue; if (bd) { p.x = r2(Math.max(bd.x0 + 14, Math.min(bd.x1 - 14, p.x))); p.z = r2(Math.max(bd.z0 + 10, Math.min(bd.z1 - 10, p.z)));   /* bounds шире видимой карты на 10 и 6 м */ }
       for (let k = 0; k < 3; k++) for (const o of M.obs) { const q = RZMAP.pushOut(o, p.x, p.z, 0.7); if (q) { p.x = r2(q[0]); p.z = r2(q[1]); } } } }   /* ручная карта: места не внутри объектов */

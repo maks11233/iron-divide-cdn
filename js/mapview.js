@@ -4160,7 +4160,7 @@ export function buildWorld(scene, M, opt) {
     }
     return [w, gv, ao, can, near];
   };
-  const dRoad = (x, z) => { let b = 1e9; for (const rt of M.routes || [M.path]) for (let i = 0; i < rt.length; i += 3) { const d = Math.hypot(rt[i].x - x, rt[i].z - z); if (d < b) b = d; } return b; };
+  const dRoad = (x, z) => { let b = 1e9; if (M.noRoad) return b; for (const rt of M.routes || [M.path]) for (let i = 0; i < rt.length; i += 3) { const d = Math.hypot(rt[i].x - x, rt[i].z - z); if (d < b) b = d; } return b; };
   const SR = M.softRoads, srC = C((M.look && M.look.road) || '#7a6448'), srD = srC.clone().multiplyScalar(0.72);
   const SQ = (M.props || []).filter(d => d.k === 'square'), sqC = C('#7c6648'), sqD = C('#5e4c36'), sqS = C('#8e8676');
   const RK = M.river && M.river.kind, bankC = C({ water: '#6b604c', toxic: '#4c4a2c', ice: '#e8eff4' }[RK] || '#6b604c'), wetC = C({ water: '#3e3a30', toxic: '#5a6420', ice: '#b8c8d2' }[RK] || '#3e3a30');
@@ -4188,7 +4188,7 @@ export function buildWorld(scene, M, opt) {
   if (opt.groundTex) opt.groundTex.repeat.set(S / 14, S / 14);
   if (opt.decorate) { opt.decorate('ground', gm, look); opt.decorate('obj', VC, look); }   // фото-текстуры (js/gfx3d.js)
   ground.receiveShadow = true; scene.add(ground);
-  buildRoads(scene, M, H, look, opt.roadTex, opt.decorate);
+  if (!M.noRoad) buildRoads(scene, M, H, look, opt.roadTex, opt.decorate);
   // объекты: высокие — отдельно (могут становиться полупрозрачными), низкие — склеены в одну сетку
   const tall = [], low = new Parts();
   // река: гладь (вода / лёд / кислота) с течением, берега, мосты там, где её пересекает дорога

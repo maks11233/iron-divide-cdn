@@ -643,7 +643,7 @@ function modelOf(f) {
     return { kind: 'hero', src: 'assets/models/ai-hero-' + L.hero, alt: H ? H.src : 'assets/models/soldier', altK: H ? H.k : 1, k: 1, weapon, shield: L.hero === 'pikmi' || L.hero === 'glyba', mug: L.hero === 'penka' }; }   // щит — у кого он на картинке; у Пенки во второй руке бокал пива
   const weapon = L.weapon || CLS_WT[f.cls] || 'rifle';
   if (L.cimg) return { kind: 'cmd', src: 'assets/models/ai-cmd-' + L.cimg, alt: 'assets/models/cmd-' + L.cimg, altK: 1, k: 1, weapon };
-  if (L.etype) return { kind: 'enemy', src: 'assets/models/ai-enemy-' + L.etype, alt: 'assets/models/soldier', altK: f.boss ? 1.2 : 1, k: (L.etype === 'general' ? 1.08 : 1) * (f.boss ? 1.15 : 1), weapon, shield: L.etype === 'shield' };
+  if (L.etype) return { kind: 'enemy', src: 'assets/models/ai-enemy-' + L.etype, alt: 'assets/models/soldier', altK: f.boss ? 1.2 : 1, k: (L.etype === 'general' ? 1.08 : L.etype === 'santa' ? 1.35 : 1) * (f.boss ? 1.15 : 1), weapon, shield: L.etype === 'shield' };
   // наёмник с цветом: своя модель класса (Meshy, tools/ai3d), пока её нет — стилизованный солдат
   if (L.q != null && L.cls) { const fem = (MERC_FEM[L.cls] || []).includes(L.q), fm = L.q >= 3 ? 'scarlet_f' : 'crown_f';   /* красная и фиолетовая — алая модель, зелёная и синяя — синяя */
     return { kind: 'merc', src: fem ? 'assets/models/ai-cmd-' + fm : 'assets/models/ai-merc-' + L.cls, alt: fem ? 'assets/models/cmd-' + fm : 'assets/models/soldier', altK: 1, k: L.cls === 'heavy' ? 1.06 : fem ? 0.97 : 1, weapon, q: L.q, fem,
@@ -917,7 +917,7 @@ function updateUnits(now, dt) {
       if (want !== U.anim) play(U, want);
       if (U.anim === 'walk') {   // темп шагов = реальная скорость / родная скорость анимации (в метрах с учётом масштаба модели)
         const nat = (U.M.walkNat || 0) * s, real = spd / 25;   // m.vx/vy — «пиксели» = м/с × 25
-        U.acts.walk.timeScale = U.acts.walk.getClip().rzSpeed * (nat > 0.05 ? clamp(real / nat, 0.3, 3) : clamp(spd / 55, 0.6, 1.6));
+        U.acts.walk.timeScale = U.acts.walk.getClip().rzSpeed * (nat > 0.05 ? clamp(real / nat, 0.3, U.M.clips.attack ? 9 : 3) :   /* снеговик: медленная «тяжёлая» ходьба (цикл 5,5 с) — ноги ускоряются сильнее, иначе скользит */ clamp(spd / 55, 0.6, 1.6));
       }
       for (const [b, q] of U.rest) b.quaternion.copy(q);
       U.mixer.update(dt);

@@ -3324,7 +3324,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) verC
 const EMO_LIST = '😀 😁 😂 🤣 😊 😉 😍 😘 😎 🤩 🥳 🤔 😏 🙄 😒 😬 😢 😭 😡 🤬 😱 🤯 😴 🤗 🤭 😤 🤡 💀 👻 😈 🤪 🥴 🙃 🤓 🤑 🤠 😝 💩 🙈 🤦 👍 👎 👏 🙏 💪 ✌️ 👌 🤝 👋 🤞 ❤️ 💔 🔥 💥 💣 ⚔️ 🛡️ 🎖️ 🏆 ⭐ 🎯 🚀 💯 🎁 🎉 🍺 ☕ 🎄 ❄️ ⛄'.split(' '), EMO_V = 1;
 const emoCp = e => [...e].map(c => c.codePointAt(0).toString(16)).filter(h => h !== 'fe0f').join('-');
 const EMO_SET = new Set(EMO_LIST.map(emoCp));
-const emoImg = e => `<img class="emo" src="assets/emoji/${emoCp(e)}.webp?v=${EMO_V}" alt="" draggable="false">`;
+const emoImg = e => `<img class="emo" loading="lazy" src="assets/emoji/${emoCp(e)}.webp?v=${EMO_V}" alt="" draggable="false">`;
 const EMO_VAR = EMO_LIST.flatMap(e => [e, e.replace(/\uFE0F/g, '')]).filter((e, i, a) => a.indexOf(e) === i).sort((x, y) => y.length - x.length);
 const emoH = h => { for (const e of EMO_VAR) if (h.includes(e)) h = h.split(e).join(emoImg(e)); return h; };
 const chatTxt = s => emoH(esc(s).replace(/\(стена\)/g, '<span class="emo-wall" title="Бьюсь головой о стену"><i>😣</i><b></b></span>'));

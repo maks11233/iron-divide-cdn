@@ -708,6 +708,8 @@ body.zg3dragging{cursor:grabbing;user-select:none}
 .zg3.gar .zg3mod .qb{top:3px;right:3px;min-width:18px;padding:1px 4px;border-radius:4px;background:var(--qc);color:#111;text-shadow:none;font-size:10px;text-align:center}
 .zg3.gar .zg3mod small{font-size:10px}
 .zg3.gar .zg3vl{grid-template-columns:84px minmax(0,1fr)}.zg3.gar .zg3vl .p{height:54px}
+/* гараж: карточка техники не шире колонки (2026-12-12: обрезался класс, полоска ранга вылезала, была горизонтальная прокрутка) */
+.zg3vls{grid-template-columns:minmax(0,1fr)}.zg3list{overflow-x:hidden}.zg3vl{width:100%;min-width:0;max-width:100%;overflow:hidden;white-space:normal}.zg3vl small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2;white-space:normal;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.zg3vl .lv{max-width:100%;overflow:hidden}
 .zg3vl b .ok{font-style:normal;color:#8fe07a}.zg3vl b .sn{font-style:normal;color:#9ad4ff}
 .zg3.gar .zg3vl .lv{gap:3px}.zg3.gar .zg3vl .lv i{width:auto;flex:1;max-width:22px;height:6px;border-radius:2px}
 .zg3cap.gs .zg3caph b{color:#8fe07a}.zg3box{display:grid;grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:4px;margin-top:6px}

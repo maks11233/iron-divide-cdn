@@ -8465,7 +8465,20 @@ function stepBattle() {
 }
 /* Битвы 2.0: табло «Трёх высот» (очки и чьи высоты: синие — ваши, красные — соперника) и панель приказов во всех новых режимах (этап 4) */
 const ORD_OK = () => !!(battle && battle.live && !battle.live.watch && battle.cb && battle.cb.orders && !battle.done && !(battle.cb.f && battle.cb.f.some(x => x.own != null) && !battle.cb.f.some(x => x.alive && x.own === battle.live.me)));   /* свой боец пал — приказы некому */
+/* 2026-12-11: «Охрана Деда Мороза» — блок сверху: здоровье деда и волны */
+function vipHud(b) { const st = document.getElementById('stage'); if (!st) return; let el = document.getElementById('viphud');
+  const v = b && (b.fest === 'santa' || b.fest === 'guard') && b.f && b.f.find(x => x.fx === 'vip');
+  if (!v) { if (el) el.remove(); return; }
+  if (!el) { st.insertAdjacentHTML('beforeend', '<div id="viphud" role="status" style="position:absolute;top:62px;left:50%;transform:translateX(-50%);z-index:41;width:min(340px,calc(100% - 32px));background:rgba(10,14,20,.88);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px 10px 7px;color:#e8eef5;font:600 13px/1.3 inherit;pointer-events:none"></div>'); el = document.getElementById('viphud'); }
+  const k = Math.max(0, v.hp) / v.maxHp, W = [...new Set(b.f.filter(x => x.side === 'E' && x.wv != null).map(x => x.wv | 0))].sort((p, q) => p - q), FW = typeof FEST_WAVE !== 'undefined' ? FEST_WAVE : 150;
+  const cur = W.filter(w => b.tick >= w * FW).length || 1, nx = W.find(w => b.tick < w * FW), left = nx != null ? Math.ceil((nx * FW - b.tick) / 5) : 0;
+  if (battle && battle.vipW !== cur) { if (battle.vipW && cur > battle.vipW) toast('Волна ' + cur + (cur === W.length && b.fest === 'santa' ? ' — атаманы!' : '!')); battle.vipW = cur; }
+  const col = k > 0.5 ? '#5fd06a' : k > 0.25 ? '#e2b13c' : '#e2563c';
+  const html = '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px"><span>' + esc(v.name) + ' · ' + Math.ceil(Math.max(0, v.hp)) + ' / ' + Math.round(v.maxHp) + '</span><span style="opacity:.85">Волна ' + cur + ' из ' + (W.length || 1) + (nx != null ? ' · следующая через ' + left + ' с' : '') + '</span></div>'
+    + '<div style="height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:' + (k * 100).toFixed(1) + '%;background:' + col + ';transition:width .25s"></div></div>';
+  if (el.innerHTML !== html) el.innerHTML = html; }
 function capHud(b) { const c = b && b.cap, st = document.getElementById('stage'); if (!st) return;
+  vipHud(b);
   if (c) { let el = document.getElementById('caphud');
     if (!el) { st.insertAdjacentHTML('beforeend', '<div id="caphud" class="caphud" role="status" style="position:absolute;top:104px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(10,14,20,.88);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:6px 12px;font:600 13px/1.3 inherit;color:#e8eef5;display:flex;gap:10px;align-items:center;pointer-events:none"></div>'); el = document.getElementById('caphud'); }
     const dot = p => '<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:' + (p.own === 'A' ? '#4aa3ff' : p.own === 'E' ? '#ff5a4a' : '#7d8794') + ';box-shadow:' + (p.by ? '0 0 0 2px ' + (p.by === 'A' ? '#4aa3ff' : '#ff5a4a') : 'none') + '"></i>';

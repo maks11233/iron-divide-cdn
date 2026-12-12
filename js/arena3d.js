@@ -643,7 +643,7 @@ function modelOf(f) {
     return { kind: 'hero', src: 'assets/models/ai-hero-' + L.hero, alt: H ? H.src : 'assets/models/soldier', altK: H ? H.k : 1, k: 1, weapon, shield: L.hero === 'pikmi' || L.hero === 'glyba', mug: L.hero === 'penka' }; }   // щит — у кого он на картинке; у Пенки во второй руке бокал пива
   const weapon = L.weapon || CLS_WT[f.cls] || 'rifle';
   if (L.cimg) return { kind: 'cmd', src: 'assets/models/ai-cmd-' + L.cimg, alt: 'assets/models/cmd-' + L.cimg, altK: 1, k: 1, weapon };
-  if (L.etype) return { kind: 'enemy', src: 'assets/models/ai-enemy-' + L.etype, alt: 'assets/models/soldier', altK: f.boss ? 1.2 : 1, k: (L.etype === 'general' ? 1.08 : L.etype === 'santa' ? 1.35 : 1) * (f.boss ? 1.15 : 1), weapon, shield: L.etype === 'shield' };
+  if (L.etype) return { kind: 'enemy', src: 'assets/models/ai-enemy-' + L.etype, alt: 'assets/models/soldier', altK: f.boss ? 1.2 : 1, k: (L.etype === 'general' ? 1.08 : L.etype === 'santa' ? 2.1 : 1) * (f.boss ? 1.15 : 1), weapon, shield: L.etype === 'shield' };
   // наёмник с цветом: своя модель класса (Meshy, tools/ai3d), пока её нет — стилизованный солдат
   if (L.q != null && L.cls) { const fem = (MERC_FEM[L.cls] || []).includes(L.q), fm = L.q >= 3 ? 'scarlet_f' : 'crown_f';   /* красная и фиолетовая — алая модель, зелёная и синяя — синяя */
     return { kind: 'merc', src: fem ? 'assets/models/ai-cmd-' + fm : 'assets/models/ai-merc-' + L.cls, alt: fem ? 'assets/models/cmd-' + fm : 'assets/models/soldier', altK: 1, k: L.cls === 'heavy' ? 1.06 : fem ? 0.97 : 1, weapon, q: L.q, fem,
@@ -893,6 +893,7 @@ function updateUnits(now, dt) {
     U.root.position.set(x, y + gh, z);
     liftRing(U, x, z, gh);
     U.root.visible = p > 0 || age > -0.5;
+    if (f.wv && typeof FEST_WAVE !== 'undefined' && b.b.tick < f.wv * FEST_WAVE) { U.root.visible = false; for (const o of [U.wpn, U.shield, U.mug]) if (o) o.visible = false; continue; }   /* 2026-12-11: волна ещё не вышла — не видна (стояли за ёлкой и у камня) */
     if (f.dorm && !U.rat) {   // резерв («Битва сильнейших»): ждёт в очереди — не виден вместе с оружием
       U.root.visible = false; for (const o of [U.wpn, U.shield, U.mug]) if (o) o.visible = false; if (U.drones) for (const d of U.drones) d.visible = false; continue; }
     if (U.wpn) U.wpn.visible = true;

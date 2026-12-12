@@ -1487,7 +1487,7 @@ function snowMove(b, f) {
   f.x = Math.round((f.x + dx * sp) * 1000) / 1000; f.z = Math.round((f.z + dz * sp) * 1000) / 1000; f.mv = sp; f.vx = dx * sp; f.vz = dz * sp;
 }
 /* «Узел связи»: волна налётчиков, которая ещё не вышла, — вне боя (её не видно и не достать) */
-const wvWait = (b, o) => b.fest === 'guard' && o.wv && b.tick < o.wv * FEST_WAVE;
+const wvWait = (b, o) => (b.fest === 'guard' || b.fest === 'santa') && o.wv && b.tick < o.wv * FEST_WAVE;
 function moveAll(b) {
   const M = b.map;
   for (const f of b.f) {
@@ -1515,6 +1515,7 @@ function moveAll(b) {
     const og = f.go ? goPt(b, f) : null; if (og && og.d <= og.r) continue;   /* Битвы 2.0: приказ игрока «туда» — идёт, стреляя на ходу; дошёл — держит место */
     if (b.hold && f.side === 'A') continue;                                                    // «Море волн»: отряд держит позицию за заграждением
     let stopR = b.hold ? Math.min(rg * 0.88, 8) : rg * 0.88;
+    if (b.fest === 'santa' && f.side === 'E') stopR = Math.min(stopR, 12.5);   /* 2026-12-11: мародёры не стоят в колючке (кольцо 24 м) — подходят к мешкам (9,5 м) */
     // 2026-11-28: танк с дальним оружием (Глыба — пулемёт 36 м) стоял далеко, а отряд за ним не обгоняет — пистолеты и ПП не доставали. Танк подходит так, чтобы стрелял самый «короткий» боец
     if (isTank(f) && !b.hold) for (const o of b.f) if (o.alive && o !== f && o.side === (f.sym ? f.side : 'A') && !isTank(o) && o.cls !== 'sniper' && (!b.sb || o.sq === f.sq)) stopR = Math.min(stopR, Math.max(3, rangeOf(o) * 0.88 - TANK_BACK - 1));
     if (!og && tgt && bd <= stopR && los(b, f, tgt)) continue;   // в зоне огня — стоит (на штурме волн — подходит вплотную)
@@ -1801,6 +1802,7 @@ function battleTick(b, cmds) {
   if (!b.over && b.tick >= (b.maxT || MAX_TICKS)) {
     b.over = true; b.timeout = true; b.winner = 'E';
     if (b.sb) b.winner = sbTimeWin(b);
+    else if (b.fest === 'santa') b.winner = b.f.some(x => x.fx === 'vip' && x.alive) ? 'A' : 'E';   /* 2026-12-11: Дед Мороз продержался до конца — оборона выиграна */
     else if (b.cap) b.winner = b.cap.sc.A > b.cap.sc.E ? 'A' : b.cap.sc.E > b.cap.sc.A ? 'E' : null;   /* «Захват точки»: время вышло — по очкам, поровну — ничья */
     else if (b.live) {   // живая битва: время вышло — побеждает сторона, у которой осталось больше здоровья (поровну — ничья, без победителя)
       const hp = s => b.f.filter(x => x.side === s && x.alive).reduce((a, x) => a + x.hp / x.maxHp, 0) + (b.rsv ? b.rsv[s].length : 0), a = hp('A'), e = hp('E');   /* резерв «Смены» — целые бойцы */
@@ -2896,9 +2898,11 @@ function copSides(L) {
 /* снежные мародёры и атаман — свои модели (Meshy по картинке миссии «Охрана Деда Мороза») */
 function nySnowE(e) { e.look.etype = e.boss ? 'snowataman' : 'snowraider'; if (!e.boss) e.name = 'Снежный мародёр'; return e; }
 /* «Охрана Деда Мороза» (2026-12-11): три волны со всех сторон — 5 мародёров, 6 мародёров, 3 атамана метели */
-const NY_SANTA_W = [5, 6, 3];
-function nySantaE(L) { const cl = ['assault', 'scout', 'heavy', 'assault', 'scout', 'heavy'], E = [];
-  NY_SANTA_W.forEach((n, w) => { for (let i = 0; i < n; i++) { const at = w === 2, e = enemyUnit(at ? 'Атаман метели' : 'Снежный мародёр', at ? (i % 2 ? 'assault' : 'heavy') : cl[(i + w) % 6], L, at ? 0.42 : 0.2 + 0.05 * w, at); nySnowE(e); e.wv = w; E.push(e); } }); return E; }
+const NY_SANTA_W = [5, 6, 3], NY_SANTA = { k: 1, d: 1 };   /* k — сила врагов (здоровье, урон, броня), d — добавочный урон по деду */
+/* 2026-12-11: сила по уровню — подобрано симуляцией (дед к концу ~40–50% здоровья, оборона выигрывается): ур.10 — 2,3/3,2, ур.30 — 1,8/2,4 */
+const nySantaLv = L => { const f = Math.max(-0.5, Math.min(1.5, (L - 10) / 20)); return { k: 2.3 - 0.5 * f, d: 3.2 - 0.8 * f }; };
+function nySantaE(L) { const LV = nySantaLv(L), cl = ['assault', 'scout', 'heavy', 'assault', 'scout', 'heavy'], E = [];
+  NY_SANTA_W.forEach((n, w) => { for (let i = 0; i < n; i++) { const at = w === 2, e = enemyUnit(at ? 'Атаман метели' : 'Снежный мародёр', at ? (i % 2 ? 'assault' : 'heavy') : cl[(i + w) % 6], L, (at ? 0.42 : 0.2 + 0.05 * w) * NY_SANTA.k * LV.k, at); e.st.dmg = Math.round(e.st.dmg * NY_SANTA.d * LV.d * 100) / 100; nySnowE(e); e.wv = w; E.push(e); } }); return E; }
 function snowmanUnit(L) { const u = monsterUnit('brute', L, 1, { name: 'Снеговик-громила', hp: 13, dmg: 2.2, arm: 0.5, k: 2.2 }); u.look.etype = 'snowman'; u.look.tint = null; u.fx = 'snowman'; u.mv = 0.75; u.boss = true; return u; }
 function festInfo(s, p) {
   const F = FEST[p.id]; if (!F) throw new GameError('Нет такой битвы.');

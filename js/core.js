@@ -2534,7 +2534,7 @@ function addXp(f, n) {
   return f.lvl - was;
 }
 /* ===== Наградные коробки за уровни и «Р-стабилизатор» (2026-12-11, по образцу RiotZone) =====
-   На уровнях LVBOX командир получает «Наградную коробку» этого уровня. Внутри — кредиты, Nexus, расходка (×10, с 15-го ×20),
+   Цепочка (с 2026-12-12): первая коробка (5 ур.) — в «Стартовом ящике» или за уровень, если цепочка не начата; каждую следующую кладёт открытая. Внутри — кредиты, Nexus, расходка (×10, с 15-го ×20),
    красные инъекторы и коробка следующего уровня (её можно открыть, только дойдя до него). Полученные коробки — s.lvbx[N] = 1,
    чтобы коробка из цепочки и коробка за уровень не пришли дважды.
    «Красный инъектор» — баф, который складывается: каждая доза +2% урона и +2% здоровья отряду, до 20 доз; новая доза
@@ -2567,7 +2567,7 @@ function awardLevels(s, from, to) {
     if (s.lvlGot[l]) continue;
     s.lvlGot[l] = 1;
     const r = levelReward(l);
-    if (LVBOX.includes(l) && !(s.lvbx && s.lvbx[l])) { (s.lvbx = s.lvbx || {})[l] = 1; r.items = r.items.concat('lvbox_' + l); }   /* наградная коробка уровня */
+    if (l >= LVBOX[0] && !(s.lvbx && Object.keys(s.lvbx).length)) { (s.lvbx = s.lvbx || {})[LVBOX[0]] = 1; r.items = r.items.concat('lvbox_' + LVBOX[0]); }   /* наградные коробки — цепочкой (2026-12-12, владелец): за уровень только первая, если цепочка не начата; каждую следующую кладёт открытая коробка */
     s.credits += r.c; s.supplies += r.s; s.parts += r.p; r.items.forEach(k => addItem(s, k, true));
     if (r.title) s.title = r.title;
     rewards.push({ lvl: l, c: r.c, s: r.s, p: r.p, items: r.items.slice(), title: r.title, rare: !!r.rare, big: !!r.big, unlocks: unlocksAt(l) });

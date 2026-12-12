@@ -3481,6 +3481,7 @@ function itemIcon0(key, plain) {
   // чертёж красной брони — сама вещь на синей кальке; жетон героя — портрет в монете
   if (d.vipMs && !plain) return `<img class="iart" src="assets/ui/r_vip.webp" alt="" draggable="false">`;
   if (d.supLv && !plain) return `<img class="iart" src="assets/items/sup_${d.supLv}.webp" alt="" draggable="false">`;   // жетон подписчика Boosty   // VIP-пропуск — рисунок
+  if (d.goldSch && !plain) { const k = goldFor('rifle', 99); return `<span class="bpic">${k ? itemIcon(k) : ''}</span>`; }
   if (d.wpnSch && !plain) { const k = wpnFor('rifle', 99); return `<span class="bpic">${k ? itemIcon(k) : ''}</span>`; }
   if (d.redSch && !plain) { const k = redFor(d.redSch, 99, false); return `<span class="bpic">${k ? itemIcon(k) : ''}</span>`; }
   if (!plain && d.tid) return `<img class="iart" src="assets/items/tid27.webp?v=${PM_V}" alt="" draggable="false" loading="lazy">`;   // жетон Iron Divide 2027
@@ -4313,7 +4314,7 @@ function curChips() {
    больше — «+N»; нажатие — список всех. Те же иконки — слева в полоске эффектов боя. */
 const buffsNow = () => Object.values((S && S.buffs) || {}).filter(b => b.until > Date.now() && ITEMS[b.k] && ITEMS[b.k].be).sort((a, c) => a.from - c.from);
 const minLeft = b => Math.max(1, Math.ceil((b.until - Date.now()) / 60000));
-const buffTip = b => { const d = ITEMS[b.k], m = minLeft(b); return `<b>${esc(d.name)}</b><br><small class="muted">${BUFF_FAM[d.fam].name}${d.drug ? '' : ' · весь отряд'}</small><br>${esc(d.btx || buffText(d.be))}.${d.stack ? `<br>Капсул: <b>${b.n || 1}</b> из ${d.stack} — сейчас +${Math.round((b.n || 1) * d.be.m.dmg * 100)}% урона и +${Math.round((b.n || 1) * d.be.m.hp * 100)}% здоровья` : ''}<br>Осталось ${m >= 60 ? Math.floor(m / 60) + ' ч ' + (m % 60) + ' мин' : m + ' мин'}`; };
+const buffTip = b => { const d = ITEMS[b.k], m = minLeft(b); return `<b>${esc(d.name)}</b><br><small class="muted">${BUFF_FAM[d.fam].name}${d.drug ? '' : ' · весь отряд'}</small><br>${esc(d.btx || buffText(d.be))}.${d.stack && d.inc ? `<br>Порций: <b>${b.n || 1}</b> из ${d.stack} — сейчас ${esc(buffText((() => { const t = {}; for (const k in d.be) for (const s in d.be[k]) { (t[k] = t[k] || {})[s] = d.be[k][s] + ((d.inc[k] || {})[s] || 0) * ((b.n || 1) - 1); } return t; })()))}` : d.stack && d.be.m ? `<br>Капсул: <b>${b.n || 1}</b> из ${d.stack} — сейчас +${Math.round((b.n || 1) * d.be.m.dmg * 100)}% урона и +${Math.round((b.n || 1) * d.be.m.hp * 100)}% здоровья` : ''}<br>Осталось ${m >= 60 ? Math.floor(m / 60) + ' ч ' + (m % 60) + ' мин' : m + ' мин'}`; };
 const buffChip = b => `<span class="fxi bf" style="--bc:${BUFF_COL[ITEMS[b.k].ck] || '#9ad0ff'}"${tipAttr(buffTip(b))}><span class="ic">${itemIcon(b.k)}</span>${ITEMS[b.k].stack && b.n > 1 ? `<i class="fxn">×${b.n}</i>` : ''}<b class="fxt">${minLeft(b) >= 60 ? Math.floor(minLeft(b) / 60) + 'ч' : minLeft(b) + 'м'}</b></span>`;
 const HUD_SLOTS = 7;
 function hudTab() {
@@ -6790,7 +6791,7 @@ function storySheet(id) {
     <div class="stnavb">${nav(pv, '‹ Предыдущая')}<span>${open ? `<button class="btn hot sm" data-act="storyGo" data-id="${m.id}">К миссии</button> ` : ''}<button class="btn dim sm" data-act="closeModal">Закрыть</button></span>${nav(nx, 'Следующая ›')}</div></div>`;
 }
 function missionPanel(m0) {
-  const m = missionFor(S, m0);   // пройденная миссия — враги и награды под уровень командира
+  const m = missionFor(S, m0, diffOpen(S, m0, selDiff) ? selDiff : 'normal');   // Сложность 3.0: враги и награды — по уровню командира и сложности
   const lock = missionLock(S, m), un = !lock.length, nHurt = S.squad.filter(id => FI(id).hurt > Date.now()).length, hurt = nHurt > 0;
   const hc = { c: HEAL_COST.c * nHurt, s: HEAL_COST.s * nHurt }, canHeal = S.credits >= hc.c && S.supplies >= hc.s;
   const diff = diffOpen(S, m, selDiff) ? selDiff : 'normal', d = DIFF[diff], n = S.clr[m.id + '|' + diff] || 0, pct = repeatPct(n), units = missionUnits(m, diff), can = un && !hurt && S.energy >= m.cost;
@@ -7652,6 +7653,10 @@ function renderModal0() {
     if (ctx === 'inv' && d.vipMs) btns += `<button class="btn hot full" data-act="useVip" data-key="${d.key}">Активировать VIP<small>${S.vip > Date.now() ? 'прибавится к текущему VIP' : 'начнёт действовать сразу'}</small></button>`;
     if (ctx === 'inv' && d.scheme) { const gk = Object.keys(NY_GEAR).find(g => NY_GEAR[g].key === d.scheme) || 'a', NEED = nyNeed(gk), have = S.inv.filter(i => i.key === d.key).reduce((a, i) => a + i.n, 0);   // схемы праздничного снаряжения (могут лежать в нескольких стопках)
       btns += `<button class="btn ${have >= NEED ? 'hot' : 'dim'} full" data-act="nyCraft" data-key="${gk}" ${have >= NEED ? '' : 'disabled'}>Собрать (${have} из ${NEED})</button>`; }
+    if (ctx === 'inv' && d.goldSch) {   // чертежи золотого оружия (2026-12-12)
+      const have = S.inv.filter(i => i.key === d.key).reduce((a, i) => a + i.n, 0), L = cmdF().lvl, ok = have >= GOLD_NEED;
+      btns += `<p class="muted" style="font-size:12.5px;margin:2px 0 4px">Собрано ${have} из ${GOLD_NEED}. Выберите тип золотого оружия:</p><div class="wpgrid">` + Object.entries(WPN_TYPES).map(([wt, nm]) => { const k = goldFor(wt, L);
+        return `<button class="btn ${ok && k ? 'hot' : 'dim'}" data-act="goldCraft" data-id="${wt}" ${ok && k ? '' : 'disabled'}>${esc(nm)}<small>${k ? esc(ITEMS[k].name) + ' · ур. ' + ITEMS[k].lvl : 'с 50 уровня'}</small></button>`; }).join('') + '</div>'; }
     if (ctx === 'inv' && d.wpnSch) {   // чертежи оружия: выбрать тип — оружие под уровень командира
       const have = S.inv.filter(i => i.key === d.key).reduce((a, i) => a + i.n, 0), L = cmdF().lvl, ok = have >= RED_NEED;
       btns += `<p class="muted" style="font-size:12.5px;margin:2px 0 4px">Собрано ${have} из ${RED_NEED}. Выберите тип оружия:</p><div class="wpgrid">` + Object.entries(WPN_TYPES).map(([wt, nm]) => { const k = wpnFor(wt, L);
@@ -8800,6 +8805,7 @@ const H = {
   claimTach: async d => { const sc = (document.querySelector('.rmain') || {}).scrollTop || 0; const r = await doAct('claimTach', { id: d.id }); if (r && r.tier) { toast(r.medal ? 'Новая медаль: «' + r.medal + '»!' : 'Ступень ' + r.tier + ' — награда получена!', 0, !!r.medal); renderModal(); const m = document.querySelector('.rmain'); if (m) m.scrollTop = sc; } },
   tasksOpen: () => { modal = { type: 'tasks' }; renderModal(); },
   wpnCraft: async d => { const r = await doAct('wpnCraft', { wt: d.id }); if (r && r.name) { modal = null; render(); toast('Собрано: ' + r.name + '!', 0, 1); } },
+  goldCraft: async d => { const r = await doAct('goldCraft', { wt: d.id }); if (r && r.name) { modal = null; render(); toast('Собрано: ' + r.name + '!', 0, 1); } },
   redCraft: async d => { const r = await doAct('redCraft', { slot: d.id, merc: !!d.merc }); if (r && r.name) { modal = null; render(); toast('Собрано: ' + r.name + '!', 0, 1); } },
   sparkSell: async d => { const r = await doAct('sparkSell', Object.assign(d.n ? { n: +d.n } : {}, d.key ? { key: d.key } : {})); if (r) { modal = null; render(); toast('Продано: ' + (r.name || 'искры') + ' ×' + r.n + ': +' + r.flk + ' снежинок.'); } },
   treeSell: async d => { const r = await doAct('treeSell', { key: d.key }); if (r) { render(); toast('Продано ×' + r.n + ': +' + r.flk + ' снежинок.'); } },

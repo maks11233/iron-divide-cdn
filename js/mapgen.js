@@ -29,7 +29,10 @@
   function segDist(ax, az, bx, bz, px, pz) { const dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1; const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / L)); return Math.hypot(ax + dx * t - px, az + dz * t - pz); }
   /* пересекает ли отрезок препятствие, «раздутое» на pad (pad < 0 — ужатое) */
   function hitsSeg(o, ax, az, bx, bz, pad) {
+    { const R = (isRect(o) ? (o.w + o.d) * 0.5 : o.r) + Math.abs(pad) + 0.01;   /* 2026-12-12: быстрая точная отсечка — препятствие вне прямоугольника отрезка (результат тот же) */
+      if (o.x - R > (ax > bx ? ax : bx) || o.x + R < (ax < bx ? ax : bx) || o.z - R > (az > bz ? az : bz) || o.z + R < (az < bz ? az : bz)) return false; }
     if (!isRect(o)) return segDist(ax, az, bx, bz, o.x, o.z) < o.r + pad;
+    if (segDist(ax, az, bx, bz, o.x, o.z) > (o.w + o.d) * 0.5 + Math.abs(pad) + 0.01) return false;
     const [x1, z1] = local(o, ax, az), [x2, z2] = local(o, bx, bz), hw = o.w / 2 + pad, hd = o.d / 2 + pad;
     let t0 = 0, t1 = 1; const dx = x2 - x1, dz = z2 - z1;
     for (const [p, d, lo, hi] of [[x1, dx, -hw, hw], [z1, dz, -hd, hd]]) {
@@ -41,6 +44,7 @@
   /* вытолкнуть точку из препятствия (с запасом pad) */
   function pushOut(o, x, z, pad) {
     if (!isRect(o)) { const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), rr = o.r + pad; if (d >= rr) return null; const k = rr / (d || 1); return [o.x + dx * k, o.z + dz * k]; }
+    { const R = (o.w + o.d) * 0.5 + Math.abs(pad) + 0.01; if (x - o.x > R || o.x - x > R || z - o.z > R || o.z - z > R) return null; }   /* быстрая отсечка (результат тот же) */
     const [lx, lz] = local(o, x, z), hw = o.w / 2 + pad, hd = o.d / 2 + pad;
     if (Math.abs(lx) >= hw || Math.abs(lz) >= hd) return null;
     const px = hw - Math.abs(lx), pz = hd - Math.abs(lz);
@@ -2812,9 +2816,11 @@
     // старт и волны врагов
     for (let i = 0; i < nA; i++) { const [nx, nz] = normal(4 + (i >> 1) * 2), p = P[4 + (i >> 1) * 2], s = (i % 2 ? 1.4 : -1.4); M.spawnA.push({ x: r2(p.x + nx * s), z: r2(p.z + nz * s) }); }
     const order = enemies.map((u, i) => i).sort((a, c) => (enemies[a].boss ? 1 : 0) - (enemies[c].boss ? 1 : 0) || a - c);
-    const nw = Math.max(1, Math.min(spec.waves || 1, enemies.length, plF.length)), sizes = Array(nw).fill(1);
+    /* 2026-12-12: площадки у старта игроков (ближе 18 м) — не для волн: в гл. 9–12 враги появлялись прямо в отряде */
+    const S0 = P[Math.min(P.length - 1, 4)], plW = plF.filter(f => { const p = at(f); return Math.hypot(p.x - S0.x, p.z - S0.z) > 18; }), plU = plW.length ? plW : plF;
+    const nw = Math.max(1, Math.min(spec.waves || 1, enemies.length, plU.length)), sizes = Array(nw).fill(1);
     for (let left = enemies.length - nw, i = nw - 1; left > 0; i = (i - 1 + nw) % nw, left--) sizes[i]++;
-    const wavePl = plF.slice(-nw);   // волны — на последних площадках (последняя — самая большая)
+    const wavePl = plU.slice(-nw);   // волны — на последних площадках (последняя — самая большая)
     let k = 0;
     for (let w = 0; w < nw; w++) {
       const f = wavePl[w], i0 = Math.round(f * (P.length - 1));

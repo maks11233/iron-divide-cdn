@@ -22,6 +22,53 @@ const CFG = {
     { id: 'extreme', name: 'Экстремальная', stat: 2.0, rew: 2.0, xp: 2.0, cnt: 1 }
   ]
 };
+/* ---------- Сложность 3.0 (ТЗ владельца 2026-12-12): ВСЕ параметры сложности — только здесь ----------
+   camp[сложность]: hp/dmg — общая база (разницу между сложностями даёт ch), arm — броня; множители врагов кампании (к силе миссии), rew/xp — награда и опыт, cnt — врагов меньше/больше на 1,
+     scale — доля превышения уровня командира над уровнем миссии, на которую растёт уровень врагов (враг = база + round(max(0, Lк − Lм) × scale)),
+     rng — дальность оружия врагов (доля от дальности оружия; было 0,8 для всех), link — при вступлении группы в бой поднимается и следующая (0/1).
+   band: [до уровня миссии, { сложность: множитель здоровья и урона }] — кривая по диапазонам уровней (подобрана симуляциями tools/diff3).
+   final: финалы глав — множитель к здоровью и урону по сложности; early — смягчение финалов первых глав (глава → множитель).
+   modes: отдельные настройки режимов (не кампании). adapt: false — враги НЕ подстраиваются под силу отряда (было: «Сложная» ×1,1, «Экстрим» ×1,25 силы отряда). */
+const DIFF3 = {
+  on: true,
+  camp: {
+    easy:    { hp: 1,    dmg: 1,   arm: 1,    rew: 0.8, xp: 0.8, cnt: -1, scale: 0,    rng: 0.8, link: 0 },
+    normal:  { hp: 1.25, dmg: 1.2, arm: 1.15, rew: 1,   xp: 1,   cnt: 0,  scale: 0.25, rng: 0.8, link: 0 },
+    hard:    { hp: 1.25, dmg: 1.2, arm: 1.15, rew: 1.5, xp: 1.5, cnt: 0,  scale: 0.5,  rng: 0.8, link: 0 },
+    extreme: { hp: 1.25, dmg: 1.2, arm: 1.15, rew: 2.2, xp: 2,   cnt: 0,  scale: 0.75, rng: 0.8, link: 0 }
+  },
+  band: [[60, { easy: 1, normal: 1, hard: 1, extreme: 1 }]],
+  final: { easy: 1.1, normal: 1.2, hard: 1.3, extreme: 1.4, early: { 1: 0.85, 2: 0.92 } },
+  ch: {
+    1: { r: {easy: 1,normal: 4.4,hard: 4.49,extreme: 4.58}, f: {easy: 1,normal: 5.03,hard: 4.64,extreme: 4.25} },
+    2: { r: {easy: 1,normal: 3.69,hard: 4.73,extreme: 4.82}, f: {easy: 1,normal: 2.51,hard: 3.08,extreme: 3.08} },
+    3: { r: {easy: 1,normal: 1.88,hard: 2.67,extreme: 2.72}, f: {easy: 1,normal: 2.49,hard: 3.39,extreme: 3.26} },
+    4: { r: {easy: 1,normal: 3.53,hard: 4.53,extreme: 4.62}, f: {easy: 1,normal: 2.68,hard: 4,extreme: 3.98} },
+    5: { r: {easy: 1,normal: 5.96,hard: 6.82,extreme: 6.96}, f: {easy: 1,normal: 3.9,hard: 3.92,extreme: 3.91} },
+    6: { r: {easy: 1,normal: 4.4,hard: 5.65,extreme: 5.76}, f: {easy: 1,normal: 5.42,hard: 7.1,extreme: 6.97} },
+    7: { r: {easy: 1,normal: 6.58,hard: 8.17,extreme: 8.5}, f: {easy: 1,normal: 4.53,hard: 6.71,extreme: 6.49} },
+    8: { r: {easy: 1,normal: 8.95,hard: 12.67,extreme: 12.98}, f: {easy: 1,normal: 5.21,hard: 9.03,extreme: 9.04} },
+    9: { r: {easy: 1,normal: 4.99,hard: 6.33,extreme: 6.46}, f: {easy: 1,normal: 5.21,hard: 7.25,extreme: 7.1} },
+    10: { r: {easy: 1,normal: 8.43,hard: 11.18,extreme: 11.54}, f: {easy: 1,normal: 5.31,hard: 7.73,extreme: 7.75} },
+    11: { r: {easy: 1,normal: 8.04,hard: 9.8,extreme: 10}, f: {easy: 1,normal: 5.42,hard: 8.29,extreme: 8.41} },
+    12: { r: {easy: 1,normal: 5.81,hard: 9.6,extreme: 9.79}, f: {easy: 1,normal: 4.39,hard: 7.91,extreme: 8.1} }
+  },   // { глава: { r: { easy, normal, hard, extreme }, f: {...} } } — заполняется подбором (tools/diff3/fit.js)
+  adapt: false,
+  ab: { on: true, soft: 2, slope: 0.35, healMax: 0.8 },   // сила умений: до soft — как было, выше — медленнее (slope); лечение умением — не больше healMax здоровья за раз
+  /* режимы (не кампания): ключ — kind боя, для праздничных fest_<id>; { hp, dmg, arm } — множители врагов (1 — как было). Живые бои с игроками и PvP не трогаются */
+  modes: { daily: { hp: 1, dmg: 1, arm: 1 },   // ежедневные — 100% у игроков, цель 98–99: не трогаем
+    day: { hp: 1, dmg: 1, arm: 1, lv: [[20, 1.9], [40, 3], [60, 4]] },     // «Миссии дня»: было 99%, цель 90–95 (симуляции: ур.15 ×2 → 90%, ур.30 ×3 → 97%)
+    group: { hp: 1, dmg: 1, arm: 1, lv: [[20, 2], [40, 3.5], [60, 4]] },  // групповые миссии: было 100%
+    zone: { hp: 1.2, dmg: 1.2, arm: 1 },                                  // Зона: было 99%, цель 75–90 — осторожный первый шаг, смотреть по живым боям
+    cop: { hp: 1, dmg: 1, arm: 1 }, event: { hp: 1, dmg: 1, arm: 1 },      // операции клана 94% — в цели
+    fest_snow: { hp: 1.5, dmg: 1.5, arm: 1 },                              // «Снеговик»: было 95–100%, ×1,5 → 87–93% (цель 80–90)
+    fest_santa: { hp: 1, dmg: 1, arm: 1 },                                 // «Дед Мороз»: исход пороговый (0 или 100%), без изменений
+    fest_ball: { hp: 1, dmg: 1, arm: 1 } }
+};
+const d3Mode = (kind, id) => DIFF3.on ? DIFF3.modes[kind === 'fest' ? 'fest_' + id : kind] || null : null;
+const d3ModeLv = (MK, L) => { if (!MK || !MK.lv) return 1; for (const [to, k] of MK.lv) if (L <= to) return k; return MK.lv[MK.lv.length - 1][1]; };   // кривая режима по уровню игрока: lv: [[до уровня, множитель здоровья и урона], ...]
+const d3Ab = v => DIFF3.ab.on && v > DIFF3.ab.soft ? DIFF3.ab.soft + (v - DIFF3.ab.soft) * DIFF3.ab.slope : v;   /* Сложность 3.0: мягкий потолок силы умений (лечение медика 195% → не больше 80%) */
+const d3Band = (L, id) => { for (const [to, k] of DIFF3.band) if (L <= to) return k[id] || 1; return 1; };
 const BAT_ITEMS = [];   // все расходники (заполняется списком CONS ниже)
 const PK = ['acc', 'skl', 'spd', 'end', 'luck'];
 const PNAME = { acc: 'Точность', skl: 'Умение', spd: 'Скорость', end: 'Выносливость', luck: 'Удача' };
@@ -338,7 +385,7 @@ const consFor = (fam, L) => { let best = null; for (const k of BAT_ITEMS) { cons
    e: p — очки параметров (меткость, умение, скорость, выносливость, удача); m — доли к боевым статам; a — прибавки; eco — доли к наградам за победу.
    Ячейки: s.buffs[bg] = { k, until, from }. Сила — 5 качеств (как у расходников), новогоднее — одно качество, за снежинки. */
 const BUFF_FAM = { drink: { name: 'Напиток', min: 60 }, energy: { name: 'Энергетик', min: 30 }, bar: { name: 'Батончик', min: 45 }, candy: { name: 'Конфета', min: 30 }, nyb: { name: 'Новогоднее угощение', min: 60 } };
-const BUFF_Q = { pow: [1, 1.5, 2.1, 2.9, 3.8] };
+const BUFF_Q = { pow: [1, 1.5, 2.1, 2.9, 3.8], drink: [20, 30, 40, 50, 60] };   // напитки (2026-12-12, решение владельца): серый +20 к параметру, каждое качество выше — ещё +10
 const BUFFS = [
   // ключ, семья, имя, короткое имя, уровень, цена (кр.; у новогоднего — снежинки), эффект
   ['dr_acc', 'drink', 'Напиток «Ястреб»', 'Ястреб', 1, 80, { p: { acc: 2 } }],
@@ -384,13 +431,15 @@ function buffText(e) {   // «меткость +3, урон +6%» — для о�
 for (const [key, fam, name, sn, lvl, price, e0] of BUFFS) {
   const ny = fam === 'nyb', F = BUFF_FAM[fam];
   for (let q = 0; q < (ny ? 1 : 5); q++) {
-    const k = q ? key + '_q' + q : key, be = ny ? e0 : buffScale(e0, q);
+    const k = q ? key + '_q' + q : key, be = ny ? e0 : fam === 'drink' && e0.p ? { p: Object.fromEntries(Object.keys(e0.p).map(t => [t, BUFF_Q.drink[q]])) } : buffScale(e0, q);
     def(k, name + (ny ? '' : CONS_Q.rom[q]), 'use', ny ? 3 : q, Math.min(LVL_MAX, lvl + CONS_Q.lvl[q]), ny ? price : Math.round(price * CONS_Q.price[q] / 5) * 5, {});
     Object.assign(ITEMS[k], { fam, sn, be, bg: fam, dur: F.min, ck: key, q, buff: 1,
       desc: F.name + ' для всего отряда на ' + F.min + ' мин: ' + buffText(be) + '. Действует во всех боях. Тот же вид другого качества заменяет прежний, такой же — продлевает.' });
     if (ny) Object.assign(ITEMS[k], { ny: 1, cur: 'flk' });
   }
 }
+/* 2026-12-12 (решение владельца): мандарины — повторное применение не продлевает срок, а прибавляет ещё один эффект (до 10 раз) */
+Object.assign(ITEMS.ny_mnd, { stack: 10, noExt: 1, inc: { a: { acc: 1, crit: 1 } }, desc: 'Новогоднее угощение для всего отряда на ' + BUFF_FAM.nyb.min + ' мин: ' + buffText(ITEMS.ny_mnd.be) + '. Каждые следующие мандарины, пока действуют прежние, прибавляют меткость +1 и шанс крита +1% (до 10 порций), срок не продлевают.' });
 /* Препараты опыта (2026-11-30): из Nexus market — в рюкзак, применяются как баф (ячейка 'drug': «Рывок» и «Заморозка» заменяют друг друга,
    тот же — продлевает до 3 ч). Действие — xpDrug (опыт за бои и спецоперации); be пустой — сила отряда не меняется. */
 BUFF_FAM.drug = { name: 'Препарат', min: 60 };
@@ -523,7 +572,9 @@ const giftsOn = (s, now) => Object.entries(s.gbuf || {}).filter(([k, u]) => u > 
 function buffSum(s, now) {
   const o = { p: {}, m: {}, a: {}, eco: {} };
   const add = e => { for (const t in o) for (const k in e[t] || {}) o[t][k] = Math.round(((o[t][k] || 0) + e[t][k]) * 1000) / 1000; };
-  for (const b of buffsOn(s, now)) for (let i = 0; i < Math.max(1, Math.min(ITEMS[b.k].stack || 1, b.n | 0)); i++) add(ITEMS[b.k].be);   // инъектор: столько раз, сколько доз
+  for (const b of buffsOn(s, now)) { const D = ITEMS[b.k], n = Math.max(1, Math.min(D.stack || 1, b.n | 0));
+    if (D.inc) { add(D.be); for (let i = 1; i < n; i++) add(D.inc); }   // мандарины: каждая следующая порция — +1 к каждому эффекту
+    else for (let i = 0; i < n; i++) add(D.be); }   // инъектор: столько раз, сколько доз   // инъектор: столько раз, сколько доз
   for (const g of giftsOn(s, now)) add(GIFTS[g.k].be);   // подарки друзей
   return o;
 }
@@ -870,7 +921,7 @@ function fstats(f, faction) {
   // герой сильнее красного наёмника (×1.2): здоровье ×1.3, броня ×1.2, урон ×1.22 (2026-11-22)
   const pv = CAMP.pvp ? 0.5 : 1, chp = 1 + ((CAMP.hp || 1) - 1) * pv + (CAMP.pvp ? 0 : CAMP.pveHp || 0);   // этап 6: бонусы лагеря в PvP — наполовину, модули — только PvE
   const o = { hp: ((50 + f.lvl * 8 + p.end * 9) * qm + g.hp) * (f.hero ? 1.3 : 1) * chp, dmg: dmg * (f.hero ? 1.22 : 1), acc: 60 + p.acc * 1.6 + g.acc + (CAMP.acc || 0) * pv + (CAMP.pvp ? 0 : CAMP.pveAcc || 0), crit: 2 + p.luck * 0.7 + g.crit + (CAMP.crit || 0) * pv, critMul: 1.5 + p.skl * 0.02,
-    eva: p.spd * 0.6 + g.eva, armor: g.armor * (f.hero ? 1.2 : 1), pierce: g.pierce, abPow: 1 + p.skl * 0.03, spd: 6 + rate * 3 + p.spd * 0.35 };
+    eva: p.spd * 0.6 + g.eva, armor: g.armor * (f.hero ? 1.2 : 1), pierce: g.pierce, abPow: d3Ab(1 + p.skl * 0.03), spd: 6 + rate * 3 + p.spd * 0.35 };
   mercMods(f, o);   // цвет, специализация и черты наёмника
   return fin(o);
 }
@@ -1019,6 +1070,7 @@ const MISSION_MON = {
 const CTRL_BOSS = ['Комендант моста', 'Офицер режима', 'Полковник Штайн', 'Начальник цитадели', 'Капитан стражи', 'Адмирал режима',
   'Командир егерей', 'Полковник Штайн', 'Начальник «Омеги»', 'Двойник Корвина', 'Префект столицы', 'Генерал Корвин'];
 /* ---------- campaign: 12 stages x (5 missions + 1 control mission) ---------- */
+if (DIFF3.on) for (const d of CFG.diffs) { const c = DIFF3.camp[d.id]; if (c) Object.assign(d, { rew: c.rew, xp: c.xp, cnt: c.cnt }); }   /* Сложность 3.0 */
 const DIFFS = CFG.diffs, DIFF = Object.fromEntries(DIFFS.map(d => [d.id, d]));
 const bandMul = l => { for (const [m, k] of CFG.xp.bands) if (l <= m) return k; return CFG.xp.bands[CFG.xp.bands.length - 1][1]; };
 const lvlC = L => Math.round(CFG.mission.c * Math.pow(L, CFG.mission.cExp));
@@ -1086,13 +1138,18 @@ const STAGE_INFO = [];
 const MISSION_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
 function missionUnits(m, diffId) {
   const d = DIFF[diffId || 'normal'] || DIFF.normal;
-  let en = m.enemies.map(e => E(e.name, e.cls, e.lvl, e.mult * d.stat, e.boss, e.et));
+  const D3 = DIFF3.on ? DIFF3.camp[d.id] : null, ds = D3 ? 1 : d.stat;   /* Сложность 3.0: множители сложности — после сборки врага (здоровье, урон, броня — раздельно) */
+  let en = m.enemies.map(e => E(e.name, e.cls, e.lvl, e.mult * ds, e.boss, e.et));
   if (d.cnt < 0 && en.length >= 3) en = en.filter((_, i) => i !== en.length - 1);
-  if (d.cnt > 0 && en.length < 4) { const x = m.enemies[Math.min(1, m.enemies.length - 1)]; en = en.concat([E(x.name, x.cls, m.lvl, m.enemies[0].mult * d.stat, false, x.et)]); }
+  if (d.cnt > 0 && en.length < 4 + (D3 ? 2 : 0)) { const x = m.enemies[Math.min(1, m.enemies.length - 1)]; en = en.concat([E(x.name, x.cls, m.lvl, m.enemies[0].mult * ds, false, x.et)]); }
   // начало кампании мягче: у новичка ещё нет дальнобойного оружия, отряду приходится подходить под огнём
   // (2026-11-14, просьба игрока: начальные уровни ещё легче) — урон и здоровье врагов первых этапов
   const soft = m.lvl <= 5 ? 0.55 : m.lvl <= 10 ? 0.7 : m.lvl <= 15 ? 0.88 : 1, softHp = m.lvl <= 5 ? 0.8 : m.lvl <= 10 ? 0.88 : m.lvl <= 15 ? 0.95 : 1;
-  return en.map(e => { const u = e.et ? monsterUnit(e.et, e.lvl, e.mult) : enemyUnit(e.name, e.cls, e.lvl, e.mult, e.boss); if (soft < 1) u.st.dmg *= soft; if (softHp < 1) { u.st.hp = Math.round(u.st.hp * softHp); if (u.st.power) u.st.power = Math.round(u.st.power * (soft + softHp) / 2); } return u; });
+  const CK = D3 && DIFF3.ch[m.stage] && DIFF3.ch[m.stage][m.ctrl ? 'f' : 'r'];   /* Сложность 3.0: подобранный по симуляциям множитель главы (обычные миссии r / финал f) — вместо общих band и final */
+  const fk = CK ? 1 : D3 && m.ctrl ? (DIFF3.final[d.id] || 1) * (DIFF3.final.early[m.stage] || 1) : 1, bk = CK ? (CK[d.id] || 1) : D3 ? d3Band(m.lvl, d.id) : 1;
+  return en.map(e => { const u = e.et ? monsterUnit(e.et, e.lvl, e.mult) : enemyUnit(e.name, e.cls, e.lvl, e.mult, e.boss);
+    if (D3) { u.st = fin(Object.assign({}, u.st, { hp: u.st.hp * D3.hp * bk * fk, dmg: u.st.dmg * D3.dmg * bk * fk, armor: u.st.armor * D3.arm })); if (D3.rng !== E_RANGE && !u.mon && !e.et) u.reach = Math.round((WRANGE[(u.look && u.look.weapon) || 'rifle'] || 30) * (D3.rng - E_RANGE) * 10) / 10; }
+    if (soft < 1) u.st.dmg *= soft; if (softHp < 1) { u.st.hp = Math.round(u.st.hp * softHp); if (u.st.power) u.st.power = Math.round(u.st.power * (soft + softHp) / 2); } return u; });
 }
 /* подстройка сложности (решение игрока 2026-11-14): ПРОЙДЕННАЯ миссия кампании идёт на уровне не ниже «командир − gap»;
    первое прохождение — по сюжету, с родным уровнем. Враги, награды (кредиты, припасы, опыт) и уровень добычи растут вместе с уровнем */
@@ -1108,7 +1165,8 @@ function missionAt(m, L) {
     c: Math.round(m.c * lvlC(L) / lvlC(L0)), s: Math.round(m.s * lvlS(L) / lvlS(L0)), xp: Math.round(m.xp * xpNeed(L) / xpNeed(L0)),
     drop: Object.assign({}, m.drop, { tier: Math.max(m.drop.tier, Math.min(5, Math.floor(L / 7))) }) });
 }
-const missionFor = (s, m) => missionAt(m, missionLvlFor(s, m));
+const d3Lvl = (s, m, diff) => { const c = DIFF3.camp[diff || 'normal'] || DIFF3.camp.normal, L = ((s.fighters[0] || {}).lvl || 1); return Math.min(LVL_MAX, m.lvl + Math.round(Math.max(0, L - m.lvl) * c.scale)); };   /* Сложность 3.0, п. 4.4 */
+const missionFor = (s, m, diff) => missionAt(m, DIFF3.on ? d3Lvl(s, m, diff) : missionLvlFor(s, m));
 const recPower = (m, diffId) => Math.round(missionUnits(m, diffId).reduce((a, u) => a + u.st.power, 0) * 0.75);
 const diffOpen = (s, m, diffId) => diffId === 'easy' || diffId === 'normal' || (diffId === 'hard' && (s.clr[m.id + '|normal'] || 0) > 0) || (diffId === 'extreme' && (s.clr[m.id + '|hard'] || 0) > 0);
 // why a mission cannot be started: list of human-readable reasons (empty = open)
@@ -1243,7 +1301,7 @@ function mkFighter(u, side, i) {
     eva: s.eva, armor: s.armor, pierce: s.pierce, abPow: s.abPow, spd: s.spd, cd: CLASSES[u.cls].cd, meter: 20 + ((i * 37 + (side === 'E' ? 11 : 0)) % 40),
     charge: 1, queued: false, shield: 0, stimUntil: 0, ammoUntil: 0, stunUntil: 0, alive: true, look: u.look || {}, boss: !!u.boss, rat: !!u.rat,
     ap: 0, dr: 0, sup: 0, focus: 0, reg: 0, mvk: u.mv || 1, bf: {}, burn: null, ...(u.mon ? { mon: true } : {}), ...(u.bab ? { bab: u.bab } : {}),
-    ...(u.hpf != null ? { hp: Math.max(1, Math.round(s.hp * u.hpf)) } : {}), ...(u.fx ? { fx: u.fx } : {}), ...(u.wv ? { wv: u.wv } : {}), ...(u.own ? { own: u.own, bot: u.bot ? 1 : undefined } : {}) };   // own — хозяин бойца в живой битве (p0, p1…)   // wv — номер волны праздничной битвы (выходит позже)   // fx — роль в праздничной битве (snowman, vip, ball)   // «Море волн»: здоровье переходит из прошлой волны
+    ...(u.hpf != null ? { hp: Math.max(1, Math.round(s.hp * u.hpf)) } : {}), ...(u.fx ? { fx: u.fx } : {}), ...(u.wv ? { wv: u.wv } : {}), ...(u.reach ? { reach: u.reach } : {}), ...(u.own ? { own: u.own, bot: u.bot ? 1 : undefined } : {}) };   // own — хозяин бойца в живой битве (p0, p1…)   // wv — номер волны праздничной битвы (выходит позже)   // fx — роль в праздничной битве (snowman, vip, ball)   // «Море волн»: здоровье переходит из прошлой волны
   if (u.tb) {   // боевые черты наёмника
     f.tr = u.tb; f.dr = Math.min(0.4, u.tb.dr || 0); f.reg = u.tb.reg || 0;
     if (u.tb.first) f.meter = Math.min(99, f.meter + u.tb.first);
@@ -1368,7 +1426,7 @@ function battleInit(allies, enemies, seed, cons, gdmg, spec) {
     f.push(r);
   }
   const b = { tick: 0, r: seed | 0, f, ev: [], over: false, winner: null, auto: false, timeout: false, map, nests, maxT: spec.sb ? SB.maxT : MAX_TICKS + Math.round(map.len * 6), hold: !!spec.surge || spec.fest === 'snow', fest: spec.fest || null, aggro: null,
-    cons: Object.assign(Object.fromEntries(BAT_ITEMS.map(k => [k, 0])), cons || {}), used: Object.fromEntries(BAT_ITEMS.map(k => [k, 0])), gdmg: gdmg || 30, cdu: {} };   // cdu — перезарядка расходников по видам
+    cons: Object.assign(Object.fromEntries(BAT_ITEMS.map(k => [k, 0])), cons || {}), used: Object.fromEntries(BAT_ITEMS.map(k => [k, 0])), gdmg: gdmg || 30, cdu: {}, ...(spec.link ? { link: 1 } : {}) };   // cdu — перезарядка расходников по видам
   /* живая битва (2026-11-22): у каждого игрока (хозяина бойцов) — свои расходники, перезарядка и автобой; команды приходят с полем o */
   if (spec.live) { b.live = true; b.autoO = {}; b.consO = {}; b.usedO = {}; b.cduO = {};
     for (const o of spec.live.owners) { b.autoO[o] = true; b.consO[o] = Object.assign(Object.fromEntries(BAT_ITEMS.map(k => [k, 0])), (spec.live.cons || {})[o] || {}); b.usedO[o] = Object.fromEntries(BAT_ITEMS.map(k => [k, 0])); b.cduO[o] = {}; } }
@@ -1430,7 +1488,7 @@ function gateDown(b) {
   for (const x of b.f) { x.route = null; if (x.side === 'E' && x.alive && !x.dorm) x.active = true; }
   b.ev.push({ t: b.tick, k: 'gate' });
 }
-function alertWave(b, w) { for (const x of b.f) if (x.side === 'E' && x.wave === w) x.active = true; }
+function alertWave(b, w) { for (const x of b.f) if (x.side === 'E' && (x.wave === w || (b.link && w >= 0 && x.wave === w + 1))) x.active = true; }   /* Сложность 3.0: link — следующая группа врагов вступает вместе */
 /* поиск пути: сетка 1 м, клетки внутри препятствий (с запасом 0.6 м) закрыты, A* с 8 соседями; маршрут сглаживается */
 function navGrid(M) {
   if (M.grid) return M.grid;
@@ -1619,7 +1677,7 @@ function useAbility(b, f, foes, friends) {
     const hurt = friends.filter(x => x.hp < x.maxHp);
     if (!hurt.length) return false;
     const t = hurt.reduce((m, x) => (x.hp / x.maxHp < m.hp / m.maxHp ? x : m), hurt[0]);
-    const v = Math.min(t.maxHp - t.hp, Math.round(t.maxHp * (f.look && f.look.hero === 'kap' ? 0.55 : 0.4) * f.abPow * supDecay(f, t, 'hlN')));   // Капельница лечит сильнее; повторное лечение той же цели слабее
+    const v = Math.min(t.maxHp - t.hp, Math.round(t.maxHp * Math.min(DIFF3.ab.on ? DIFF3.ab.healMax : 9, (f.look && f.look.hero === 'kap' ? 0.55 : 0.4) * f.abPow) * supDecay(f, t, 'hlN')));   // Капельница лечит сильнее; повторное лечение той же цели слабее
     t.hp += v;
     b.ev.push({ t: b.tick, k: 'ab', s: f.id, n: name });
     b.ev.push({ t: b.tick, k: 'heal', s: f.id, d: t.id, v });
@@ -1990,6 +2048,12 @@ const RED_KEYS = Object.values(RED_SCH);
 const WPN_SCH = 'sch_wp', WPN_TYPES = { rifle: 'Штурмовая винтовка', smg: 'Пистолет-пулемёт', sniper: 'Снайперская винтовка', lmg: 'Пулемёт', rpg: 'Гранатомёт', pistol: 'Пистолет' };
 def(WPN_SCH, 'Чертёж оружия', 'use', 4, 1, 0, {});
 Object.assign(ITEMS[WPN_SCH], { noShop: 1, wpnSch: 1, desc: 'Соберите ' + RED_NEED + ' чертежей — получите оружие выбранного типа под ваш уровень (лучшее доступное, до красной редкости). Чертежи — в Зоне.' });
+/* 2026-12-12: золотое оружие убрано из кампании — вместо него чертежи золотого оружия (GOLD_NEED штук → золотой ствол выбранного типа под уровень) */
+const GOLD_SCH = 'sch_gw', GOLD_NEED = 40;
+def(GOLD_SCH, 'Чертёж золотого оружия', 'use', 5, 1, 0, {});
+Object.assign(ITEMS[GOLD_SCH], { noShop: 1, goldSch: 1, desc: 'Соберите ' + GOLD_NEED + ' чертежей — получите золотое оружие выбранного типа под ваш уровень (с 50 уровня). Чертежи — в кампании, с 5-й главы.' });
+const isGoldW = d => d && d.slot === 'weapon' && d.tier >= 5 && !d.ny && !/^ny/.test(d.key) && !d.merc;
+function goldFor(wt, L) { let b = null; for (const d of Object.values(ITEMS)) if (isGoldW(d) && !d.noShop && d.wt === wt && d.lvl <= L && (!b || d.lvl > b.lvl)) b = d; return b ? b.key : null; }
 function wpnFor(wt, L) { let b = null; for (const d of Object.values(ITEMS)) if (d.slot === 'weapon' && d.wt === wt && !d.merc && !d.noShop && !d.ny && !/^ny/.test(d.key) && d.tier <= 4 && d.lvl <= L && (!b || d.lvl > b.lvl || (d.lvl === b.lvl && d.tier > b.tier))) b = d; return b ? b.key : null; }
 /* броня наёмников по картинкам игрока (папка «броня для наемников», 2026-11-22): у каждой ступени — свой комплект */
 const MA_SET = [[3, 'rug', 'Суровый'], [11, 'des', 'Пустынный'], [20, 'tac', 'Тактический'], [32, 'nrg', 'Энергетический'], [40, 'fut', 'Футуристический'], [99, 'exo', 'Экзокостюм']];
@@ -2546,6 +2610,11 @@ function stage6Migrate(s) {
   }
 }
 function uniqueFor(m) {
+  const u = uniqueFor0(m); u.items = u.items.map(k => isGoldW(ITEMS[k]) ? (wpnFor(ITEMS[k].wt, m.lvl + 3) || k) : k);
+  if (m.stage >= 5) for (let i = 0; i < (m.ctrl ? 6 : m.j === 5 ? 3 : 1); i++) u.items.push(GOLD_SCH);
+  return u;
+}
+function uniqueFor0(m) {
   const u = { p: 0, items: [] };
   if (m.ctrl) { u.p = 6 + 2 * m.stage; const g = bestGear(GEAR_ROT[(m.stage + 1) % 7], m.lvl + 3, 0); if (g) u.items.push(g); u.items.push('airstrike'); u.items.push(m.stage >= 11 ? 'vip_1d' : 'vip_1h'); }   // финал главы — VIP на 1 час, только две последние главы — на 1 день (2026-11-27: было 1ч/1д/3д)
   else if (m.j === 5) { u.p = 3 + m.stage; const g = bestGear(GEAR_ROT[(m.stage + 3) % 7], m.lvl + 1, 1); if (g) u.items.push(g); }   // 2026-11-27: VIP за особые миссии убран
@@ -2563,7 +2632,7 @@ function consFree(s, now, remove) {
   return true;
 }
 function dropFor(s, d) {
-  const pool = Object.keys(ITEMS).filter(k => ITEMS[k].slot !== 'use' && !ITEMS[k].noShop && ITEMS[k].tier <= d.tier && ITEMS[k].tier >= Math.max(0, d.tier - 1));
+  const pool = Object.keys(ITEMS).filter(k => ITEMS[k].slot !== 'use' && !ITEMS[k].noShop && !(d.noGold && isGoldW(ITEMS[k])) && ITEMS[k].tier <= d.tier && ITEMS[k].tier >= Math.max(0, d.tier - 1));
   const L = s.fighters && s.fighters[0] ? s.fighters[0].lvl : 1, near = pool.filter(k => ITEMS[k].lvl <= L + 2 && ITEMS[k].lvl >= L - 10);   // по уровню командира, если есть что
   // нет вещей под уровень (редкость выше, чем бывает на этом уровне) — ближайшие по уровню снизу/сверху, а не любые: иначе игроку 21 ур. падало золото 60 ур. (исправлено 2026-11-24)
   let P = near; if (!P.length) { const lo = pool.filter(k => ITEMS[k].lvl <= L + 2); if (!lo.length && d.tier > 1) return dropFor(s, Object.assign({}, d, { tier: d.tier - 1 }));   /* такой редкости на этом уровне нет — редкостью ниже */ P = lo.length ? lo : pool; }
@@ -3079,7 +3148,7 @@ function festSides(L) {
   const seed = L.seed | 0, live = { owners, cons };
   if (L.id === 'snow') return { allies: T[0], enemies: [snowmanUnit(Lv)], seed, map: { region: 7, type: 3, waves: 1, seed, guard: false, fest: 'snow', hand: 'ny_snow', tod: 'evening', live }, free: { ny_snw: 999 } };
   if (L.id === 'santa') {
-    const santa = enemyUnit('Дед Мороз', 'medic', Lv, 30); santa.fid = 'santa'; santa.fx = 'vip'; santa.name = 'Дед Мороз'; santa.look.etype = 'santa'; T[0].push(santa);
+    const santa = enemyUnit('Дед Мороз', 'medic', Lv, 30 * ((DIFF3.on && DIFF3.modes.fest_santa && DIFF3.modes.fest_santa.vip) || 1));   /* Сложность 3.0: vip — запас здоровья Деда Мороза */ santa.fid = 'santa'; santa.fx = 'vip'; santa.name = 'Дед Мороз'; santa.look.etype = 'santa'; T[0].push(santa);
     const E = nySantaE(Lv);
     return { allies: T[0], enemies: E, seed, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'santa', hand: 'ny_santa', tod: 'evening', live } };
   }
@@ -3980,6 +4049,15 @@ const Game = {
         take(sk, HZ_NEED.sch); take(tk, HZ_NEED.tok); addItem(s, k, true); pushLog(s, now, 'Собрано: ' + ITEMS[k].name + '.');
         return { key: k, name: ITEMS[k].name };
       }
+      case 'goldCraft': {   // золотое оружие из чертежей: p.wt — тип
+        const wt = String(p.wt || ''); if (!WPN_TYPES[wt]) throw new GameError('Нет такого типа оружия.');
+        const key = goldFor(wt, cmd.lvl); if (!key) throw new GameError('Золотое оружие — с 50 уровня командира.');
+        const have = s.inv.filter(x => x.key === GOLD_SCH).reduce((a, x) => a + x.n, 0); if (have < GOLD_NEED) throw new GameError('Нужно ' + GOLD_NEED + ' чертежей, есть ' + have + '.');
+        if (invUsed(s) >= invCap(s) && have > GOLD_NEED) throw new GameError('Рюкзак полон.');
+        let left = GOLD_NEED; for (let i = s.inv.length - 1; i >= 0 && left > 0; i--) if (s.inv[i].key === GOLD_SCH) { const t = Math.min(left, s.inv[i].n); s.inv[i].n -= t; left -= t; if (s.inv[i].n <= 0) s.inv.splice(i, 1); }
+        addItem(s, key, true); pushLog(s, now, 'Собрано из чертежей: ' + ITEMS[key].name + '.');
+        return { key, name: ITEMS[key].name };
+      }
       case 'wpnCraft': {   // оружие из чертежей: p.wt — тип оружия
         const wt = String(p.wt || ''); if (!WPN_TYPES[wt]) throw new GameError('Нет такого типа оружия.');
         const key = wpnFor(wt, cmd.lvl); if (!key) throw new GameError(WPN_TYPES[wt] + ' — пока нет под ваш уровень.');
@@ -4098,7 +4176,7 @@ const Game = {
         s.buffs = s.buffs || {}; for (const g in s.buffs) if (s.buffs[g].until <= now) delete s.buffs[g];
         let gone = null; for (const g in s.buffs) if (g !== d.bg && ITEMS[s.buffs[g].k] && ITEMS[s.buffs[g].k].fam === d.fam) { gone = ITEMS[s.buffs[g].k].name; delete s.buffs[g]; }   // 2026-11-29: один баф каждого вида — старые ячейки «вид:эффект» снимаются
         const old = s.buffs[d.bg], ms = d.dur * 60000;
-        if (d.stack && old && old.k === d.key) { old.n = Math.min(d.stack, (old.n || 1) + 1); old.until = now + ms; }   /* инъектор: дозы складываются, срок обновляется */
+        if (d.stack && old && old.k === d.key) { old.n = Math.min(d.stack, (old.n || 1) + 1); if (!d.noExt) old.until = now + ms; }   /* мандарины (noExt): +1 к силе, срок не меняется */   /* инъектор: дозы складываются, срок обновляется */
         else if (old && old.k === d.key) old.until = Math.min(now + 3 * ms, old.until + ms);   // тот же предмет — продлевает
         else s.buffs[d.bg] = Object.assign({ k: d.key, until: now + ms, from: now }, d.stack ? { n: 1 } : {});
         const it = s.inv[x]; if (it.n > 1) it.n--; else s.inv.splice(x, 1); s.st.box = (s.st.box || 0) + 1;
@@ -4301,7 +4379,7 @@ const Game = {
           const lock = missionLock(s, m);
           if (lock.length) throw new GameError(lock[0] + '.');
           if (!diffOpen(s, m, diff)) throw new GameError('Сложность откроется после прохождения предыдущей.');
-          const ms = missionFor(s, m);   // пройденная — на уровне командира
+          const ms = missionFor(s, m, diff);   // Сложность 3.0: уровень врагов — по превышению уровня командира и сложности
           info = { title: m.name, cost: m.cost, enemies: missionUnits(ms, diff), reward: { c: ms.c, s: ms.s, xp: ms.xp }, first: false, drop: ms.drop, gain: 0, diff, mlvl: ms.lvl };
         } else if (p.kind === 'daily' || p.kind === 'event' || p.kind === 'day') {
           const m = (p.kind === 'daily' ? dailyMissions(s, now) : p.kind === 'day' ? dayMissions(s, now) : eventMissions(s)).find(x => x.id === p.id);
@@ -4384,7 +4462,10 @@ const Game = {
         }
         /* этап 6: «Сложно» и «Экстрим» — если отряд намного сильнее врагов миссии, враги крепчают (здоровье и урон ×k, k ≤ ADAPT.max);
            слабее порога — без изменений. Процент побед не задаётся: сила врагов зависит только от силы отряда, а не от исхода боёв */
-        if (p.kind === 'mission' && ADAPT[info.diff]) { const my = fs.reduce((a, f) => a + fstats(f, s.faction).power, 0), ep = info.enemies.reduce((a, u) => a + ((u.st && u.st.power) || 0), 0);
+        { const MK = !p.__live && info.enemies ? d3Mode(p.kind, p.id) : null;   /* Сложность 3.0: своя настройка режима */
+          const LK = d3ModeLv(MK, s.fighters[0].lvl);
+          if (MK && (MK.hp !== 1 || MK.dmg !== 1 || MK.arm !== 1 || LK !== 1)) info.enemies = info.enemies.map(u => Object.assign({}, u, { st: fin(Object.assign({}, u.st, { hp: u.st.hp * MK.hp * LK, dmg: u.st.dmg * MK.dmg * LK, armor: u.st.armor * MK.arm })) })); }
+        if (p.kind === 'mission' && ADAPT[info.diff] && !(DIFF3.on && !DIFF3.adapt)) { const my = fs.reduce((a, f) => a + fstats(f, s.faction).power, 0), ep = info.enemies.reduce((a, u) => a + ((u.st && u.st.power) || 0), 0);
           const k = ep > 0 ? Math.min(ADAPT.max, Math.max(1, ADAPT[info.diff] * my / ep)) : 1;
           if (k > 1.001) { info.enemies = info.enemies.map(u => { const o = Object.assign({}, u, { st: Object.assign({}, u.st) }); o.st.hp = Math.round(o.st.hp * k); o.st.dmg *= k; if (o.st.power) o.st.power = Math.round(o.st.power * k); return o; }); info.adapt = Math.round(k * 100) / 100; } }
         if (fs.some(f => f.hurt > now)) throw new GameError('В отряде есть раненые. Вылечите их или замените.');
@@ -4405,6 +4486,7 @@ const Game = {
         if (p.kind === 'zone') { const H = s.zone.hp; allies.forEach(u => { if (H[u.fid] != null) u.hpf = H[u.fid]; }); if (info.cons) Object.assign(cons, info.cons); }
         const gdmg = 30 + 9 * Math.max(...fs.map(f => f.lvl));
         const seed = (rnd(s) * 4294967296) | 0; let map = info.map || mapSpec(p.kind, p.kind === 'mission' ? MISSION_BY_ID[p.id] : null);
+        if (p.kind === 'mission' && DIFF3.on && (DIFF3.camp[info.diff] || {}).link) map = Object.assign({}, map, { link: 1 });   /* Сложность 3.0: группы врагов вступают в бой вместе */
         if (!PVK && CAMP.rev > 0) map = Object.assign({}, map, { rev: Math.round(CAMP.rev * 1000) / 1000 });   // реанимация — только против компьютера
         s.active = { kind: p.kind, id: p.id, diff: info.diff || null, mlvl: info.mlvl || null, title: info.title, allies, enemies: info.enemies, seed, cons, gdmg, map, reward: info.reward, first: info.first, drop: info.drop, gain: info.gain, scene: info.scene, t: now, ou: Array.isArray(info.ou) && info.ou.length ? info.ou.slice(0, 5) : undefined, wave: info.wave || null, eco: Object.keys(BS.eco).length ? BS.eco : null, free: info.freeSnow ? { ny_snw: 999 } : null, fest: info.fest || null, raid: info.raid || null };   // eco — бафы к наградам, как были на старте боя
         return { scene: info.scene, title: info.title, kind: p.kind, id: p.id, allies, enemies: info.enemies, seed, cons, gdmg, map, wave: info.wave || null };
@@ -4530,12 +4612,13 @@ const Game = {
             }
             const dropTier = n === 0 ? m.drop.tier : Math.min(2, m.drop.tier), dch = m.drop.ch * (n === 0 ? 1 : pct);
             if (rnd(s) < Math.min(1, dch + cmd.p.luck * 0.005)) {
-              const key2 = dropFor(s, { tier: dropTier });
+              const key2 = dropFor(s, { tier: dropTier, noGold: 1 });
               if (key2) { if (invUsed(s) >= invCap(s) && !(ITEMS[key2].slot === 'use' && s.inv.some(x => x.key === key2))) rw.dropUnc = 1; addItem(s, key2, true); rw.drop = key2; }   // этап 3: рюкзак полон — добыча в «неполученные награды» (js/storage.js), не продаётся
             }
             { const ch = +m.id.slice(1, m.id.indexOf('m')), hid = Object.keys(HERO_CH).find(x => HERO_CH[x] === ch);   // жетоны героя главы
               const nt = !hid ? 0 : n === 0 && /m6$/.test(m.id) ? 3 : pct > 0 && rnd(s) < (n === 0 ? 0.6 : 0.3) ? 1 : 0;
               for (let q = 0; q < nt; q++) addItem(s, 'tok_' + hid, true); if (nt) rw.items = (rw.items || []).concat(Array(nt).fill('tok_' + hid)); }
+            if (m.stage >= 5 && pct > 0 && n > 0 && rnd(s) < 0.2) { addItem(s, GOLD_SCH, true); rw.items = (rw.items || []).concat(GOLD_SCH); }   // чертёж золотого оружия за повтор
             if (VIP_DROP > 0 && pct > 0 && rnd(s) < (n === 0 ? VIP_DROP : VIP_DROP / 2)) { addItem(s, 'vip_1h', true); rw.items = (rw.items || []).concat('vip_1h'); }   // редкий VIP-пропуск за победу в кампании
             if (pct > 0 && NY_SCALE.on && rnd(s) < 0.06) { const tk = toyRoll(rnd(s)); addItem(s, tk, true); rw.items = (rw.items || []).concat(tk); }   // в сезон — изредка ёлочная игрушка
           } else {

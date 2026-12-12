@@ -7073,7 +7073,7 @@ function newsMd(t) {   // простая разметка новостей са�
 function newsModal() {
   const n = NewsV.list && NewsV.list.find(x => x.id === modal.id), d = n ? new Date(n.at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const body = n ? `${n.img && /^img\/[A-Za-z0-9_\/.-]+$/.test(n.img) ? `<img class="nwcov" src="site/${esc(n.img)}" alt="" onerror="this.remove()">` : ''}<div class="nwbody">${newsMd(n.text)}</div>`
-    : `<p class="muted">${NewsV.busy || !NewsV.list ? 'Загрузка…' : NewsV.err || 'Новость не найдена.'}</p>`;
+    : `<p class="muted">${NewsV.err && !NewsV.busy ? NewsV.err : NewsV.busy || !NewsV.list ? 'Загрузка…' : 'Новость не найдена.'}</p>`;
   return `<div class="sheet wide nwsheet" role="dialog" aria-label="Новость"><div class="nwhead"><div><small>${n ? 'Новости · ' + esc(d) : 'Новости'}</small><h3>${n ? esc(n.title) : ''}</h3></div><button class="btn dim sm" data-act="closeModal" aria-label="Закрыть">✕</button></div>
     ${body}<div class="list" style="margin-top:6px"><button class="btn dim full" data-act="closeModal">Закрыть</button></div></div>`;
 }

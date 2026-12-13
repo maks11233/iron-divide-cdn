@@ -2041,7 +2041,8 @@ for (const d of Object.values(ITEMS)) if (isArmor(d) && !d.noShop) { d.price0 = 
    (для командира или для наёмника). Чертежи: Зона (ценные контейнеры), колесо Nexus — по 1–5 шт. Не выпадает и не продаётся. */
 const RED_NEED = 25, RED_SCH = { head: 'sch_rh', body: 'sch_rb', legs: 'sch_rl', feet: 'sch_rf', vest: 'sch_rv' }, RED_PART = { head: 'шлема', body: 'бронежилета', legs: 'штанов', feet: 'ботинок', vest: 'разгрузки' };
 for (const d of Object.values(ITEMS)) if (isArmor(d) && d.tier === 4 && !/^ny/.test(d.key)) { d.noShop = true; d.red = true; }
-for (const [sl, k] of Object.entries(RED_SCH)) { def(k, 'Чертёж красного ' + RED_PART[sl], 'use', 4, 1, 0, {});
+const RED_ADJ = { head: 'красного', body: 'красного', legs: 'красных', feet: 'красных', vest: 'красной' };   // 2026-12-13: «Чертёж красных штанов», а не «красного штанов»
+for (const [sl, k] of Object.entries(RED_SCH)) { def(k, 'Чертёж ' + RED_ADJ[sl] + ' ' + RED_PART[sl], 'use', 4, 1, 0, {});
   Object.assign(ITEMS[k], { noShop: 1, redSch: sl, desc: 'Соберите ' + RED_NEED + ' чертежей — получите красную вещь (' + RED_PART[sl] + ') под ваш уровень: для командира или для наёмника. Чертежи — в Зоне и на колесе Nexus.' }); }
 const RED_KEYS = Object.values(RED_SCH);
 /* чертежи оружия (2026-11-24): RED_NEED штук → оружие выбранного типа под уровень командира (лучшее до красной редкости, без золота). Только из Зоны. */
@@ -4110,7 +4111,8 @@ const Game = {
       }
       case 'redCraft': {   // красная броня из чертежей: p.slot, p.merc — для наёмника
         const sl = String(p.slot || ''), k = RED_SCH[sl]; if (!k) throw new GameError('Нет такого чертежа.');
-        const merc = !!p.merc, key = redFor(sl, cmd.lvl, merc);
+        const merc = !!p.merc; let key = redFor(sl, cmd.lvl, merc);
+        if (p.key) { const d = ITEMS[p.key]; if (!d || !d.red || d.slot !== sl || !!d.merc !== merc) throw new GameError('Эту вещь из этих чертежей не собрать.'); if (d.lvl > cmd.lvl) throw new GameError(d.name + ' — с ' + d.lvl + ' уровня командира.'); key = p.key; }   // 2026-12-13: игрок выбирает вещь сам
         if (!key) { const m = redMinLvl(sl, merc); throw new GameError(m ? 'Красная вещь этой части ' + (merc ? 'для наёмника' : '') + ' — с ' + m + ' уровня командира.' : 'Для наёмников такой части нет.'); }
         const have = s.inv.filter(x => x.key === k).reduce((a, x) => a + x.n, 0); if (have < RED_NEED) throw new GameError('Нужно ' + RED_NEED + ' чертежей, есть ' + have + '.');
         if (invUsed(s) >= invCap(s) && have > RED_NEED) throw new GameError('Рюкзак полон.');

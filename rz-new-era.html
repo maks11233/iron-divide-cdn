@@ -7666,8 +7666,14 @@ function renderModal0() {
         return `<button class="btn ${ok && k ? 'hot' : 'dim'}" data-act="wpnCraft" data-id="${wt}" ${ok && k ? '' : 'disabled'}>${esc(nm)}<small>${k ? esc(ITEMS[k].name) + ' · ур. ' + ITEMS[k].lvl : 'нет под ваш уровень'}</small></button>`; }).join('') + '</div>'; }
     if (ctx === 'inv' && d.redSch) {   // чертежи красной брони: собрать вещь для командира или для наёмника
       const have = S.inv.filter(i => i.key === d.key).reduce((a, i) => a + i.n, 0), L = cmdF().lvl, ok = have >= RED_NEED;
-      for (const merc of [false, true]) { const k = redFor(d.redSch, L, merc), m = redMinLvl(d.redSch, merc); if (!m) continue;
-        btns += `<button class="btn ${ok && k ? 'hot' : 'dim'} full" data-act="redCraft" data-id="${d.redSch}" data-merc="${merc ? 1 : ''}" ${ok && k ? '' : 'disabled'}>Собрать ${merc ? 'для наёмника' : 'для командира'} (${have} из ${RED_NEED})<small>${k ? esc(ITEMS[k].name) + ' · ур. ' + ITEMS[k].lvl : 'с ' + m + ' уровня командира'}</small></button>`; } }
+      /* 2026-12-13 (отзыв игрока): видно характеристики каждой вещи и можно выбрать, какую собрать */
+      const stT = x => [['armor', 'броня', 0], ['hp', 'здоровье', 0], ['eva', 'уклонение', 1, '%'], ['acc', 'меткость', 1, '%'], ['crit', 'крит', 1, '%'], ['dmg', 'урон', 1]].filter(([k]) => x.st && x.st[k]).map(([k, n, f, u]) => n + ' +' + (f ? (+x.st[k]).toFixed(1) : Math.round(x.st[k])) + (u || '')).join(' · ');
+      btns += `<p class="muted" style="font-size:12.5px;margin:4px 0 6px">Собрано <b>${have}</b> из ${RED_NEED}. Выберите вещь — на одну сборку уходит ${RED_NEED} чертежей. <b>Для командира</b> — надевает только командир, <b>для наёмника</b> — только наёмники (любые).</p>`;
+      for (const merc of [false, true]) { const all = Object.values(ITEMS).filter(x => x.red && x.slot === d.redSch && !!x.merc === merc).sort((a, b) => b.lvl - a.lvl); if (!all.length) continue;
+        const open = all.filter(x => x.lvl <= L), next = all.filter(x => x.lvl > L).pop();
+        btns += `<p style="font-size:13px;margin:8px 0 4px"><b>${merc ? 'Для наёмника' : 'Для командира'}</b></p>`;
+        for (const x of open) btns += `<button class="btn ${ok ? 'hot' : 'dim'} full" data-act="redCraft" data-id="${d.redSch}" data-merc="${merc ? 1 : ''}" data-key="${x.key}" ${ok ? '' : 'disabled'}>${esc(x.name.replace(/ · ур\. \d+$/, ''))} · ур. ${x.lvl}<small>${stT(x)}</small></button>`;
+        if (next) btns += `<button class="btn dim full" disabled>${esc(next.name.replace(/ · ур\. \d+$/, ''))} · ур. ${next.lvl}<small>с ${next.lvl} уровня командира · ${stT(next)}</small></button>`; } }
     if (ctx === 'eq') btns += `<button class="btn dim full" data-act="sell" data-eq="1" data-uid="${it.uid}">Продать с бойца<small>${rwH({ c: sellPrice(it, S.b.trade) })}</small></button>`;
     if (ctx === 'inv' && d.spark) {   // искры праздника продаются за снежинки
       const have = S.inv.filter(i => i.key === d.key).reduce((a, i) => a + i.n, 0);
@@ -8811,7 +8817,7 @@ const H = {
   tasksOpen: () => { modal = { type: 'tasks' }; renderModal(); },
   wpnCraft: async d => { const r = await doAct('wpnCraft', { wt: d.id }); if (r && r.name) { modal = null; render(); toast('Собрано: ' + r.name + '!', 0, 1); } },
   goldCraft: async d => { const r = await doAct('goldCraft', { wt: d.id }); if (r && r.name) { modal = null; render(); toast('Собрано: ' + r.name + '!', 0, 1); } },
-  redCraft: async d => { const r = await doAct('redCraft', { slot: d.id, merc: !!d.merc }); if (r && r.name) { modal = null; render(); toast('Собрано: ' + r.name + '!', 0, 1); } },
+  redCraft: async d => { const r = await doAct('redCraft', Object.assign({ slot: d.id, merc: !!d.merc }, d.key ? { key: d.key } : {})); if (r && r.name) { modal = null; render(); toast('Собрано: ' + r.name + '!', 0, 1); } },
   sparkSell: async d => { const r = await doAct('sparkSell', Object.assign(d.n ? { n: +d.n } : {}, d.key ? { key: d.key } : {})); if (r) { modal = null; render(); toast('Продано: ' + (r.name || 'искры') + ' ×' + r.n + ': +' + r.flk + ' снежинок.'); } },
   treeSell: async d => { const r = await doAct('treeSell', { key: d.key }); if (r) { render(); toast('Продано ×' + r.n + ': +' + r.flk + ' снежинок.'); } },
   treeGift: async () => { const r = await doAct('treeGift', {}); if (r) { render(); showBox({ name: 'Подарок под ёлкой', got: r.items || [], flk: r.flk }); } },

@@ -3232,11 +3232,12 @@ function capTick(b) {
   });
   if (b.tick % CAP.every === 0) for (const p of C.pts) if (p.own) C.sc[p.own]++;
 }
-/* снеговик: союзники-ИИ кидают снежки, чтобы отвлечь его от того, к кому он идёт (или изредка — просто по кулдауну) */
+/* снеговик: союзники-ИИ кидают снежки, чтобы отвлечь его от того, к кому он идёт (или изредка — просто по кулдауну).
+   2026-12-13 (владелец): боты гарнизона в живой комнате (без own) тоже кидают — иначе без 5 настоящих игроков не пройти */
 function festTick(b) {
   if (b.fest !== 'snow') return;
   const boss = b.f.find(x => x.fx === 'snowman' && x.alive); if (!boss) return;
-  const tg = b.f.find(x => x.id === b.aggro && x.alive), throwers = b.f.filter(x => x.side === 'A' && x.alive && (x.fid !== null && String(x.fid).startsWith('help') || (b.live ? !!(x.own && b.autoO[x.own] !== false) : (b.auto && x.id === 'A0'))));
+  const tg = b.f.find(x => x.id === b.aggro && x.alive), throwers = b.f.filter(x => x.side === 'A' && x.alive && (x.fid !== null && String(x.fid).startsWith('help') || (b.live && !x.own) || (b.live ? !!(x.own && b.autoO[x.own] !== false) : (b.auto && x.id === 'A0'))));
   for (const f of throwers) {
     if (b.tick < (f.thrNext || 40 + Number(f.id.slice(1)) * 23)) continue;
     const danger = tg && tg !== f && dist2(boss, tg) < 10;

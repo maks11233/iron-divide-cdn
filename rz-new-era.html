@@ -8341,6 +8341,8 @@ function updateFx() {
    Игроку стороны E бой показывается «зеркально»: его бойцы — A, чужие — E (Live.view), поэтому экран боя не меняется. */
 const Live = {
   D: 3,
+  /* 2026-12-13: запас ходов вперёд под задержку сервера (туннель ~0,6–0,9 с): D=3 (0,6 с) не хватало — бой вставал на каждом ответе. Ход = 200 мс, запас = 1,5 × задержка + 2, от 3 до 20 */
+  dOf(L) { return Math.max(Live.D, Math.min(20, Math.ceil((L.rtt || 0) * 1.5 / 200) + 2)); },
   flip: id => (typeof id === 'string' && /^[AE]\d+$/.test(id) ? (id[0] === 'A' ? 'E' : 'A') + id.slice(1) : id),
   view(cb, flip, me) {
     const fl = flip ? Live.flip : x => x, F = flip ? cb.f.map(f => new Proxy(f, { get: (t, k) => k === 'id' ? fl(t.id) : k === 'side' ? (t.side === 'A' ? 'E' : 'A') : t[k], set: (t, k, v) => { t[k] = v; return true; } })) : cb.f;
@@ -8357,14 +8359,14 @@ const Live = {
     setTimeout(() => { for (const s of ['#speedBtn', '#retBtn']) { const e = $(s); if (e) e.hidden = true; } }, 0); },   // в живой битве скорость общая, отступать нельзя
   // свои новые команды экрана (battle.cmds) → в живой журнал: ход не раньше «текущий + D» и позже уже отправленного горизонта
   take() { const L = battle.live, cb = battle.cb; if (L.watch) { L.taken = battle.cmds.length; return; }
-    for (; L.taken < battle.cmds.length; L.taken++) { const c = battle.cmds[L.taken], t = Math.max(cb.tick + Live.D, L.sentUp + 1), o = { t, o: L.me };
+    for (; L.taken < battle.cmds.length; L.taken++) { const c = battle.cmds[L.taken], t = Math.max(cb.tick + Live.dOf(L), L.sentUp + 1), o = { t, o: L.me };
       if (c.auto !== undefined) o.auto = !!c.auto; else if (c.use) o.use = c.use; else if (c.go !== undefined) o.go = c.go; else if (c.hold !== undefined) o.hold = c.hold; else if (c.cover) o.cover = true; else if (c.focus !== undefined) o.focus = c.focus && L.flip ? Live.flip(c.focus) : c.focus; else if (c.id) o.id = L.flip ? Live.flip(c.id) : c.id; else continue;
       L.mine.push(o); } },
   async sync() {
     const L = battle && battle.live; if (!L || L.busy || L.lost) return; Live.take();
-    const cb = battle.cb, upto = Math.max(cb.tick + Live.D, ...L.mine.slice(L.sent).map(c => c.t)), send = L.mine.slice(L.sent);
-    L.busy = true;
-    try { const r = await Online.authed('POST', L.sb ? 'api/sb' : 'api/live', L.sb ? { act: 'sync', id: L.sb, upto, cmds: send.map(({ o, ...c }) => c), since: L.n, chat: L.chatN || 0 } : { room: L.room, upto, cmds: send.map(({ o, ...c }) => c), since: L.n, chat: L.chatN || 0 }); if (battle && battle.live === L) { L.sent += send.length; L.sentUp = Math.max(L.sentUp, upto); Live.got(r); } }
+    const cb = battle.cb, upto = Math.max(cb.tick + Live.dOf(L), ...L.mine.slice(L.sent).map(c => c.t)), send = L.mine.slice(L.sent);
+    L.busy = true; const t0 = performance.now();
+    try { const r = await Online.authed('POST', L.sb ? 'api/sb' : 'api/live', L.sb ? { act: 'sync', id: L.sb, upto, cmds: send.map(({ o, ...c }) => c), since: L.n, chat: L.chatN || 0 } : { room: L.room, upto, cmds: send.map(({ o, ...c }) => c), since: L.n, chat: L.chatN || 0 }); if (battle && battle.live === L) { const dt = performance.now() - t0; L.rtt = L.rtt ? L.rtt * 0.7 + dt * 0.3 : dt; L.sent += send.length; L.sentUp = Math.max(L.sentUp, upto); Live.got(r); } }
     catch (e) { if (e.code === 'gone' && battle && battle.live === L) { L.lost = true; toast(e.message, true); } }
     finally { L.busy = false; }
   },

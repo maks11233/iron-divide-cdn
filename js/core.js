@@ -2171,7 +2171,7 @@ const MEDAL_ITEMS = {
   md_event: ['Медаль победителя конкурса', 'Победителю конкурса или события', { inc: 0.01, sell: 0.005 }],
   md_friend: ['Знак «Друг проекта»', 'За поддержку проекта', { disc: 0.01, prod: 0.005 }],
   md_ny: ['Медаль «Новый год 2027»', 'Участнику новогоднего праздника 2027', { heal: 0.01, reg: 0.005 }],
-  md_spatch: ['Нашивка «Позывной»', 'Подписчику Iron Divide на Boosty — за поддержку проекта', { xp: 0.01, inc: 0.01 }]   // 2026-12-13: обещанная на Boosty нашивка (sptGive)
+  md_spatch: ['Нашивка «Позывной»', 'Подписчику Iron Divide на Boosty — за поддержку проекта', { xp: 0.05, inc: 0.05 }]   // +5% (владелец 2026-12-13)   // 2026-12-13: обещанная на Boosty нашивка (sptGive)
 };
 for (const [k, [nm, why, bf]] of Object.entries(MEDAL_ITEMS)) { def(k, nm, 'use', 5, 1, 0, {}); Object.assign(ITEMS[k], { medalOf: k, noShop: 1, bf, why, desc: why + '. Откройте в рюкзаке — медаль навсегда появится на стенде в профиле и даст бонус.' }); }
 Object.assign(ITEMS.md_spatch, { noSell: 1, noAuc: 1 });

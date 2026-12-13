@@ -3486,6 +3486,7 @@ function itemIcon0(key, plain) {
   if (d.goldSch && !plain) { const k = goldFor('rifle', 99); return `<span class="bpic">${k ? itemIcon(k) : ''}</span>`; }
   if (d.wpnSch && !plain) { const k = wpnFor('rifle', 99); return `<span class="bpic">${k ? itemIcon(k) : ''}</span>`; }
   if (d.redSch && !plain) { const k = redFor(d.redSch, 99, false); return `<span class="bpic">${k ? itemIcon(k) : ''}</span>`; }
+  if (!plain && d.spt) return `<img class="iart" src="assets/items/spatch.webp?v=${PM_V}" alt="" draggable="false" loading="lazy">`;   // нашивка «Позывной» (Boosty)
   if (!plain && d.tid) return `<img class="iart" src="assets/items/tid27.webp?v=${PM_V}" alt="" draggable="false" loading="lazy">`;   // жетон Iron Divide 2027
   if (!plain && key === 'box_mkit') return `<img class="iart" src="assets/items/box_mkit.webp?v=${PM_V}" alt="" draggable="false" loading="lazy">`;
   if (!plain && d.box && /^box_hz_/.test(key)) { const h = key.slice(7), fc = typeof HERO_IMG !== 'undefined' && HERO_IMG[h] ? `<span class="hzface"><img src="${HERO_IMG[h].face}" alt=""></span>` : ''; return `<span class="hzbox"><img class="iart" src="assets/items/box_hz.webp?v=${PM_V}" alt="" draggable="false" loading="lazy">${fc}</span>`; }
@@ -8816,7 +8817,7 @@ const H = {
   wardPick: d => { const c = S.fighters[0], cur = c.ward || { bg: 'cit', skin: 'base' }; wardSel = d.reset ? null : Object.assign({}, wardSel || cur, d.bg ? { bg: d.bg } : {}, d.sk ? { skin: d.sk } : {}); renderModal(); },
   wardSave: async () => { if (!wardSel) return; const r = await doAct('wardSet', wardSel); if (r && r.bg) { wardSel = null; renderModal(); render(); toast('Гардероб сохранён.', 0, 1); } },
   useMedal: async d => { const r = await doAct('useMedal', { key: d.key }); if (r && r.name) { modal = null; renderModal(); render(); toast('Медаль «' + r.name + '» — на стенде в профиле! Бонус: ' + medalBfText(r.bf), 0, 1); } },
-  useSup: async d => { const r = await doAct('useSup', { key: d.key }); if (r && r.name) { modal = null; renderModal(); render(); toast('Спасибо за поддержку! Подписка «' + SUP[r.lv] + '» до ' + new Date(r.until).toLocaleDateString('ru-RU') + '.', 0, 1); } },
+  useSup: async d => { const r = await doAct('useSup', { key: d.key }); if (r && r.name) { modal = null; renderModal(); render(); toast('Спасибо за поддержку! Подписка «' + SUP[r.lv] + '» до ' + new Date(r.until).toLocaleDateString('ru-RU') + '.' + (r.spt ? ' В рюкзаке — нашивка «Позывной» для слота «Жетон».' : ''), 0, 1); } },
   useVip: async d => { const r = await doAct('useVip', { key: d.key }); if (r && r.name) { modal = null; renderModal(); render(); const h = Math.round((r.until - Date.now()) / 3600000); toast('VIP активирован: осталось ' + (h >= 48 ? Math.round(h / 24) + ' дн.' : h + ' ч.')); } },
   useBuff: async d => { const r = await doAct('useBuff', { key: d.key }); if (r && r.name) { modal = null; renderModal(); toast(r.n ? r.name + ': капсул ' + r.n + ' — отряд +' + r.n * 2 + '% урона и здоровья, срок обновлён (60 мин).' : r.ext ? r.name + ': срок продлён до ' + Math.ceil((r.until - Date.now()) / 60000) + ' мин.' : r.replaced ? r.name + ' вместо «' + r.replaced + '».' : 'Отряд под бафом: ' + r.name + '.'); } },
   prOpen: () => { curOpen = false; modal = { type: 'pr' }; renderModal(); renderHud(); },

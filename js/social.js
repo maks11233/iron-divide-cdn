@@ -187,6 +187,7 @@ function socialHandle(s, action, p, now) {
       const why = socialBusy(s); if (why) throw new GameError(why);
       const i = s.inv.findIndex(x => x.uid === p.uid); if (i < 0) throw new GameError('Предмета нет в рюкзаке.');
       const it = s.inv[i], d = ITEMS[it.key], n = d.slot === 'use' ? Math.max(1, Math.min(it.n, p.n | 0 || it.n)) : 1;
+      if (d.noAuc) throw new GameError(d.name + ' — именной предмет, на аукцион не выставляется.');
       if (d.slot === 'use' && n < it.n) it.n -= n; else s.inv.splice(i, 1);
       return { key: it.key, plus: it.plus || 0, n, name: d.name, tier: d.tier, lvl: d.lvl || 0, cat: aucCat(it.key) };
     }

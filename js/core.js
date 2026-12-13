@@ -522,6 +522,23 @@ const supUntil = (s, now) => { const l = supLv(s, now); return l ? s.sup.u[l] : 
 const SUP_TXT = { 1: 'нашивка «Поддерживает проект» у ника в чате и профиле', 2: 'нашивка и облик командира «Легенда Раскола» в гардеробе', 3: 'нашивка и облик «Легенда Раскола» в гардеробе', 4: 'нашивка, облик «Легенда Раскола», фон «Зал Легенд» и огненная рамка ника' };
 for (const lv of [1, 2, 3, 4]) { const k = 'sup_' + lv; def(k, 'Жетон подписчика «' + SUP[lv] + '»', 'use', lv, 1, 0, {});
   Object.assign(ITEMS[k], { supLv: lv, noShop: 1, desc: 'Награда подписчикам Iron Divide на Boosty. Активируйте из рюкзака: на 30 дней — ' + SUP_TXT[lv] + '. Повторный жетон прибавляет 30 дней.' }); }
+/* 2026-12-13 (владелец): нашивка «Позывной» — обещанная на Boosty нашивка как предмет слота «Жетон». Выдаётся с первым жетоном подписчика
+   любого уровня (useSup), если её ещё нет. 4 ступени по уровню командира (1/20/40/60) — ступень растёт сама (sptSync); надевает только командир;
+   подписка кончилась — нашивка снимается в рюкзак и не надевается до продления. Не продаётся, не выставляется на аукцион. */
+const SPT = [[1, { crit: 3, acc: 2, hp: 30, armor: 3 }], [20, { crit: 6, acc: 5, hp: 150, armor: 15 }], [40, { crit: 8, acc: 7, hp: 310, armor: 31 }], [60, { crit: 12, acc: 10, hp: 520, armor: 52 }]];
+SPT.forEach(([L, st], i) => { const k = 'spt' + (i + 1); def(k, 'Нашивка «Позывной»' + (i ? ' · ' + ['', 'II', 'III', 'IV'][i] : ''), 'tag', 3, L, 0, st);
+  Object.assign(ITEMS[k], { noShop: 1, noSell: 1, noAuc: 1, img: 'spatch', spt: i + 1, desc: 'Нашивка подписчика Iron Divide на Boosty. Работает, пока действует подписка любого уровня. Сама растёт с уровнем командира: ступень ' + (i + 1) + ' из 4' + (i < 3 ? ', следующая — с ' + SPT[i + 1][0] + ' уровня.' : ' — максимальная.') }); });
+const sptKey = L => { let k = 'spt1'; SPT.forEach(([l], i) => { if (L >= l) k = 'spt' + (i + 1); }); return k; };
+/* нашивка: ступень по уровню командира, снять без подписки; true — если что-то поменялось */
+function sptSync(s, now) {
+  const cmd = s.fighters[0], want = sptKey(cmd.lvl), on = supLv(s, now) > 0; let ch = false;
+  if (on && !s.sptG) { s.sptG = 1; if (!hasSpt(s)) { addItem(s, want, true); pushLog(s, now, 'Нашивка «Позывной» для слота «Жетон» — в рюкзаке. Спасибо за поддержку!'); } ch = true; }   // подписчики до 13.12 — получают при первом действии
+  for (const it of s.inv) if (ITEMS[it.key] && ITEMS[it.key].spt && it.key !== want) { it.key = want; ch = true; }
+  for (const f of s.fighters) { const e = f.eq && f.eq.tag; if (!e || !ITEMS[e.key] || !ITEMS[e.key].spt) continue;
+    if (!on || f !== cmd) { f.eq.tag = null; s.inv.push({ uid: e.uid, key: want, plus: 0, n: 1 }); ch = true; } else if (e.key !== want) { e.key = want; ch = true; } }
+  return ch;
+}
+const hasSpt = s => s.inv.concat(s.unc || []).some(i => ITEMS[i.key] && ITEMS[i.key].spt) || s.fighters.some(f => f.eq && f.eq.tag && ITEMS[f.eq.tag.key] && ITEMS[f.eq.tag.key].spt);
 const bestQ = (key, L) => { let k = key; for (let q = 1; q < 5; q++) if (ITEMS[key + '_q' + q] && ITEMS[key + '_q' + q].lvl <= L) k = key + '_q' + q; return k; };
 function boxContents(s, id, pick) {
   const L = Math.max(1, s.fighters[0].lvl);
@@ -3536,6 +3553,7 @@ const Game = {
     if (cmd.ward) { const l = supLv(s, now); if ((WARD.bg[cmd.ward.bg] || {}).sup > l) cmd.ward.bg = 'cit'; if ((WARD.skin[cmd.ward.skin] || {}).sup > l) cmd.ward.skin = 'base'; }   // подписка кончилась — гардероб по умолчанию
     if (s.zg && s.zg.vc && typeof ZGV !== 'undefined' && (!s.zone || s.zone.state === 'done')) { const v = (s.zg.veh || []).find(x => x.id === s.zg.vc), V = v && ZGV[v.k];   // и техника подписчика не выезжает
       if (V && V.sup > supLv(s, now)) { const o = s.zg.veh.find(x => !(ZGV[x.k] && ZGV[x.k].sup)); s.zg.vc = o ? o.id : null; } }   // призы колеса удачи готовы заранее (видны до первого вращения)
+    sptSync(s, now);   // нашивка «Позывной»: ступень по уровню, без подписки — снять
     if (/^zone[A-Z]/.test(action) && typeof zoneHandle === 'function') return zoneHandle(s, action, p, now);   // режим «Зона» (js/zone.js)
     if ((/^(auc|clan|chat|adm|gift)[A-Z]/.test(action) || action === 'raidHit' || action === 'rtGrant' || action === 'raidPay' || action === 'copPay' || action === 'exchBuy') && typeof socialHandle === 'function') return socialHandle(s, action, p, now);   // аукцион и кланы (js/social.js)
     // в Зоне (поход, очередь или полигон) остальная игра закрыта: только бои Зоны; выход — эвакуацией или «Покинуть Зону»
@@ -3980,6 +3998,8 @@ const Game = {
         if (d.slot === 'weapon' && isMerc(f) && d.wt !== mercWt(f)) throw new GameError(CLASSES[f.cls].name + ' носит только ' + WT_RU[mercWt(f)] + '.');
         if (d.slot === 'weapon' && f.hero && HEROES[f.hero] && HEROES[f.hero].wt && d.wt !== HEROES[f.hero].wt) throw new GameError(HEROES[f.hero].name + ' носит только ' + WT_RU[HEROES[f.hero].wt] + '.');
         if (d.heroOnly && f.hero !== d.heroOnly) throw new GameError('Это личная броня героя ' + HZ_HERO[d.heroOnly] + '.');
+        if (d.spt && f.id !== 'cmd') throw new GameError('Нашивку носит только командир.');
+        if (d.spt && !supLv(s, now)) throw new GameError('Нашивка работает только у подписчиков Iron Divide на Boosty. Продлите подписку жетоном.');
         s.inv.splice(i, 1);
         const old = f.eq[d.slot];
         f.eq[d.slot] = { uid: it.uid, key: it.key, plus: it.plus || 0 };
@@ -4158,8 +4178,9 @@ const Game = {
         const x = s.inv.findIndex(i => i.key === p.key); if (x < 0) throw new GameError('Этого нет в рюкзаке.');
         s.sup = s.sup || { u: {} }; s.sup.u = s.sup.u || {}; s.sup.u[d.supLv] = Math.max(s.sup.u[d.supLv] || 0, now) + SUP_MS;
         const it = s.inv[x]; if (it.n > 1) it.n--; else s.inv.splice(x, 1);
-        pushLog(s, now, 'Активирован ' + d.name + ' — спасибо за поддержку!');
-        return { name: d.name, lv: supLv(s, now), until: supUntil(s, now) };
+        let gotSpt = false; if (!hasSpt(s)) { s.sptG = 1; addItem(s, sptKey(s.fighters[0].lvl), true); gotSpt = true; }   // нашивка «Позывной» — один раз
+        pushLog(s, now, 'Активирован ' + d.name + ' — спасибо за поддержку!' + (gotSpt ? ' В рюкзаке — нашивка «Позывной» для слота «Жетон».' : ''));
+        return { name: d.name, lv: supLv(s, now), until: supUntil(s, now), spt: gotSpt };
       }
       case 'useVip': {   // VIP-пропуск из рюкзака: срок прибавляется к текущему VIP; при включении сразу +5 энергии (как покупка за Nexus)
         const d = ITEMS[p.key]; if (!d || !d.vipMs) throw new GameError('Это не VIP-пропуск.');

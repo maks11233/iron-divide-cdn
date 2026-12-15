@@ -754,8 +754,8 @@ function zEnter(s, M, run, x, y, t) {
     if (p && p[0] === x && p[1] === y) { run.trailN = k + 1; if (run.trailN >= M.trail.length) { run.flags.trail = 1; (s.zhid.loot.trail || []).forEach(e => zGive(run, e, x, y)); zLog(run, t, 'Потерянный груз найден!'); } else zLog(run, t, 'Свежие следы груза ведут дальше…'); }
   }
 }
-function zPrGive(s, run, M, x, y, t, n, why) {
-  if (!s.zhid || !s.zhid.prCap || zSec(M, x, y) !== PR.zone.sec) return 0;
+function zPrGive(s, run, M, x, y, t, n, why, any) {   // any — в любом секторе (обыск, 2026-12-15)
+  if (!s.zhid || !s.zhid.prCap || (!any && zSec(M, x, y) !== PR.zone.sec)) return 0;
   n = Math.min(n, s.zhid.prCap - (run.pr || 0)); if (n <= 0) return 0;
   run.pr = (run.pr || 0) + n; zLog(run, t, why + ': Р-осколки ×' + n + ' (всего в походе ' + run.pr + ').');
   if (run.lastFind && run.lastFind.t === t) run.lastFind.items.push({ k: 'pr', n, name: 'Р-осколки ×' + n, w: 0 });
@@ -879,7 +879,8 @@ function zFinishAct(s, run, M, t) {
     for (const e of items) if (e.k === 'quest' && e.key) run.items[e.key] = 1;   // ключ от гаража, звезда — сразу в задания
     let lost = 0; const gr = new Set(); for (const e of items) if (!zGive(run, e, x, y)) { lost++; gr.add(e); }
     zFind(run, t, A0.name, items, gr);
-    if (zPrRoll(s, PR.zone.search)) zPrGive(s, run, M, x, y, t, 1, A0.name);
+    /* 2026-12-15 (владелец: «осколки очень редко»): обыск в любом секторе большой Зоны; гарантия — не реже 1 раза за 4 обыска (run.prMiss — обыски подряд без осколка) */
+    if (s.zhid && s.zhid.prCap) { if (zPrRoll(s, PR.zone.search) || (run.prMiss || 0) >= 3) { run.prMiss = zPrGive(s, run, M, x, y, t, 1, A0.name, true) ? 0 : (run.prMiss || 0); } else run.prMiss = (run.prMiss || 0) + 1; }
     zLog(run, t, A0.name + ': ' + (items.map(e => e.name + (e.extra ? ' (внимательный поиск)' : '')).join(', ') || 'пусто') + (lost ? ' (рюкзак полон: ' + lost + ' — лежит здесь)' : ''));
     return;
   }

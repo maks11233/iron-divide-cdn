@@ -879,8 +879,8 @@ function zFinishAct(s, run, M, t) {
     for (const e of items) if (e.k === 'quest' && e.key) run.items[e.key] = 1;   // ключ от гаража, звезда — сразу в задания
     let lost = 0; const gr = new Set(); for (const e of items) if (!zGive(run, e, x, y)) { lost++; gr.add(e); }
     zFind(run, t, A0.name, items, gr);
-    /* 2026-12-15 (владелец: «осколки очень редко»): обыск в любом секторе большой Зоны; гарантия — не реже 1 раза за 4 обыска (run.prMiss — обыски подряд без осколка) */
-    if (s.zhid && s.zhid.prCap) { if (zPrRoll(s, PR.zone.search) || (run.prMiss || 0) >= 3) { run.prMiss = zPrGive(s, run, M, x, y, t, 1, A0.name, true) ? 0 : (run.prMiss || 0); } else run.prMiss = (run.prMiss || 0) + 1; }
+    /* 2026-12-15 (владелец: «осколки очень редко»): обыск в Мёртвой Столице; гарантия — не реже 1 раза за 4 обыска (run.prMiss — обыски подряд без осколка) */
+    if (s.zhid && s.zhid.prCap && zSec(M, x, y) === PR.zone.sec) { if (zPrRoll(s, PR.zone.search) || (run.prMiss || 0) >= 3) { run.prMiss = zPrGive(s, run, M, x, y, t, 1, A0.name) ? 0 : (run.prMiss || 0); } else run.prMiss = (run.prMiss || 0) + 1; }   // владелец: только Мёртвая Столица (Z06)
     zLog(run, t, A0.name + ': ' + (items.map(e => e.name + (e.extra ? ' (внимательный поиск)' : '')).join(', ') || 'пусто') + (lost ? ' (рюкзак полон: ' + lost + ' — лежит здесь)' : ''));
     return;
   }

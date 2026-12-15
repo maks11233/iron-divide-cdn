@@ -756,7 +756,7 @@ function zEnter(s, M, run, x, y, t) {
 }
 function zPrGive(s, run, M, x, y, t, n, why, any) {   // any — в любом секторе (обыск, 2026-12-15)
   if (!s.zhid || !s.zhid.prCap || (!any && zSec(M, x, y) !== PR.zone.sec)) return 0;
-  n = Math.min(n, s.zhid.prCap - (run.pr || 0)); if (n <= 0) return 0;
+  if (n <= 0) return 0;   // 2026-12-15 (владелец): предела за поход больше нет — prCap только признак большой Зоны
   run.pr = (run.pr || 0) + n; zLog(run, t, why + ': Р-осколки ×' + n + ' (всего в походе ' + run.pr + ').');
   if (run.lastFind && run.lastFind.t === t) run.lastFind.items.push({ k: 'pr', n, name: 'Р-осколки ×' + n, w: 0 });
   return n;

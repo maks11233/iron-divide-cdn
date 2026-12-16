@@ -2775,6 +2775,12 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .hdops .hdop{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:10px;row-gap:5px;align-items:center}
 .hdops .hdob{display:contents}.hdops .hdem{grid-row:1/3;grid-column:1;width:52px;height:52px}.hdops .hdem svg{width:22px;height:22px;margin-top:-9px}.hdops .hdem b{bottom:8px;font-size:11px}.hdops .hdem::after{inset:4px}
 .hdops .hdopt{grid-column:2;grid-row:1}.hdops .hdob>p{grid-column:2;grid-row:2}.hdops .hdpb{grid-column:1/-1;grid-row:3;align-self:end}.hdops .hdopr{grid-column:1/-1;grid-row:4}
+.hdops .hdcar{container-type:size}
+@container (max-height:108px){.hdops .hdop{grid-template-rows:auto auto auto;row-gap:4px;padding-top:5px;padding-bottom:5px}.hdops .hdob>p{display:none}.hdops .hdem{grid-row:1/3;width:44px;height:44px}.hdops .hdem b{display:none}.hdops .hdem svg{margin:0}.hdops .hdop{grid-template-columns:44px minmax(0,1fr)}.hdops .hdpb{grid-column:2;grid-row:2}.hdops .hdopr{grid-row:3}}
+@container (max-height:96px){.hdops .hdem{display:none}.hdops .hdopt,.hdops .hdpb{grid-column:1/-1}.hdops .hdop{row-gap:3px}.hdops .hdopr .btn{min-height:22px!important;height:22px}.hdch{font-size:11px}.hdch img{width:15px;height:15px}}
+.hdqs .hdql{container-type:size}
+@container (max-height:104px){.hdqs .hdq{height:24px;padding-top:1px;padding-bottom:1px}.hdqs .hdq .bar{height:14px}.hdqs .hdqi{width:18px;height:18px}}
+@container (max-height:80px){.hdqs .hdq{height:20px}.hdqs .hdq .btn{height:18px;min-height:18px!important}}
 .hdops .hdopr .btn{min-width:88px;flex:none}.hdops .hdop.got .hdopr .btn{min-width:34px}.hdops .hdcar{gap:4px}
 .hdops .hdarr{width:20px;border-radius:50%;align-self:center;height:40px;font-size:22px;background:radial-gradient(circle,#3a3126,#16130f);box-shadow:0 2px 6px #000a}
 .hddots{flex:none;display:flex;justify-content:center;gap:6px}.hddot{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid #6a5d48;background:#2a251e;cursor:pointer}.hddot.rdy{background:#f08a1c}.hddot.got{background:#5a8a3c}.hddot.on{outline:2px solid #ffd27a;outline-offset:1px}

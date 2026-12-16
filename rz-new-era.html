@@ -1920,6 +1920,9 @@ small .cl,.btn small .cl{font-size:inherit}
 .hud .tools .btn:first-child{width:38px;padding:0}
 .hud .tools .btn svg{flex:none;display:block}
 .hud .tools .btn small{margin:0;font-size:12px;line-height:1}
+/* валюте просторнее на всех экранах (2026-12-16): подписи у «Рейтинги»/«Зона отдыха» только на очень широких */
+@media (max-aspect-ratio: 21/10){.hud .tools .btn{width:38px!important;padding:0!important;gap:0}.hud .tools .btn small{display:none}.hud .tools{gap:6px!important}}
+.hud .res .rs3 .rs{padding:0 5px 0 4px!important;gap:3px!important}.hud .res .rs3 .rs img.pri{width:16px!important;height:16px!important;margin:0!important}
 /* малые экраны: кнопки после энергии уже, валюте больше места (2026-12-16) */
 @media (max-aspect-ratio: 17/10){#hud.hud{gap:8px}.hud .tools{gap:3px!important}.hud .tools .btn{width:30px!important;height:30px!important;padding:0!important;gap:0}.hud .tools .btn small{display:none}.hud .tools .btn svg{width:16px;height:16px}.hud .tools .rtbtn img{width:18px;height:18px}.hud .res .rs3 .rs{padding:0 3px!important}}
 /* upgrade button with time tab peeking from behind */

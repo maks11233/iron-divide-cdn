@@ -7830,7 +7830,7 @@ function viewShop() {
   if (shopMode === 'buyer') return viewBuyer();
   const lvl = cmdF().lvl;
   // устаревшее снаряжение (ниже уровня командира больше чем на 20) в магазине не показываем; расходники — всегда
-  const items = Object.values(ITEMS).filter(d => !d.noShop && !d.loot && d.lvl <= lvl + (ARMOR_SLOTS.includes(d.slot) ? 0 : 2) && (d.slot === 'use' || d.lvl >= lvl - 20) && (shopTab === 'all' || TABI(d) === shopTab))
+  const items = Object.values(ITEMS).filter(d => !d.noShop && !d.loot && d.price > 0 && d.lvl <= lvl + (ARMOR_SLOTS.includes(d.slot) ? 0 : 2) && (d.slot === 'use' || d.lvl >= lvl - 20) && (shopTab === 'all' || TABI(d) === shopTab))
     .sort((a, b) => slotOrd(a.slot) - slotOrd(b.slot) || (a.slot === 'use' ? BAT_ITEMS.indexOf(a.key) - BAT_ITEMS.indexOf(b.key) : a.tier - b.tier));   // расходники — по семействам
   const cells = items.map(d => `<button class="cell r${d.tier}${d.lvl > lvl || (d.slot !== 'use' && d.lvl > shopMax(S.b.trade)) ? ' lock' : ''}" data-act="openShop" data-key="${d.key}" aria-label="${esc(d.name)}"${tipAttr(itemTip(d.key, 0))}><span class="ic" style="margin-bottom:12px">${itemIcon(d.key)}</span>${d.merc && typeof mercMark === 'function' ? mercMark() : ''}<i class="pr ${(d.cur === 'flk' ? S.flk || 0 : S.credits) < d.price ? 'lack' : ''}">${d.cur === 'flk' ? '❄' : ''}${d.price}</i></button>`);
   while (cells.length < 20) cells.push('<div class="cell empty" aria-hidden="true"></div>');

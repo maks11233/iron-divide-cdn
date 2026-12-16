@@ -1482,7 +1482,7 @@ body.zlock #nav,body.zlock #hud{display:none!important}
 .btbg{position:fixed;inset:0;background:linear-gradient(180deg,#0b090799 0%,#0b090733 30%,#0b090755 60%,#0b0907ee 100%),url(assets/ui/beta_bg.webp) center 40%/cover #0b0907}
 .btwrap{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:2.2vh 16px 0}
 .btlogo{width:min(26em,50vw);height:auto;filter:drop-shadow(0 6px 20px #000) drop-shadow(0 0 24px #d4862b55)}
-.btmain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:1.4em;align-items:stretch;margin:5vh 0 6.5em;width:100%}.btmain>.btreg{grid-column:1;justify-self:end}.btmain>.btcard{grid-column:2}   /* 2026-12-16: окно входа — ровно по центру, реестр слева от него */
+.btmain{display:flex;gap:1.4em;align-items:stretch;justify-content:center;margin:auto 0;padding:3vh 0 6.5em;width:100%}   /* 2026-12-16: оба блока — по центру экрана и по высоте (было прижато к логотипу) */
 .btreg,.btcard{position:relative;background:linear-gradient(180deg,#221c16eb,#120f0cf0);border:1px solid var(--btl);box-shadow:0 20px 60px #000c,inset 0 0 0 1px #ffd27a12,0 0 24px #f08a1c14;clip-path:polygon(1.1em 0,100% 0,100% calc(100% - 1.1em),calc(100% - 1.1em) 100%,0 100%,0 1.1em);backdrop-filter:blur(4px)}
 .btreg::before,.btcard::before{content:'';position:absolute;left:1.6em;right:30%;top:0;height:2px;background:linear-gradient(90deg,var(--bt),transparent);opacity:.7}
 .btreg{width:22em;padding:1.4em 1.2em 1em;display:flex;flex-direction:column}

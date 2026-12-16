@@ -2775,7 +2775,7 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .hdops .hdop{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:10px;row-gap:5px;align-items:center}
 .hdops .hdob{display:contents}.hdops .hdem{grid-row:1/3;grid-column:1;width:52px;height:52px}.hdops .hdem svg{width:22px;height:22px;margin-top:-9px}.hdops .hdem b{bottom:8px;font-size:11px}.hdops .hdem::after{inset:4px}
 .hdops .hdopt{grid-column:2;grid-row:1}.hdops .hdob>p{grid-column:2;grid-row:2}.hdops .hdpb{grid-column:1/-1;grid-row:3;align-self:end}.hdops .hdopr{grid-column:1/-1;grid-row:4}
-.hdops .hdcar{container-type:size}.hdq .hdrw{justify-self:start;white-space:nowrap;overflow:hidden}.hdops .hdcar .hdop{align-self:center;height:100%;max-height:170px;box-sizing:border-box;grid-template-rows:auto auto auto auto;align-content:space-evenly}.hdops .pt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdops .hdcar{container-type:size}.hdops .hdcar{touch-action:pan-y}.hdq .hdrw{justify-self:start;white-space:nowrap;overflow:hidden}.hdops .hdcar .hdop{align-self:center;height:100%;max-height:170px;box-sizing:border-box;grid-template-rows:auto auto auto auto;align-content:space-evenly}.hdops .pt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @container (max-height:108px){.hdops .hdem{display:none}.hdops .hdop{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;row-gap:3px;padding-top:5px;padding-bottom:5px}.hdops .hdopt,.hdops .hdob>p,.hdops .hdpb,.hdops .hdopr{grid-column:1}.hdops .hdopt{grid-row:1}.hdops .hdob>p{grid-row:2}.hdops .hdpb{grid-row:3}.hdops .hdopr{grid-row:4}}
 @container (max-height:92px){.hdops .hdob .hdopt b{font-size:14px}.hdops .hdob>p{font-size:11.5px}.hdops .hdpb{height:12px}.hdops .hdpb>span{font-size:9.5px;line-height:10px}.hdops .hdopr .btn{min-height:20px!important;height:20px}.hdch{font-size:11px;padding-top:0;padding-bottom:0}.hdch img{width:14px;height:14px}}
 .hdqs .hdql{container-type:size}
@@ -4843,6 +4843,12 @@ function hdDaily() {
 }
 /* спецоперации: одна карточка, стрелки и точки — листать */
 let hdOpI = null;
+// свайп по блоку спецопераций (телефон): влево — следующая, вправо — предыдущая
+{ let sx = null, sy = 0;
+  document.addEventListener('touchstart', e => { const c = e.target.closest && e.target.closest('.hdops .hdcar'); sx = c && e.touches.length === 1 ? e.touches[0].clientX : null; sy = sx == null ? 0 : e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => { if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+    const n = (S && S.ops && S.ops.list || []).length; if (n < 2 || Math.abs(dx) < 35 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    hdOpI = ((hdOpI || 0) + (dx < 0 ? 1 : -1) + n) % n; render(); }, { passive: true }); }
 const HD_OPI = { kills: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', wins: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
   diff: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>', collect: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
   elite: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>', mission: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',

@@ -153,6 +153,18 @@ function socialHandle(s, action, p, now) {
       if (now2 !== was) pushLog(s, now, (now2 > was ? 'Подарок от администрации: +' : 'Списано администрацией: ') + Math.abs(now2 - was) + ' ' + C[k] + '.');
       return { cur: k, name: C[k], was, now: now2, delta: now2 - was };
     }
+    case 'admNfx': {   // админка «Эффекты ников»: выдать/снять эффект ника (только с сервера, вход администратора с 2FA, запись в аудите)
+      if (p.off) { const had = !!s.nfx; delete s.nfx; if (had) pushLog(s, now, 'Администрация сняла эффект ника.'); return { off: true }; }
+      const fx = String(p.fx || ''); if (!NFX[fx]) throw new GameError('Нет такого эффекта.');
+      const c = NFX_HEX.test(p.c) ? String(p.c).toLowerCase() : '#22e6e0', c2 = NFX_HEX.test(p.c2) ? String(p.c2).toLowerCase() : '#ffffff', days = Math.max(0, Math.min(3650, p.days | 0));
+      s.nfx = { fx, c, c2, until: days ? now + days * 86400000 : 0, at: now };
+      pushLog(s, now, 'Подарок от администрации: эффект ника «' + NFX[fx].n + '»' + (days ? ' на ' + days + ' дн.' : ' навсегда') + '.');
+      return { nfx: s.nfx, name: NFX[fx].n };
+    }
+    case 'admSupClear': {   // админка: снять подписку Boosty (жетоны уровней) — облик/фон подписчика сбросятся при следующем входе
+      const had = !!(s.sup && s.sup.u && Object.keys(s.sup.u).length); if (s.sup) s.sup.u = {};
+      if (had) pushLog(s, now, 'Администрация сняла подписку Boosty.'); return { had };
+    }
     case 'admPin': {   // пин-код (server/src/pins.js, только с сервера: код проверен, активация записана): предметы и валюта
       const CN = { credits: 'кредиты', supplies: 'припасы', parts: 'детали', nx: 'Nexus', flk: 'снежинки', energy: 'энергия', wood: 'дерево', coal: 'уголь', iron: 'железо', chips: 'микросхемы', fch: 'фишки' };
       const R = { items: [], cur: {} }, got = [];

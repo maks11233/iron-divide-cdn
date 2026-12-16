@@ -518,6 +518,13 @@ for (const [k, [ms, nm, tier]] of Object.entries(VIP_PASS)) { def(k, nm, 'use', 
    4 «Легенда Раскола» — фон «Зал Легенд» и огненная рамка ника. Действует наибольший уровень, срок которого не вышел. */
 const SUP = { 1: 'Позывной', 2: 'Наёмник', 3: 'Командир отряда', 4: 'Легенда Раскола' }, SUP_MS = 30 * 864e5;
 const supLv = (s, now) => { const u = s && s.sup && s.sup.u; if (!u) return 0; let l = 0; for (const k in u) if (u[k] > now && +k > l) l = +k; return l; };
+/* эффекты ника (2026-12-16): выдаёт только администратор (админка → «Эффекты ников»). s.nfx = { fx, c, c2, until } — until 0: навсегда.
+   col: сколько своих цветов берёт эффект (0 — свой набор цветов, 1 — основной, 2 — основной и второй). Стили — .nfx-<fx> в rz-new-era.html и server/admin/nickfx.css */
+const NFX = { glow: { n: 'Свечение', col: 1 }, neon: { n: 'Неон', col: 1 }, pulse: { n: 'Пульс', col: 2 }, blink: { n: 'Мерцание', col: 1 }, grad: { n: 'Градиент', col: 2 }, shim: { n: 'Перелив', col: 2 },
+  plasma: { n: 'Плазма', col: 2 }, shadow: { n: 'Тень', col: 2 }, outline: { n: 'Контур', col: 2 }, glitch: { n: 'Глитч', col: 2 }, fire: { n: 'Огонь', col: 0 }, ice: { n: 'Лёд', col: 0 },
+  gold: { n: 'Золото', col: 0 }, chrome: { n: 'Хром', col: 0 }, toxic: { n: 'Токсин', col: 0 }, blood: { n: 'Кровь', col: 0 }, aurora: { n: 'Северное сияние', col: 0 }, rainbow: { n: 'Радуга', col: 0 } };
+const NFX_HEX = /^#[0-9a-fA-F]{6}$/;
+const nfxOn = (s, now) => { const n = s && s.nfx; return n && NFX[n.fx] && (!n.until || n.until > now) ? { fx: n.fx, c: NFX_HEX.test(n.c) ? n.c : '#22e6e0', c2: NFX_HEX.test(n.c2) ? n.c2 : '#ffffff' } : null; };
 const supUntil = (s, now) => { const l = supLv(s, now); return l ? s.sup.u[l] : 0; };
 const SUP_TXT = { 1: 'нашивка «Поддерживает проект» у ника в чате и профиле', 2: 'нашивка и облик командира «Легенда Раскола» в гардеробе', 3: 'нашивка и облик «Легенда Раскола» в гардеробе', 4: 'нашивка, облик «Легенда Раскола», фон «Зал Легенд» и огненная рамка ника' };
 for (const lv of [1, 2, 3, 4]) { const k = 'sup_' + lv; def(k, 'Жетон подписчика «' + SUP[lv] + '»', 'use', lv, 1, 0, {});

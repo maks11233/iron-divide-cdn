@@ -3236,7 +3236,8 @@ const Online = {
   device: window.rzNative ? window.rzNative.platform : /Android/i.test(navigator.userAgent) ? 'android' : 'web',
   async detect() {
     if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
-    try { const t0 = DATE_NOW0(), r = await fetch('api/health', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); this.on = j && j.server === 'rz-new-era'; this.health = j; this.beta = !!(j && j.beta); if (this.on) syncClock(j.time, t0); if (this.on && j.maintPlan) setTimeout(() => MPlan.set(j.maintPlan), 0); if (this.on && j.upd) setTimeout(() => AppUpd.show(j.upd), 0); if (this.on && j.maintenance) { if (j.maintFull) Maint.cover(true); setTimeout(() => Maint.show(j.maintenance, !!j.maintFull), 0); } } } catch (e) {}
+    // сбой связи (провайдер режет Cloudflare) — не уходить сразу в «офлайн-регистрацию»: ещё две попытки (2026-12-16)
+    for (let k = 0; k < 3 && !this.on; k++) try { if (k) await new Promise(z => setTimeout(z, 1500 * k)); const t0 = DATE_NOW0(), ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 12000) : 0, r = await fetch('api/health', { cache: 'no-store', signal: ac ? ac.signal : undefined }); clearTimeout(tm); if (r.ok) { const j = await r.json(); this.on = j && j.server === 'rz-new-era'; this.health = j; this.beta = !!(j && j.beta); if (this.on) syncClock(j.time, t0); if (this.on && j.maintPlan) setTimeout(() => MPlan.set(j.maintPlan), 0); if (this.on && j.upd) setTimeout(() => AppUpd.show(j.upd), 0); if (this.on && j.maintenance) { if (j.maintFull) Maint.cover(true); setTimeout(() => Maint.show(j.maintenance, !!j.maintFull), 0); } } else break; } catch (e) {}
     return this.on;
   },
   rt(v) {
@@ -9649,6 +9650,7 @@ async function wzNext1() {
 async function afterLogin() {
   // сбой связи — не повод показывать «Настройку персонажа» существующему игроку (2026-12-04): повторяем, потом — ошибка на шаге входа
   let r = null; for (let t = 0; t < 3 && !r; t++) { if (t) await new Promise(z => setTimeout(z, 1500 * t)); r = await call('poll'); }
+  if (!r && Online.beta && !Beta.reg) { $('#intro').hidden = true; Beta.show('Аккаунт не загрузился: связь с сервером обрывается. Попробуйте ещё раз, через мобильный интернет или VPN.'); return; }   // ЗБТ: не показывать «Регистрацию» вместо входа (2026-12-16)
   if (!r) { wzShow(1); $('#err1').textContent = 'Нет связи с сервером. Нажмите «Войти» ещё раз.'; return; }
   if (S) { route = 'home'; location.hash = 'home'; render(); toast('С возвращением, ' + (S.callsign || 'командир') + '!'); battleResume(); BNote.load(); return; }
   if (r && r.bseed != null) { wz.seed = r.bseed; wz.phase = 'idle'; }   // набор бонусов выдаёт сервер
@@ -9760,6 +9762,8 @@ async function boot0() {
     if (!(await Online.resume())) { showAuth(''); return; }
     await afterLoginBoot(); return;
   }
+  // на боевом сайте «офлайн-профиль в браузере» только путает (2026-12-16): сервер не ответил — так и сказать
+  if (/(^|\.)irondivide\.ru$/i.test(location.hostname)) { $('#app').hidden = true; $('#intro').hidden = false; wzShow(1); $('#authFields').hidden = true; $('#authNote').textContent = ''; $('#err1').textContent = 'Нет связи с сервером. Обновите страницу. Если не помогает — попробуйте мобильный интернет или VPN.'; const b = $('#wzNext1'), nb = b.cloneNode(false); nb.textContent = 'Обновить'; nb.addEventListener('click', () => location.reload()); b.replaceWith(nb); return; }
   await call('poll'); render();
 }
 async function afterLoginBoot() {

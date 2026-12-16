@@ -8291,11 +8291,11 @@ const BFAM_NAME = { gren: 'Гранаты', ammo: 'Патроны', med: 'Апт
 const bfamOf = k => (ITEMS[k].fam === 'stun' ? 'gren' : ITEMS[k].fam);
 // выбор предмета в каждом виде расходников запоминается между боями (в этом браузере)
 function consSelLoad() { try { return JSON.parse(localStorage.getItem('rz-cons-sel')) || {}; } catch (e) { return {}; } }
-function famSet(fm, k) {
+function famSet(fm, k, keep) {   // keep — только на этот бой, выбор игрока не перезаписывать (кончился в бою — временная замена)
   if (!battle) return; battle.sel[fm] = k;
   const el = $('#cf-' + fm), d = ITEMS[k];
   if (el) { el.className = 'cell islot r' + d.tier; el.setAttribute('aria-label', d.name); el.dataset.tip = itemTip(k, 0); $('.ic', el).innerHTML = itemIcon(k); }
-  try { const m = consSelLoad(); m[fm] = k; localStorage.setItem('rz-cons-sel', JSON.stringify(m)); } catch (e) {}
+  if (!keep) try { const m = consSelLoad(); m[fm] = k; localStorage.setItem('rz-cons-sel', JSON.stringify(m)); } catch (e) {}
 }
 function famPop(fm) {
   const p = $('#ipop'); if (!p || !battle) return;
@@ -8337,6 +8337,8 @@ function openBattle(info, sacc) {
   battle.fams = BFAM.filter(fm => battle.keys.some(k => bfamOf(k) === fm));
   battle.sel = {}; const remembered = consSelLoad();
   for (const fm of battle.fams) { const ks = battle.keys.filter(k => bfamOf(k) === fm); battle.sel[fm] = ks.includes(remembered[fm]) ? remembered[fm] : ks[0]; }
+  /* выбранный предмет кончился совсем (нет в запасе) — только тогда выбор сбрасывается (2026-12-16, владелец) */
+  { let ch = 0; for (const fm in remembered) { const k = remembered[fm]; if (k && ITEMS[k] && !((b.cons[k] || 0) > 0) && !(S && S.inv && S.inv.some(i => i.key === k && i.n > 0))) { delete remembered[fm]; ch = 1; } } if (ch) try { localStorage.setItem('rz-cons-sel', JSON.stringify(remembered)); } catch (e) {} }
   const SNOWF = info.map && info.map.fest === 'snow'; if (SNOWF && battle.keys.includes('ny_snw')) battle.sel.gren = 'ny_snw';   // снеговик: сразу снежки из горок
   // у каждой группы — стрелка: раскрывает всю имеющуюся расходку этой группы рядом над кнопкой
   const slots = battle.fams.map((fm, i) => { const ks = battle.keys.filter(k => bfamOf(k) === fm), k = battle.sel[fm], d = ITEMS[k];
@@ -8488,7 +8490,7 @@ function updateBattle() {
   }
   for (const fm of battle.fams || []) {   // ячейка вида: выбранный предмет; кончился — берём следующий того же вида
     let k = battle.sel[fm];
-    if (leftOf(k) <= 0) { const alt = battle.keys.find(x => bfamOf(x) === fm && leftOf(x) > 0); if (alt && alt !== k) { famSet(fm, alt); k = alt; } }
+    if (leftOf(k) <= 0) { const alt = battle.keys.find(x => bfamOf(x) === fm && leftOf(x) > 0); if (alt && alt !== k) { famSet(fm, alt, true); k = alt; } }   /* 2026-12-16: временно — в следующем бою снова выбранный, если он есть */
     const el = $('#cf-' + fm); if (!el) continue;
     const left = leftOf(k), cd = cdPaint(el, k); $('.cnt', el).textContent = Math.max(0, left); el.disabled = left <= 0 || cd || pend(k) || b.over || battle.done;
   }

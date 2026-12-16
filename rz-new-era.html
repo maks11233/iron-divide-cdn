@@ -1436,7 +1436,53 @@ body.zlock #nav,body.zlock #hud{display:none!important}
 /* экран регистрации/входа — на том же арте Зоны (2026-12-16) */
 #intro,body.winter #intro{background:linear-gradient(#0b090780,#0b0907cc),url(assets/ui/load_bg.webp) center 60%/cover fixed #0b0907}
 #intro .wzp>.wzc{position:relative;padding:18px 22px;background:linear-gradient(180deg,#221c16e6,#120f0ce6);border:1px solid #4a4237;border-radius:8px;box-shadow:0 18px 50px #000b,inset 0 1px 0 #ffffff10}
-#intro .wzp>.wzc::after{content:'';position:absolute;left:24px;right:24px;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#f08a1c,transparent)}@keyframes bootz{from{transform:scale(1.08)}to{transform:scale(1)}}
+#intro .wzp>.wzc::after{content:'';position:absolute;left:24px;right:24px;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#f08a1c,transparent)}
+/* закрытое бета-тестирование (2026-12-16): окно входа для участников, тексты — из админки (/api/beta) */
+#beta{--bt:#8fd6a8;--bt2:#5fae7c;--btl:#2f4f47;position:fixed;inset:0;z-index:9000;overflow:auto;color:#dfe7e2;font:clamp(11px,1.75vh,16px)/1.45 var(--font-b,'Segoe UI',sans-serif);background:#06090b}
+#beta[hidden]{display:none}
+.btbg{position:fixed;inset:0;background:linear-gradient(180deg,#06090b99 0%,#06090b33 30%,#06090b55 60%,#06090bee 100%),url(assets/ui/beta_bg.webp) center 40%/cover #06090b}
+.btwrap{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:2.2vh 16px 0}
+.btlogo{width:min(26em,50vw);height:auto;filter:drop-shadow(0 6px 20px #000) drop-shadow(0 0 24px #8fd6a822)}
+.btmain{display:flex;gap:1.4em;align-items:stretch;justify-content:center;margin:1.6vh 0 6.5em;width:100%}
+.btreg,.btcard{position:relative;background:linear-gradient(180deg,#0d1517e0,#080d0fe8);border:1px solid var(--btl);box-shadow:0 20px 60px #000c,inset 0 0 0 1px #8fd6a80d,0 0 24px #8fd6a80f;clip-path:polygon(1.1em 0,100% 0,100% calc(100% - 1.1em),calc(100% - 1.1em) 100%,0 100%,0 1.1em);backdrop-filter:blur(4px)}
+.btreg::before,.btcard::before{content:'';position:absolute;left:1.6em;right:30%;top:0;height:2px;background:linear-gradient(90deg,var(--bt),transparent);opacity:.7}
+.btreg{width:22em;padding:1.4em 1.2em 1em;display:flex;flex-direction:column}
+.btreg h3{margin:0;font:600 1.45em/1.2 var(--font-d,Oswald,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:#eef4f0}
+.btreg>p{margin:.3em 0 .9em;font-size:.86em;color:#8ea39a}
+.btreg ul{list-style:none;margin:0;padding:0;flex:1;overflow:auto;max-height:46vh;scrollbar-width:thin}
+.btreg li{display:flex;align-items:center;gap:.8em;padding:.42em .5em;border-bottom:1px solid #8fd6a812}
+.btreg li img{width:2.5em;height:2.5em;border-radius:.4em;object-fit:cover;object-position:50% 12%;border:1px solid #8fd6a855;background:#111}
+.btreg li b{flex:1;font-weight:500;font-size:1.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btreg li i{font:600 .75em/1 var(--font-d,Oswald,sans-serif);font-style:normal;letter-spacing:.06em;color:var(--bt);border:1px solid #8fd6a866;border-radius:.4em;padding:.35em .5em;background:#8fd6a812}
+.btreg small{margin-top:.8em;color:#8ea39a;font-size:.95em}
+.btreg .btempty{color:#6f8279;font-size:.9em;padding:.6em .2em}
+.btcard{width:38em;padding:1.6em 3.2em 1.4em;display:flex;flex-direction:column;align-items:center;text-align:center}
+.btlock{width:4.4em;height:4.4em;display:grid;place-items:center;color:var(--bt);background:radial-gradient(circle,#8fd6a81f,transparent 70%);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border:0;position:relative}
+.btlock::before{content:'';position:absolute;inset:0;clip-path:inherit;background:linear-gradient(#8fd6a866,#8fd6a822);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px}
+.btlock svg{width:1.9em;height:1.9em;filter:drop-shadow(0 0 8px #8fd6a888)}
+.btkick{margin:.7em 0 0;font:500 1.05em/1.2 var(--font-d,Oswald,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#c6d3cc}
+.btcard h2{margin:.2em 0 .35em;font:700 2.05em/1.15 var(--font-d,Oswald,sans-serif);letter-spacing:.04em;text-transform:uppercase;color:#f1f5f2;text-shadow:0 2px 12px #000}
+.bttext{margin:0 0 1.1em;color:#a9b8b1;font-size:.98em;max-width:34em}
+.btin{position:relative;display:flex;align-items:center;width:100%;margin:0 0 .75em;background:#060a0ccc;border:1px solid #3a5650;border-radius:.45em;transition:border-color .15s,box-shadow .15s}
+.btin:focus-within{border-color:var(--bt);box-shadow:0 0 0 3px #8fd6a81f}
+.btin>svg{flex:none;width:1.25em;height:1.25em;margin:0 .2em 0 1em;color:#8ea39a}
+.btin input{flex:1;min-width:0;height:2.85em;padding:0 .9em;background:none;border:0;outline:0;color:#eef4f0;font:inherit;font-size:1.05em}
+.btin input::placeholder{color:#74877f}
+.bteye{flex:none;width:2.6em;height:2.6em;margin-right:.3em;display:grid;place-items:center;background:none;border:0;color:#8ea39a;cursor:pointer;border-radius:.4em}.bteye:hover,.bteye[aria-pressed=true]{color:var(--bt)}.bteye svg{width:1.3em;height:1.3em}
+.bterr{min-height:1.2em;margin:0 0 .4em;color:#ff9a8a;font-size:.9em}
+.btgo{width:100%;height:2.9em;border:1px solid #9be0b1;border-radius:.45em;background:linear-gradient(180deg,#4f7a55,#2c4c33);color:#f4fff7;font:600 1.3em/1 var(--font-d,Oswald,sans-serif);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 22px #8fd6a833,inset 0 1px 0 #ffffff33;text-shadow:0 1px 2px #0008;transition:filter .15s}
+.btgo:hover{filter:brightness(1.12)}.btgo:disabled{filter:grayscale(.5) brightness(.8);cursor:wait}
+.btgo:focus-visible,.btcard a:focus-visible,.btlinks a:focus-visible,.btreg2:focus-visible{outline:2px solid var(--bt);outline-offset:3px}
+.btno{margin:1em 0 .2em;color:#a9b8b1;font-size:.95em}
+.btcard a.bthow{color:var(--bt);font-weight:600;text-decoration:none;font-size:1.02em}.btcard a.bthow:hover{text-decoration:underline}
+.btreg2{margin-top:.8em;background:none;border:0;color:#74877f;font:inherit;font-size:.82em;cursor:pointer;text-decoration:underline dotted}.btreg2:hover{color:#c6d3cc}
+.btbar{position:fixed;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:center;gap:1.6em;padding:1.1em max(2.2em,env(safe-area-inset-right)) calc(1.1em + env(safe-area-inset-bottom)) max(2.2em,env(safe-area-inset-left));background:linear-gradient(180deg,#05080acc,#05080af5);border-top:1px solid #8fd6a826;color:#9fb0a8;font-size:.95em}
+.btbar>*+*{padding-left:1.6em;border-left:1px solid #ffffff14}
+.btsrv i{display:inline-block;width:.65em;height:.65em;border-radius:50%;background:#46d16c;box-shadow:0 0 8px #46d16c;margin-right:.6em;vertical-align:.05em}
+.btfoot{flex:1;text-align:center;letter-spacing:.14em;text-transform:uppercase;color:#b9c6c0}.btfoot svg{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:.6em}
+.btlinks{display:flex;gap:1.6em}.btlinks:empty{display:none}.btlinks a{display:flex;align-items:center;gap:.5em;color:#c6d3cc;text-decoration:none}.btlinks a:hover{color:#fff}.btlinks svg{width:1.4em;height:1.4em}
+@media (max-width:760px),(max-height:430px){.btreg{display:none}.btcard{width:min(38em,94vw);padding:1.2em 1.6em 1em}.btbar{gap:1em}.btbar>*+*{padding-left:1em}}
+@media (max-width:600px){.btfoot{display:none}}@keyframes bootz{from{transform:scale(1.08)}to{transform:scale(1)}}
 .bootc{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;text-align:center}.bootlogo{width:min(420px,60vw,70vh);filter:drop-shadow(0 6px 24px #000) drop-shadow(0 0 30px #d4862b55);animation:bootl 1.2s ease-out}@keyframes bootl{from{opacity:0;transform:translateY(12px) scale(.96)}}
 .bootbar{position:relative;width:min(320px,70vw);height:6px;border-radius:3px;background:#ffffff14;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff1a}.bootbar i{position:absolute;top:0;bottom:0;width:35%;border-radius:3px;background:linear-gradient(90deg,transparent,#f08a1c,#ffd27a,#f08a1c,transparent);animation:bootb 1.3s ease-in-out infinite}@keyframes bootb{from{left:-35%}to{left:100%}}
 .bootc p{margin:0;font:600 15px var(--font-d,Oswald,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#e8dcc0}.bootc small{font:500 11px var(--font-b,sans-serif);letter-spacing:.2em;text-transform:uppercase;color:#8f8676}.bootd b{animation:bootd 1.2s infinite}.bootd b:nth-child(2){animation-delay:.2s}.bootd b:nth-child(3){animation-delay:.4s}@keyframes bootd{0%,60%,100%{opacity:.2}30%{opacity:1}}
@@ -2831,6 +2877,28 @@ img.pri{width:1.3em;height:1.3em;object-fit:contain;vertical-align:middle}.prbig
 </style>
 
 <div id="boot" role="status" aria-label="Подключение к серверу"><div class="bootbg"></div><div class="bootc"><img src="assets/ui/logo-id.webp" alt="Iron Divide: New Era" class="bootlogo"><div class="bootbar"><i></i></div><p>Подключение к серверу<span class="bootd"><b>.</b><b>.</b><b>.</b></span></p><small>Сервер «Исток»</small></div></div>
+<section id="beta" hidden aria-labelledby="btTitle"><div class="btbg"></div>
+  <div class="btwrap">
+    <img class="btlogo" src="assets/ui/logo-id.webp" alt="Iron Divide: New Era">
+    <div class="btmain">
+      <aside class="btreg" id="btReg"><h3 id="btLT">Реестр допуска</h3><p id="btLS"></p><ul id="btList"></ul><small id="btCount"></small></aside>
+      <form class="btcard" id="btForm" novalidate>
+        <div class="btlock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9zm3 3.5a1.8 1.8 0 0 1 1 3.3V19h-2v-2.2a1.8 1.8 0 0 1 1-3.3z"/></svg></div>
+        <p class="btkick" id="btKick"></p>
+        <h2 id="btTitle"></h2>
+        <p class="bttext" id="btText"></p>
+        <label class="btin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="btLogin" placeholder="Логин" aria-label="Логин" autocomplete="username" maxlength="32" spellcheck="false" autocapitalize="off"></label>
+        <label class="btin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="btPass" type="password" placeholder="Пароль" aria-label="Пароль" autocomplete="current-password" maxlength="128"><button type="button" class="bteye" id="btEye" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+        <p class="bterr" id="btErr" role="alert"></p>
+        <button class="btgo" id="btGo">Войти в игру</button>
+        <p class="btno" id="btNo"></p>
+        <a class="bthow" id="btHow" target="_blank" rel="noopener" hidden></a>
+        <button type="button" class="btreg2" id="btRegBtn">Есть допуск, но ещё нет аккаунта? Создать аккаунт</button>
+      </form>
+    </div>
+  </div>
+  <footer class="btbar"><span id="btVer"></span><span class="btsrv"><i></i><span id="btSrv"></span></span><span class="btfoot"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg><span id="btFoot"></span></span><span class="btlinks" id="btLinks"></span></footer>
+</section>
 <div id="viewport"><div id="game">
 <div id="app" hidden>
   <nav class="nav" id="nav" aria-label="Разделы"></nav>
@@ -2984,7 +3052,7 @@ const Online = {
   device: window.rzNative ? window.rzNative.platform : /Android/i.test(navigator.userAgent) ? 'android' : 'web',
   async detect() {
     if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
-    try { const t0 = DATE_NOW0(), r = await fetch('api/health', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); this.on = j && j.server === 'rz-new-era'; this.health = j; if (this.on) syncClock(j.time, t0); if (this.on && j.maintPlan) setTimeout(() => MPlan.set(j.maintPlan), 0); if (this.on && j.maintenance) { if (j.maintFull) Maint.cover(true); setTimeout(() => Maint.show(j.maintenance, !!j.maintFull), 0); } } } catch (e) {}
+    try { const t0 = DATE_NOW0(), r = await fetch('api/health', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); this.on = j && j.server === 'rz-new-era'; this.health = j; this.beta = !!(j && j.beta); if (this.on) syncClock(j.time, t0); if (this.on && j.maintPlan) setTimeout(() => MPlan.set(j.maintPlan), 0); if (this.on && j.maintenance) { if (j.maintFull) Maint.cover(true); setTimeout(() => Maint.show(j.maintenance, !!j.maintFull), 0); } } } catch (e) {}
     return this.on;
   },
   rt(v) {
@@ -3003,6 +3071,7 @@ const Online = {
     let j = null; try { j = await r.json(); } catch (e) {}
     clearTimeout(tm);
     if (r.status === 503 && j && j.error && j.error.code === 'maintenance') Maint.show(j.error.message, !!j.error.full);
+    else if (r.status === 403 && j && j.error && j.error.code === 'beta') { const m = j.error.message; setTimeout(() => Beta.show(m), 0); }   // закрытый тест: аккаунта нет в списке допуска
     else if (!r.ok && !j && [502, 503, 504, 520, 521, 522, 523, 524, 530].includes(r.status)) Maint.suspect();   // туннель моргнул или сервер перезапускается — окно, только если сервер правда не отвечает
     if (!r.ok) { const x = new Error((j && j.error && j.error.message) || 'Ошибка сервера (' + r.status + ').'); x.status = r.status; x.code = j && j.error && j.error.code; throw x; }
     return j;
@@ -3013,7 +3082,7 @@ const Online = {
     if (this.access && Date.now() < this.accessExp - 30000) return this.access;
     const rt = this.rt(); if (!rt) throw new NeedLogin();
     if (!this.refreshing) this.refreshing = this.raw('POST', 'api/auth/refresh', { refresh: rt }).then(t => { this.setTokens(t); return t.access; })
-      .catch(e => { if (e.status === 401 || (e.status === 403 && e.code === 'banned')) { this.rt(null); this.access = null; throw new NeedLogin(e.status === 403 ? e.message : undefined); } throw e; }).finally(() => { this.refreshing = null; });
+      .catch(e => { if (e.status === 401 || (e.status === 403 && (e.code === 'banned' || e.code === 'beta'))) { this.rt(null); this.access = null; throw new NeedLogin(e.status === 403 ? e.message : undefined); } throw e; }).finally(() => { this.refreshing = null; });
     return this.refreshing;
   },
   async authed(method, url, body) {
@@ -3104,6 +3173,7 @@ const Online = {
     else if (m.t === 'clan' && !m.msg) { if (route !== 'clan') clanOpPoll(); }
     if (m.t === 'clan') { if (m.msg) Chat.addClan(m.msg); else if (m.sys && m.text) Chat.addClan({ id: 'sys' + Date.now(), sys: 1, text: m.text, at: Date.now() }); if (route === 'clan' && !battle) clanLoad(); }
     else if (m.t === 'maint') { if (m.on) Maint.show(m.text, !!m.full); else Maint.check(); }
+    else if (m.t === 'beta') { Online.beta = !!m.on; if (m.on) call('poll'); }   // закрытый тест включили / изменили список: не допущенный получит окно входа
     else if (m.t === 'maintplan') MPlan.set(m.at ? { at: m.at, text: m.text } : null);   // техработы по расписанию
     else if (m.t === 'outdated') { this.stopped = true; showAuth('Версия игры устарела. Обновите клиент.'); }
   },
@@ -3173,6 +3243,52 @@ const Maint = {
 /* Кэш ресурсов на устройстве. При запуске сверяем список /api/assets (путь, размер, контрольная сумма) с тем, что уже скачано,
    и докачиваем только новое и изменённое — с окном прогресса, играть можно после загрузки. Файлы лежат в Cache Storage «rz-assets»,
    оттуда их отдаёт sw.js — 3D-модели, текстуры и иконки в боях и миссиях не ждут сеть. Устаревшие файлы удаляются. */
+/* Закрытое бета-тестирование (2026-12-16): сервер пускает только допущенных (server/src/beta.js). Окно входа — тексты и реестр из админки (/api/beta).
+   reg — игрок нажал «Создать аккаунт» (имя заранее внесено в список): показываем обычную регистрацию вместо этого окна. */
+const Beta = {
+  cfg: null, reg: false,
+  async load() { try { const r = await fetch('api/beta', { cache: 'no-store' }); if (r.ok) this.cfg = await r.json(); } catch (e) {} return this.cfg; },
+  ICON: { tg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 3.6 2.9 10.8c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8L23 5c.3-1.3-.5-1.9-1.5-1.4zM8.8 13.5l9.3-5.9c.4-.3.9-.1.5.3l-7.7 7-.3 3.3-1.8-4.7z"/></svg>',
+    boosty: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 2 5 14.6c-.6 2.2.1 4.2 1.8 5.4 1.1.8 2.5 1.2 4.2 1.2 4.4 0 8-3.2 8-7.2 0-3-2.3-5.1-5.4-5.1-.7 0-1.4.1-2 .4L12.8 2H8.6zm2.8 10.2c.5-.4 1.1-.6 1.7-.6 1.3 0 2.2.9 2.2 2.1 0 1.8-1.5 3.3-3.3 3.3-1.2 0-2-.8-1.7-2l1.1-2.8z"/></svg>',
+    discord: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 5.3A17 17 0 0 0 15.4 4l-.5 1a15.6 15.6 0 0 0-5.8 0L8.6 4a17 17 0 0 0-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 0 0 5.2 2.6l1.1-1.8c-.6-.2-1.2-.5-1.7-.8l.4-.3a12 12 0 0 0 11.4 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7zM8.7 14.7c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>' },
+  async show(msg) {
+    Online.beta = true; this.reg = false;
+    if (msg) { this.msg = msg; this.msgAt = Date.now(); } else if (Date.now() - (this.msgAt || 0) < 5000) msg = this.msg;   // «нет в списке» не затирается повторным показом
+    clearInterval(this.tm); this.tm = setInterval(async () => { if ($('#beta').hidden) return clearInterval(this.tm); const c = await this.load(); if (c && c.on === false) location.reload(); }, 30000);   // тест выключили — обычный вход
+    if (typeof battle !== 'undefined' && battle) closeBattle();
+    S = null; $('#app').hidden = true; $('#intro').hidden = true;
+    Online.stopped = true; try { if (Online.ws) Online.ws.close(); } catch (e) {}
+    const c = await this.load() || { txt: {}, links: {}, list: [], count: 0 }, t = c.txt || {};
+    if (c.on === false) { location.reload(); return; }   // тест уже выключили — обычный вход
+    $('#btKick').textContent = t.kicker || ''; $('#btTitle').textContent = t.title || 'Закрытое бета-тестирование'; $('#btText').textContent = t.text || '';
+    $('#btGo').textContent = t.btn || 'Войти в игру'; $('#btNo').textContent = t.no || ''; $('#btLT').textContent = t.listTitle || ''; $('#btLS').textContent = t.listSub || '';
+    const how = $('#btHow'); how.hidden = !(t.howUrl && /^https:\/\//.test(t.howUrl)); if (!how.hidden) { how.href = t.howUrl; how.textContent = (t.how || 'Как получить доступ') + ' ↗'; }
+    $('#btNo').hidden = how.hidden;
+    const L = Array.isArray(c.list) ? c.list : [];
+    $('#btReg').hidden = !L.length;
+    $('#btList').innerHTML = L.map(p => `<li><img src="assets/characters/portraits/cmd/${p.f === 'crown' ? 'crown' : 'scarlet'}_${p.g === 'f' ? 'f' : 'm'}.png" alt="" loading="lazy"><b>${esc(p.n)}</b><i>${esc(t.tag || 'ЗБТ')}</i></li>`).join('');
+    $('#btCount').textContent = 'Допущено: ' + (c.count || L.length);
+    const h = Online.health || {};
+    $('#btVer').textContent = 'v' + (h.version || '') + (t.tag ? ' (' + t.tag + ')' : '');
+    $('#btSrv').textContent = 'Сервер: ' + (t.server || 'ЗБТ') + ' (онлайн)'; $('#btFoot').textContent = t.footer || '';
+    const N = { tg: 'Telegram', boosty: 'Boosty', discord: 'Discord' };
+    $('#btLinks').innerHTML = Object.keys(N).filter(k => c.links && /^https:\/\//.test(c.links[k] || '')).map(k => `<a href="${esc(c.links[k])}" target="_blank" rel="noopener">${this.ICON[k]}<span>${N[k]}</span></a>`).join('');
+    $('#btErr').textContent = msg || '';
+    if (!$('#btLogin').value && Online.login) $('#btLogin').value = Online.login;
+    $('#beta').hidden = false;
+    setTimeout(() => ($('#btLogin').value ? $('#btPass') : $('#btLogin')).focus({ preventScroll: true }), 50);
+  },
+  hide() { $('#beta').hidden = true; },
+  async submit(e) {
+    e.preventDefault(); if (this.busy) return;
+    const login = $('#btLogin').value.trim(), pw = $('#btPass').value;
+    if (!login || !pw) { $('#btErr').textContent = 'Введите логин и пароль.'; return; }
+    this.busy = true; $('#btGo').disabled = true; $('#btErr').textContent = '';
+    try { await Online.auth('login', { login, password: pw }); credSave(login, pw); $('#btPass').value = ''; this.hide(); $('#intro').hidden = false; await afterLogin(); }
+    catch (x) { if (!$('#beta').hidden || x.code !== 'beta') $('#btErr').textContent = x.message || 'Не получилось.'; }
+    finally { this.busy = false; $('#btGo').disabled = false; }
+  }
+};
 const AssetCache = {
   KEY: 'rz-asset-h', CACHE: 'rz-assets',
   ok() { return Online.on && 'caches' in window && 'serviceWorker' in navigator && window.isSecureContext; },
@@ -9160,6 +9276,7 @@ function authUi(mode, msg) {
   $('#err1').textContent = msg || '';
 }
 function showAuth(msg) {   // сессия кончилась или вход ещё не выполнен
+  if (Online.on && Online.beta && !Beta.reg) { Beta.show(msg); return; }   // закрытый тест — окно входа для участников
   if (battle) closeBattle();
   S = null; $('#app').hidden = true; $('#intro').hidden = false;
   authUi('login', msg); wzShow(1);
@@ -9275,6 +9392,9 @@ $('#introForm').addEventListener('submit', async e => {
   wz.busy = false;
   if (r) { route = 'home'; selF = 'cmd'; selMission = null; location.hash = 'home'; render(); toast('Добро пожаловать, ' + (S.callsign || 'командир') + '! Вложите очки в параметры во вкладке «Рюкзак».'); }
 });
+$('#btForm').addEventListener('submit', e => Beta.submit(e));
+$('#btEye').addEventListener('click', e => { const p = $('#btPass'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.setAttribute('aria-label', on ? 'Скрыть пароль' : 'Показать пароль'); });
+$('#btRegBtn').addEventListener('click', () => { Beta.hide(); Beta.reg = true; $('#intro').hidden = false; authUi('register'); wzShow(1); $('#login').value = $('#btLogin').value.trim(); });
 wzShow(1);
 /* ---- stage scaling: a stage at least 900x540, filled edge to edge and scaled to the screen ---- */
 let K = 1;

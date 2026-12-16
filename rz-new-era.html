@@ -884,6 +884,8 @@ body.zg3dragging{cursor:grabbing;user-select:none}
 .nfx-rainbow{background:linear-gradient(90deg,#ff3b3b,#ff9f1a,#ffe93b,#3bff6e,#3bc8ff,#7a5bff,#ff3bd4,#ff3b3b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent !important;filter:drop-shadow(0 0 2px rgba(255,255,255,.5));animation:nfxFlow 3s linear infinite}
 /* свечение ника не обрезается рамкой строки (было: полосы сверху/снизу) */
 :where(b,span,h3,div):has(> .nfx){overflow:visible !important}
+/* без :has (старые WebView в приложении): поле обрезки ников раздвинуто, свечение не режется полосами */
+.nm b,.rtnm b,.frn b,.c2tr b{overflow:clip !important;overflow-clip-margin:16px}
 @media (prefers-reduced-motion:reduce){.nfx,.nfx::before,.nfx::after{animation:none !important}}
 /* NFX-END */
 .wopt.lock{opacity:.55;filter:grayscale(.6);cursor:not-allowed;position:relative}.wopt .wlock,.wopt .wsup{position:absolute;left:4px;top:4px;z-index:2;font-style:normal;font-size:11px;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.75);color:#ffb347}.wopt .wsup{color:#8fe07a}.wopt .wlock,.wopt .wsup{left:auto;right:4px}.wopt{position:relative}

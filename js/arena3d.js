@@ -1059,7 +1059,8 @@ function updateLabels() {
     _v.project(R.camera);
     const sx = (_v.x + 1) / 2 * R.W, sy = (1 - _v.y) / 2 * R.H;
     // пока грузилась 3D-сцена, 2D-режим мог спрятать дальних бойцов (display:none) — в 3D подписи видны всегда (кроме тех, кто за кадром)
-    const off = _v.z > 1 || sx < -60 || sx > R.W + 60 || sy < -60 || sy > R.H + 60 || f.dorm || (f.rat && !f.alive); el.style.display = off ? 'none' : '';
+    const off = _v.z > 1 || sx < -60 || sx > R.W + 60 || sy < -60 || sy > R.H + 60 || f.dorm || (f.rat && !f.alive) || (f.wv && typeof FEST_WAVE !== 'undefined' && b.b.tick < f.wv * FEST_WAVE); el.style.display = off ? 'none' : '';   /* 2026-12-16: ждущая волна — без подписи (висели ники невидимых врагов)
+    */ el.classList.toggle('nohp', b.b.fest === 'santa' && f.side === 'A' && f.fx !== 'vip');   /* «Охрана Деда Мороза»: над игроками только ники, без полоски здоровья (просьба владельца) */
     el.style.left = sx.toFixed(1) + 'px'; el.style.top = sy.toFixed(1) + 'px';
     el.style.zIndex = String(Math.round(500 + U.root.position.z * 10));
     // для подсказки по бойцу (наведение мышью/касание): голова и ступни на экране, в пикселях сцены

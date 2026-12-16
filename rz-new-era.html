@@ -1438,51 +1438,53 @@ body.zlock #nav,body.zlock #hud{display:none!important}
 #intro .wzp>.wzc{position:relative;padding:18px 22px;background:linear-gradient(180deg,#221c16e6,#120f0ce6);border:1px solid #4a4237;border-radius:8px;box-shadow:0 18px 50px #000b,inset 0 1px 0 #ffffff10}
 #intro .wzp>.wzc::after{content:'';position:absolute;left:24px;right:24px;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#f08a1c,transparent)}
 /* закрытое бета-тестирование (2026-12-16): окно входа для участников, тексты — из админки (/api/beta) */
-#beta{--bt:#8fd6a8;--bt2:#5fae7c;--btl:#2f4f47;position:fixed;inset:0;z-index:9000;overflow:auto;color:#dfe7e2;font:clamp(11px,1.75vh,16px)/1.45 var(--font-b,'Segoe UI',sans-serif);background:#06090b}
+#beta{--bt:#f08a1c;--bt2:#ffd27a;--btl:#4a4237;position:fixed;inset:0;z-index:9000;overflow:auto;color:#e8dcc0;font:clamp(11px,1.75vh,16px)/1.45 var(--font-b,'Segoe UI',sans-serif);background:#0b0907}
 #beta[hidden]{display:none}
-.btbg{position:fixed;inset:0;background:linear-gradient(180deg,#06090b99 0%,#06090b33 30%,#06090b55 60%,#06090bee 100%),url(assets/ui/beta_bg.webp) center 40%/cover #06090b}
+.btbg{position:fixed;inset:0;background:linear-gradient(180deg,#0b090799 0%,#0b090733 30%,#0b090755 60%,#0b0907ee 100%),url(assets/ui/beta_bg.webp) center 40%/cover #0b0907}
 .btwrap{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:2.2vh 16px 0}
-.btlogo{width:min(26em,50vw);height:auto;filter:drop-shadow(0 6px 20px #000) drop-shadow(0 0 24px #8fd6a822)}
-.btmain{display:flex;gap:1.4em;align-items:stretch;justify-content:center;margin:1.6vh 0 6.5em;width:100%}
-.btreg,.btcard{position:relative;background:linear-gradient(180deg,#0d1517e0,#080d0fe8);border:1px solid var(--btl);box-shadow:0 20px 60px #000c,inset 0 0 0 1px #8fd6a80d,0 0 24px #8fd6a80f;clip-path:polygon(1.1em 0,100% 0,100% calc(100% - 1.1em),calc(100% - 1.1em) 100%,0 100%,0 1.1em);backdrop-filter:blur(4px)}
+.btlogo{width:min(26em,50vw);height:auto;filter:drop-shadow(0 6px 20px #000) drop-shadow(0 0 24px #d4862b55)}
+.btmain{display:flex;gap:1.4em;align-items:stretch;justify-content:center;margin:5vh 0 6.5em;width:100%}
+.btreg,.btcard{position:relative;background:linear-gradient(180deg,#221c16eb,#120f0cf0);border:1px solid var(--btl);box-shadow:0 20px 60px #000c,inset 0 0 0 1px #ffd27a12,0 0 24px #f08a1c14;clip-path:polygon(1.1em 0,100% 0,100% calc(100% - 1.1em),calc(100% - 1.1em) 100%,0 100%,0 1.1em);backdrop-filter:blur(4px)}
 .btreg::before,.btcard::before{content:'';position:absolute;left:1.6em;right:30%;top:0;height:2px;background:linear-gradient(90deg,var(--bt),transparent);opacity:.7}
 .btreg{width:22em;padding:1.4em 1.2em 1em;display:flex;flex-direction:column}
-.btreg h3{margin:0;font:600 1.45em/1.2 var(--font-d,Oswald,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:#eef4f0}
-.btreg>p{margin:.3em 0 .9em;font-size:.86em;color:#8ea39a}
+.btreg h3{margin:0;font:600 1.45em/1.2 var(--font-d,Oswald,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:#f3e9d2}
+.btreg>p{margin:.3em 0 .9em;font-size:.86em;color:#a89a80}
 .btreg ul{list-style:none;margin:0;padding:0;flex:1;overflow:auto;max-height:46vh;scrollbar-width:thin}
-.btreg li{display:flex;align-items:center;gap:.8em;padding:.42em .5em;border-bottom:1px solid #8fd6a812}
-.btreg li img{width:2.5em;height:2.5em;border-radius:.4em;object-fit:cover;object-position:50% 12%;border:1px solid #8fd6a855;background:#111}
+.btreg li{display:flex;align-items:center;gap:.8em;padding:.42em .5em;border-bottom:1px solid #ffd27a14}
+.btreg li img{width:2.5em;height:2.5em;border-radius:.4em;object-fit:cover;object-position:50% 12%;border:1px solid #ffd27a55;background:#111}
 .btreg li b{flex:1;font-weight:500;font-size:1.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.btreg li i{font:600 .75em/1 var(--font-d,Oswald,sans-serif);font-style:normal;letter-spacing:.06em;color:var(--bt);border:1px solid #8fd6a866;border-radius:.4em;padding:.35em .5em;background:#8fd6a812}
-.btreg small{margin-top:.8em;color:#8ea39a;font-size:.95em}
-.btreg .btempty{color:#6f8279;font-size:.9em;padding:.6em .2em}
+.btreg li i{font:600 .75em/1 var(--font-d,Oswald,sans-serif);font-style:normal;letter-spacing:.06em;color:var(--bt);border:1px solid #f08a1c88;border-radius:.4em;padding:.35em .5em;background:#ffd27a14}
+.btreg small{margin-top:.8em;color:#a89a80;font-size:.95em}
+.btreg .btempty{color:#7d7262;font-size:.9em;padding:.6em .2em}
 .btcard{width:38em;padding:1.6em 3.2em 1.4em;display:flex;flex-direction:column;align-items:center;text-align:center}
-.btlock{width:4.4em;height:4.4em;display:grid;place-items:center;color:var(--bt);background:radial-gradient(circle,#8fd6a81f,transparent 70%);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border:0;position:relative}
-.btlock::before{content:'';position:absolute;inset:0;clip-path:inherit;background:linear-gradient(#8fd6a866,#8fd6a822);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px}
-.btlock svg{width:1.9em;height:1.9em;filter:drop-shadow(0 0 8px #8fd6a888)}
-.btkick{margin:.7em 0 0;font:500 1.05em/1.2 var(--font-d,Oswald,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#c6d3cc}
-.btcard h2{margin:.2em 0 .35em;font:700 2.05em/1.15 var(--font-d,Oswald,sans-serif);letter-spacing:.04em;text-transform:uppercase;color:#f1f5f2;text-shadow:0 2px 12px #000}
-.bttext{margin:0 0 1.1em;color:#a9b8b1;font-size:.98em;max-width:34em}
-.btin{position:relative;display:flex;align-items:center;width:100%;margin:0 0 .75em;background:#060a0ccc;border:1px solid #3a5650;border-radius:.45em;transition:border-color .15s,box-shadow .15s}
-.btin:focus-within{border-color:var(--bt);box-shadow:0 0 0 3px #8fd6a81f}
-.btin>svg{flex:none;width:1.25em;height:1.25em;margin:0 .2em 0 1em;color:#8ea39a}
-.btin input{flex:1;min-width:0;height:2.85em;padding:0 .9em;background:none;border:0;outline:0;color:#eef4f0;font:inherit;font-size:1.05em}
-.btin input::placeholder{color:#74877f}
-.bteye{flex:none;width:2.6em;height:2.6em;margin-right:.3em;display:grid;place-items:center;background:none;border:0;color:#8ea39a;cursor:pointer;border-radius:.4em}.bteye:hover,.bteye[aria-pressed=true]{color:var(--bt)}.bteye svg{width:1.3em;height:1.3em}
+.btlock{width:4.4em;height:4.4em;display:grid;place-items:center;color:var(--bt);background:radial-gradient(circle,#f08a1c26,transparent 70%);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border:0;position:relative}
+.btlock::before{content:'';position:absolute;inset:0;clip-path:inherit;background:linear-gradient(#f08a1c88,#d4862b55);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px}
+.btlock svg{width:1.9em;height:1.9em;filter:drop-shadow(0 0 8px #f08a1caa)}
+.btkick{margin:.7em 0 0;font:500 1.05em/1.2 var(--font-d,Oswald,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#d8cbb0}
+.btcard h2{margin:.2em 0 .35em;font:700 2.05em/1.15 var(--font-d,Oswald,sans-serif);letter-spacing:.04em;text-transform:uppercase;color:#ffd27a;text-shadow:0 2px 12px #000}
+.bttext{margin:0 0 1.1em;color:#c9bda3;font-size:.98em;max-width:34em}
+.btin{position:relative;display:flex;align-items:center;width:100%;margin:0 0 .75em;background:#0b0907cc;border:1px solid #5a4d3c;border-radius:.45em;transition:border-color .15s,box-shadow .15s}
+.btin:focus-within{border-color:var(--bt);box-shadow:0 0 0 3px #f08a1c26}
+.btin>svg{flex:none;width:1.25em;height:1.25em;margin:0 .2em 0 1em;color:#a89a80}
+.btin input{flex:1;min-width:0;height:2.85em;padding:0 .9em;background:none;border:0;outline:0;color:#f3e9d2;font:inherit;font-size:1.05em}
+.btin input::placeholder{color:#8f8676}
+.bteye{flex:none;width:2.6em;height:2.6em;margin-right:.3em;display:grid;place-items:center;background:none;border:0;color:#a89a80;cursor:pointer;border-radius:.4em}.bteye:hover,.bteye[aria-pressed=true]{color:var(--bt)}.bteye svg{width:1.3em;height:1.3em}
 .bterr{min-height:1.2em;margin:0 0 .4em;color:#ff9a8a;font-size:.9em}
-.btgo{width:100%;height:2.9em;border:1px solid #9be0b1;border-radius:.45em;background:linear-gradient(180deg,#4f7a55,#2c4c33);color:#f4fff7;font:600 1.3em/1 var(--font-d,Oswald,sans-serif);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 22px #8fd6a833,inset 0 1px 0 #ffffff33;text-shadow:0 1px 2px #0008;transition:filter .15s}
+.btgo{width:100%;height:2.9em;border:1px solid #ffb85a;border-radius:.45em;background:linear-gradient(180deg,#f59a2e,#c4620c);color:#1a0f05;font:600 1.3em/1 var(--font-d,Oswald,sans-serif);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 22px #f08a1c55,inset 0 1px 0 #ffe0a8;text-shadow:0 1px 0 #ffffff40;transition:filter .15s}
 .btgo:hover{filter:brightness(1.12)}.btgo:disabled{filter:grayscale(.5) brightness(.8);cursor:wait}
 .btgo:focus-visible,.btcard a:focus-visible,.btlinks a:focus-visible,.btreg2:focus-visible{outline:2px solid var(--bt);outline-offset:3px}
-.btno{margin:1em 0 .2em;color:#a9b8b1;font-size:.95em}
+.btno{margin:1em 0 .2em;color:#c9bda3;font-size:.95em}
 .btcard a.bthow{color:var(--bt);font-weight:600;text-decoration:none;font-size:1.02em}.btcard a.bthow:hover{text-decoration:underline}
-.btreg2{margin-top:.8em;background:none;border:0;color:#74877f;font:inherit;font-size:.82em;cursor:pointer;text-decoration:underline dotted}.btreg2:hover{color:#c6d3cc}
-.btbar{position:fixed;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:center;gap:1.6em;padding:1.1em max(2.2em,env(safe-area-inset-right)) calc(1.1em + env(safe-area-inset-bottom)) max(2.2em,env(safe-area-inset-left));background:linear-gradient(180deg,#05080acc,#05080af5);border-top:1px solid #8fd6a826;color:#9fb0a8;font-size:.95em}
+.btreg2{margin-top:.8em;background:none;border:0;color:#8f8676;font:inherit;font-size:.82em;cursor:pointer;text-decoration:underline dotted}.btreg2:hover{color:#d8cbb0}
+.btbar{position:fixed;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:center;gap:1.6em;padding:1.1em max(2.2em,env(safe-area-inset-right)) calc(1.1em + env(safe-area-inset-bottom)) max(2.2em,env(safe-area-inset-left));background:linear-gradient(180deg,#120f0ccc,#0b0907f5);border-top:1px solid #ffd27a26;color:#a89a80;font-size:.95em}
 .btbar>*+*{padding-left:1.6em;border-left:1px solid #ffffff14}
-.btsrv i{display:inline-block;width:.65em;height:.65em;border-radius:50%;background:#46d16c;box-shadow:0 0 8px #46d16c;margin-right:.6em;vertical-align:.05em}
-.btfoot{flex:1;text-align:center;letter-spacing:.14em;text-transform:uppercase;color:#b9c6c0}.btfoot svg{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:.6em}
-.btlinks{display:flex;gap:1.6em}.btlinks:empty{display:none}.btlinks a{display:flex;align-items:center;gap:.5em;color:#c6d3cc;text-decoration:none}.btlinks a:hover{color:#fff}.btlinks svg{width:1.4em;height:1.4em}
+.btsrv i{display:inline-block;width:.65em;height:.65em;border-radius:50%;background:#7fc94a;box-shadow:0 0 8px #7fc94a;margin-right:.6em;vertical-align:.05em}
+.btfoot{flex:1;text-align:center;letter-spacing:.14em;text-transform:uppercase;color:#d8cbb0}.btfoot svg{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:.6em}
+.btlinks{display:flex;gap:1.6em}.btlinks:empty{display:none}.btlinks a{display:flex;align-items:center;gap:.5em;color:#d8cbb0;text-decoration:none}.btlinks a:hover{color:#fff}.btlinks svg{width:1.4em;height:1.4em}
 @media (max-width:760px),(max-height:430px){.btreg{display:none}.btcard{width:min(38em,94vw);padding:1.2em 1.6em 1em}.btbar{gap:1em}.btbar>*+*{padding-left:1em}}
-@media (max-width:600px){.btfoot{display:none}}@keyframes bootz{from{transform:scale(1.08)}to{transform:scale(1)}}
+@media (max-width:600px){.btfoot{display:none}}
+.btfoot svg,.btlinks svg{display:inline-block!important}.btfoot{white-space:nowrap}
+@media (max-height:560px){.btbar{position:relative;padding-top:.7em;padding-bottom:calc(.7em + env(safe-area-inset-bottom))}.btwrap{min-height:auto}.btmain{margin:2.5vh 0 1.2em}.btlogo{width:min(17em,36vw)}.btlock{display:none}.btcard{padding-top:1em}.btkick{margin-top:0}.btcard h2{font-size:1.7em}}@keyframes bootz{from{transform:scale(1.08)}to{transform:scale(1)}}
 .bootc{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;text-align:center}.bootlogo{width:min(420px,60vw,70vh);filter:drop-shadow(0 6px 24px #000) drop-shadow(0 0 30px #d4862b55);animation:bootl 1.2s ease-out}@keyframes bootl{from{opacity:0;transform:translateY(12px) scale(.96)}}
 .bootbar{position:relative;width:min(320px,70vw);height:6px;border-radius:3px;background:#ffffff14;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff1a}.bootbar i{position:absolute;top:0;bottom:0;width:35%;border-radius:3px;background:linear-gradient(90deg,transparent,#f08a1c,#ffd27a,#f08a1c,transparent);animation:bootb 1.3s ease-in-out infinite}@keyframes bootb{from{left:-35%}to{left:100%}}
 .bootc p{margin:0;font:600 15px var(--font-d,Oswald,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#e8dcc0}.bootc small{font:500 11px var(--font-b,sans-serif);letter-spacing:.2em;text-transform:uppercase;color:#8f8676}.bootd b{animation:bootd 1.2s infinite}.bootd b:nth-child(2){animation-delay:.2s}.bootd b:nth-child(3){animation-delay:.4s}@keyframes bootd{0%,60%,100%{opacity:.2}30%{opacity:1}}
@@ -1547,6 +1549,9 @@ body.zlock #nav,body.zlock #hud{display:none!important}
 .btlc small.mrw{color:#d8cfb8;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.btlc small.mrw svg,.btlc small.mrw img{width:15px;height:15px;vertical-align:-3px}
 .btlc.soon{opacity:.55;cursor:default}.btlc.soon .sic{width:120px;aspect-ratio:3/2;display:grid;place-items:center;border-radius:5px;background:#1a1712;color:var(--muted);flex:none}.btlc.done img{filter:saturate(.4) brightness(.7)}
 .btlc img{width:120px;aspect-ratio:3/2;object-fit:cover;border-radius:5px;flex:none;background:#1a1712}
+/* лимит наград на сегодня пройден (2026-12-16, просьба игроков): плашка в правом нижнем углу картинки */
+.unit.nohp .uhp{display:none}
+.btlim{position:relative;flex:none;line-height:0}.btlim img{display:block}.btlim .nocap{position:absolute;right:3px;bottom:3px;max-width:calc(100% - 6px);padding:2px 5px;border-radius:3px;background:rgba(20,10,6,.88);border:1px solid #c0452b;color:#ffb39a;font:700 10px/1.25 var(--font-d);letter-spacing:.04em;text-transform:uppercase;text-align:right;white-space:normal}.btlc.capd img{filter:saturate(.45) brightness(.75)}.stimg .nocap{position:absolute;right:8px;bottom:8px;padding:4px 9px;border-radius:4px;background:rgba(20,10,6,.9);border:1px solid #c0452b;color:#ffb39a;font:700 12px/1.2 var(--font-d);letter-spacing:.05em;text-transform:uppercase;line-height:1.2}
 .btlc b{display:block;font:600 17px/1.2 var(--font-d);letter-spacing:.03em}.btlc small{display:block;margin-top:3px;color:var(--muted);font-size:12.5px}
 .camp2 .clab2 rect{fill:rgba(12,10,8,.72);stroke:rgba(240,194,122,.45);stroke-width:1}.camp2 .clab2 .n{font:600 10.5px var(--font-d,sans-serif);letter-spacing:.03em;fill:#f3ead6}.camp2 .clab2 .s{font:500 8.5px var(--font-b,sans-serif);fill:#f0c27a}
 .camp2 .clab2.ghost rect{fill:rgba(12,10,8,.5);stroke:rgba(200,190,170,.25)}.camp2 .clab2.ghost .n{fill:#bdb4a2}.camp2 .clab2.ghost .s{fill:#9a9284}.camp2 .clab2.bld rect{stroke:#e9b84a}
@@ -1999,7 +2004,7 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .ifx:hover{filter:brightness(1.25)}.ifx[aria-expanded="true"]{background:linear-gradient(#e8a23a,#a8661a);color:#1a1208}
 .ifam .islot{border-radius:0 0 5px 5px}
 .ipop{position:absolute;bottom:calc(100% - 4px);z-index:9;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 8px 8px;background:rgba(14,12,9,.95);border:1px solid #4a4134;border-radius:7px;box-shadow:0 6px 18px rgba(0,0,0,.6);animation:ipopin .14s ease-out}
-.ipop .iprow{display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px}
+.ipop .iprow{display:grid;grid-template-columns:repeat(var(--cols,10),54px);gap:6px;padding:3px;max-height:calc(54px * 3 + 6px * 2 + 6px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}   /* 2026-12-16: до 10 в ряд, до 3 рядов, дальше прокрутка */
 @keyframes ipopin{from{transform:translateY(6px);opacity:0}}
 .ipop b{font:600 10px/1 var(--font-d);letter-spacing:.06em;text-transform:uppercase;color:#d8d2c0;margin-bottom:2px}
 .ipop .islot{width:54px;height:54px;border-radius:5px}.ipop .islot.on{outline:2px solid var(--orange);outline-offset:1px}
@@ -7277,16 +7282,21 @@ function viewEvent() {
     <div class="obj"><div class="panel"><h2 class="pt">Снежинки</h2><div class="rchip big">${ri('flk')}<div><b>${fmt(S.flk || 0)}</b><small>праздничная валюта</small></div></div><p class="muted" style="font-size:13px;margin-top:8px">Снежинки открывают деления новогодней шкалы (баннер на главной), а ещё на них покупают новогоднее угощение и расходку (магазин, вкладка «Бафы»).</p></div>
     <div class="panel"><h2 class="pt">Обновление</h2><p class="muted" style="font-size:13px">Миссии события обновляются через <b class="mono" data-untilh="${nextDayAt()}"></b>.</p><p class="muted" style="font-size:12.5px;margin-top:8px">Это тестовое событие: сейчас оно открыто всегда. Позже праздничные миссии будут появляться по датам.</p></div></div></div>`;
 }
+/* награды на сегодня закончились: праздничные битвы (FEST_DAY), Битвы 2.0 и групповые (BTL_DAY), новогодняя групповая (раз в день) */
+const btlWins = id => (S.dm && S.dm.day === dayKey(Date.now(), S.tz) && S.dm.bw && S.dm.bw[id]) | 0;
+const rwCapped = (id, ny) => ny ? !!ny.done : FEST[id] ? festWins(S, id) >= FEST_DAY : BTL_DAY[id] ? btlWins(id) >= BTL_DAY[id] : false;
+const NOCAP = '<i class="nocap" title="Лимит побед с наградой на сегодня пройден. Бой доступен, но без награды — до завтра.">Награды на сегодня закончились</i>';
+const btlImg = (src, capd) => `<span class="btlim"><img src="${src}" alt="" loading="lazy" onerror="this.remove()">${capd ? NOCAP : ''}</span>`;
 let grpSel = null;
 function viewGroup() {
   partyLoad();   /* 2026-12-13: флаги режимов (Узел связи, Рейд, Оборона) — и здесь, а не только во вкладке PvP */
   const ny = typeof groupMissions === 'function' && NY_SCALE.on ? groupMissions(S) : [];
   const L = cmdF().lvl, items = ny.map(m => ({ id: m.id, ny: m, name: m.name, sub: (m.done ? 'Выполнено сегодня' : 'Раз в день') + ' · вы и 2 командира', rw: 'Награда: ' + mReward(m.reward), img: mArt(m) }))
     .concat(FEST_GRP.filter(id => FEST[id]).map(id => { const w = festWins(S, id); return { id, name: FEST[id].name, sub: '5 игроков · побед сегодня ' + w + ' / ' + FEST_DAY, rw: 'Награда: ' + rwH({ flk: FEST[id].flk, c: Math.round(30 + 12 * L) }) + (id === 'snow' ? ' · подарок' : ''), img: 'assets/battles/' + id + '.webp?v=' + BTL_ART_V }; }))
-    .concat(COOP_CARDS.filter(x => BTL_ON.includes(x.id)).map(x => ({ id: x.id, name: x.name, sub: x.sub, rw: 'Награда: ' + rwH({ c: coopRewardOf(x.id, L).c, s: coopRewardOf(x.id, L).s }), img: 'assets/battles/' + x.img + '.webp?v=' + BTL_ART_V })));
+    .concat(COOP_CARDS.filter(x => BTL_ON.includes(x.id)).map(x => ({ id: x.id, name: x.name, sub: x.sub + ' · с наградой ' + Math.min(btlWins(x.id), BTL_DAY[x.id]) + ' / ' + BTL_DAY[x.id], rw: 'Награда: ' + rwH({ c: coopRewardOf(x.id, L).c, s: coopRewardOf(x.id, L).s }), img: 'assets/battles/' + x.img + '.webp?v=' + BTL_ART_V })));
   if (!items.some(x => x.id === grpSel)) grpSel = items.length ? items[0].id : null;
   const sel = items.find(x => x.id === grpSel);
-  const cards = items.map(x => `<button class="btlc${x.id === grpSel ? ' on' : ''}${x.ny && x.ny.done ? ' done' : ''}" data-act="grpSel" data-id="${x.id}"><img src="${x.img}" alt="" loading="lazy" onerror="this.remove()"><span><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>${x.rw ? `<small class="mrw">${x.rw}</small>` : ''}</span></button>`).join('');
+  const cards = items.map(x => `<button class="btlc${x.id === grpSel ? ' on' : ''}${x.ny && x.ny.done ? ' done' : ''}${rwCapped(x.id, x.ny) ? ' capd' : ''}" data-act="grpSel" data-id="${x.id}">${btlImg(x.img, rwCapped(x.id, x.ny))}<span><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>${x.rw ? `<small class="mrw">${x.rw}</small>` : ''}</span></button>`).join('');
   const center = `<div class="panel"><h2 class="pt">Групповые миссии</h2><p class="muted" style="font-size:12.5px;margin:0 0 8px">Бои вместе с командирами других игроков против сил Корвина. Помощников подбирает штаб — если никого нет, их заменят бойцы гарнизона.</p>${NY_SCALE.on ? '' : '<p class="banner" style="margin-bottom:8px">Праздничные операции откроются в новогодний сезон.</p>'}<div class="btll">${cards}</div></div>`;
   let right;
   if (!sel) right = '<div class="panel"><h2 class="pt">Скоро</h2><p class="muted">Новые групповые миссии появятся позже.</p></div>';
@@ -7423,7 +7433,7 @@ function viewBattles(asFest) {
   const L = cmdF().lvl, hurt = S.squad.some(id => FI(id).hurt > Date.now());
   const list = bTab === 'pvp' ? PVP_LIST.filter(x => !x.nw || BTL_ON.includes(x.id)) : Object.entries(FEST).filter(([id]) => FEST_GRP.includes(id) === !!asFest).map(([id, F]) => ({ id, name: F.name, sub: id === 'ball' ? '3 на 3' : '5 игроков', img: id, text: F.text })).concat(asFest ? COOP_CARDS.filter(x => BTL_ON.includes(x.id)) : []);
   const sel = list.find(x => x.id === bSel[sk]) || list[0];
-  const cards = list.map(x => `<button class="btlc${x.id === sel.id ? ' on' : ''}" data-act="btlSel" data-id="${x.id}"><img src="assets/battles/${x.img}.webp?v=${BTL_ART_V}" alt="" loading="lazy" onerror="this.remove()"><span><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></span></button>`).join('');
+  const cards = list.map(x => `<button class="btlc${x.id === sel.id ? ' on' : ''}${rwCapped(x.id) ? ' capd' : ''}" data-act="btlSel" data-id="${x.id}">${btlImg('assets/battles/' + x.img + '.webp?v=' + BTL_ART_V, rwCapped(x.id))}<span><b>${esc(x.name)}</b><small>${esc(x.sub)}${BTL_DAY[x.id] ? ' · с наградой ' + Math.min(btlWins(x.id), BTL_DAY[x.id]) + ' / ' + BTL_DAY[x.id] : ''}</small></span></button>`).join('');
   const festOff = bTab === 'fest' && !NY_SCALE.on && !COOP_IDS.includes(sel.id);
   const ladder = bTab === 'pvp' ? `<dl class="attr" style="margin-top:10px"><dt>Ваш рейтинг</dt><dd>${S.rating || 0}</dd><dt>Побед / поражений</dt><dd>${S.wins || 0} / ${S.losses || 0}</dd></dl>` : '';
   // правая панель
@@ -7436,9 +7446,10 @@ function viewBattles(asFest) {
   const fwon = F ? festWins(S, sel.id) : 0, fdone = !!F && fwon >= FEST_DAY;   // лимит праздничных битв: FEST_DAY побед в день
   const can = !hurt && S.energy >= 1 && !festOff && !fdone && !noClan;
   const right = `<div class="panel"><h2 class="pt">${esc(sel.name)}</h2>
-    ${LQ ? lobbyBox() : `<div class="stimg" style="cursor:default"><img src="assets/battles/${sel.img}.webp?v=${BTL_ART_V}" alt="" onerror="this.remove()"><span class="stlab">${esc(sel.sub)}</span></div>`}
+    ${LQ ? lobbyBox() : `<div class="stimg" style="cursor:default"><img src="assets/battles/${sel.img}.webp?v=${BTL_ART_V}" alt="" onerror="this.remove()"><span class="stlab">${esc(sel.sub)}</span>${rwCapped(sel.id) ? NOCAP : ''}</div>`}
     <p class="muted" style="font-size:13px;line-height:1.5;margin:8px 0">${esc(sel.text)}</p>${opts}
-    <dl class="attr" style="margin:10px 0"><dt>Награда за победу</dt><dd>${reward}</dd><dt>Энергия</dt><dd>1</dd>${F ? `<dt>Побед сегодня</dt><dd>${fwon} / ${FEST_DAY}</dd>` : ''}</dl>
+    <dl class="attr" style="margin:10px 0"><dt>Награда за победу</dt><dd>${reward}</dd><dt>Энергия</dt><dd>1</dd>${F ? `<dt>Побед сегодня</dt><dd>${fwon} / ${FEST_DAY}</dd>` : BTL_DAY[sel.id] ? `<dt>Побед с наградой сегодня</dt><dd>${Math.min(btlWins(sel.id), BTL_DAY[sel.id])} / ${BTL_DAY[sel.id]}</dd>` : ''}</dl>
+    ${BTL_DAY[sel.id] && rwCapped(sel.id) ? '<p class="banner" style="margin-bottom:8px">Награды на сегодня закончились: бой доступен, но без награды и рейтинга. Лимит обновится завтра.</p>' : ''}
     ${hurt ? '<p class="banner" style="margin-bottom:8px">В отряде есть раненые — вылечите их.</p>' + healAllBtn(false, 'full', 'margin-bottom:8px') : ''}
     ${LQ ? '' : `<div class="mgo"><button class="btn hot full" data-act="btlGo" ${can ? '' : 'disabled'}>${noClan ? 'Только для игроков клана' : festOff ? 'Откроется в новогодний сезон' : fdone ? 'На сегодня всё — приходите завтра' : S.energy < 1 ? 'Не хватает энергии' : 'В бой'}</button></div>`}</div>`;
   const center = `<div class="panel"><h2 class="pt">${bTab === 'pvp' ? 'Битвы с игроками' : 'Особые битвы'}</h2>
@@ -8121,6 +8132,7 @@ function famPop(fm) {
   const ks = battle.keys.filter(k => bfamOf(k) === fm), slot = $('.ifam[data-fam="' + fm + '"]'), bar = $('#bbar');
   if (!slot) return;
   p.innerHTML = `<b>${BFAM_NAME[fm]}</b><div class="iprow">` + ks.map(k => { const d = ITEMS[k]; return `<button class="cell islot r${d.tier}${battle.sel[fm] === k ? ' on' : ''}" data-act="famPick" data-id="${fm}" data-k="${k}" id="cb-${k}" aria-label="${esc(d.name)}"${tipAttr(itemTip(k, 0))}><span class="ic">${itemIcon(k)}</span><i class="cdw"></i><b class="cdt"></b><i class="ct cnt">0</i></button>`; }).join('') + '</div>';
+  { const row = p.querySelector('.iprow'), fit = Math.max(3, Math.floor(((bar && bar.clientWidth) || 640) - 30) / 60 | 0); if (row) row.style.setProperty('--cols', Math.max(1, Math.min(ks.length, 10, fit))); }   // ряды по 10 (уже на узком экране)
   p.dataset.fam = fm; p.hidden = false;
   // ряд — прямо над кнопкой вида (по центру над ней, не выходя за края панели); масштаб сцены учитывается через offset*
   let sx = 0; for (let e = slot; e && e !== bar; e = e.offsetParent) sx += e.offsetLeft;

@@ -851,7 +851,7 @@ body.zg3dragging{cursor:grabbing;user-select:none}
 @keyframes supfl{from{background-position:0 0}to{background-position:0 100%}}
 @media (prefers-reduced-motion:reduce){.supf{animation:none}}
 /* NFX-BEGIN эффекты ников (2026-12-16): выдаёт администратор, s.nfx = { fx, c, c2 }. --nc — основной цвет, --nc2 — второй. Тот же блок — в rz-new-era.html */
-.nfx{--nc:#22e6e0;--nc2:#ffffff;display:inline-block;position:relative;font-weight:inherit;padding:6px 12px;margin:-6px -12px;vertical-align:baseline}   /* поля под свечение: иначе Chrome режет его по рамке ника (2026-12-16) */
+.nfx{--nc:#22e6e0;--nc2:#ffffff;display:inline-block;position:relative;font-weight:inherit}
 .nfx-clip{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent !important}
 .nfx-glow{color:var(--nc) !important;text-shadow:0 0 3px var(--nc),0 0 9px var(--nc)}
 .nfx-neon{color:#fff !important;text-shadow:0 0 2px #fff,0 0 5px var(--nc),0 0 8px var(--nc),0 0 13px var(--nc);animation:nfxNeon 2.4s ease-in-out infinite}
@@ -2271,7 +2271,7 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .rtrows{flex:1;min-height:0;overflow-y:auto;display:grid;gap:3px;align-content:start;padding-right:2px}
 .rtr{background:linear-gradient(90deg,#241f17,#1a1610);border:1px solid #2f2a22;border-radius:7px;font-size:13px;transition:background .15s}.rtr:hover{background:linear-gradient(90deg,#2e2719,#1f1a12)}
 .rtr.me{border-color:#e0a42a;background:linear-gradient(90deg,#4a3410,#261c0c);box-shadow:0 0 10px #e0a42a33}
-.rtr b{display:flex;flex-direction:column;min-width:0;font-weight:600}.rtr b>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rtr b small{font:400 11px var(--font-b);color:#9a8f7c}.rtr em{color:#7be08a;font-style:normal}
+.rtr b{display:flex;flex-direction:column;min-width:0;font-weight:600}.rtr b>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rtr b>span.nfx{overflow:visible;align-self:flex-start;max-width:100%}   /* свечение ника не обрезать (2026-12-16) */.rtr b small{font:400 11px var(--font-b);color:#9a8f7c}.rtr em{color:#7be08a;font-style:normal}
 .rts{font:700 14px var(--font-m);color:#ffd27a}
 .rtp{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 12.5px var(--font-m);color:#cfc3ab;background:#0006;border:1px solid #3a3226}
 .rtp.p1{background:radial-gradient(circle at 35% 30%,#fff3b0,#e0a42a 55%,#7a4e0a);color:#3a2404;border-color:#ffd27a;box-shadow:0 0 8px #ffd27a88}

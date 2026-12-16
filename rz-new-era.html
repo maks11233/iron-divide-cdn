@@ -2758,6 +2758,25 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .hdop.rare{border-color:#8a5bd0}.hdop.got{opacity:.7}.hdopt{display:flex;align-items:center;gap:6px}.hdopt b{font:600 15px/1.15 var(--font-d,Oswald,sans-serif);color:#f3e9d2}
 .hdop>p{margin:0;font-size:12px;line-height:1.3;color:#a89a80;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;flex:none}.hdop .bar{flex:none}
 .hdopr{display:flex;align-items:center;gap:8px;justify-content:space-between}.hdopr .btn{flex:none;min-height:24px!important;height:24px;padding:0 10px!important;font-size:12px!important}.hdrw{display:inline-flex;align-items:center;gap:2px 8px;font-size:12px;flex-wrap:nowrap;min-width:0;overflow:hidden}.hdop .hdrw *{white-space:nowrap}
+/* спецоперация 2.0: эмблема с кольцом прогресса, полоса, награды картинками */
+.hdops .hdop{flex-direction:row;align-items:center;gap:12px;padding:8px 12px;position:relative;background:radial-gradient(ellipse at 0% 50%,#f08a1c22,transparent 55%),repeating-linear-gradient(135deg,#ffffff05 0 6px,transparent 6px 14px),linear-gradient(#2a241c,#14110d);border-color:#5a4a34;box-shadow:inset 0 1px 0 #ffd27a1a,0 4px 14px #0008}
+.hdops .hdop::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:linear-gradient(#ffd27a,#f08a1c)}
+.hdops .hdop.rare{border-color:#8a5bd0;background:radial-gradient(ellipse at 0% 50%,#8a5bd033,transparent 55%),repeating-linear-gradient(135deg,#ffffff05 0 6px,transparent 6px 14px),linear-gradient(#251d2c,#120f16)}.hdops .hdop.rare::before{background:linear-gradient(#c9a2ff,#8a5bd0)}
+.hdops .hdop.rdy{border-color:#f0a52a;box-shadow:0 0 0 1px #f0a52a66,0 0 16px #f08a1c44}.hdops .hdop.got{opacity:.8}.hdops .hdop.got::before{background:#5a8a3c}
+.hdem{flex:none;position:relative;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#f0a52a calc(var(--pc)*1%),#2e2820 0);box-shadow:0 0 12px #f08a1c33}
+.hdem::after{content:'';position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3a3126,#16130f 75%);box-shadow:inset 0 2px 6px #000a}
+.hdem svg{position:relative;z-index:1;width:28px;height:28px;color:#ffd27a;margin-top:-10px;filter:drop-shadow(0 0 6px #f08a1c88)}.hdem b{position:absolute;z-index:1;bottom:12px;font:700 12px var(--font-d,Oswald,sans-serif);color:#e8dcc0}
+.hdop.rare .hdem{background:conic-gradient(#b48cff calc(var(--pc)*1%),#2a2433 0)}.hdop.rare .hdem svg{color:#d6c0ff}.hdop.got .hdem{background:conic-gradient(#6fc24a 100%,#0000 0)}.hdop.got .hdem svg{color:#9fe07a}
+.hdob{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.hdob .hdopt b{font-size:16px;color:#ffd27a;text-shadow:0 1px 6px #000}.hdnum{margin-left:auto;font:600 11px var(--font-d,Oswald,sans-serif);color:#8f8676}
+.hdob>p{margin:0;font-size:12px;line-height:1.3;color:#b8aa8e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdpb{position:relative;height:14px;border-radius:7px;background:#0d0b09;border:1px solid #3a342a;overflow:hidden}.hdpb>i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#c96a10,#f0a52a);box-shadow:0 0 8px #f08a1c88}.hdop.got .hdpb>i{background:linear-gradient(90deg,#3f9a2c,#7fd85a)}.hdop.rare .hdpb>i{background:linear-gradient(90deg,#6a3fb0,#b48cff)}
+.hdpb>span{position:relative;display:block;text-align:center;font:700 10.5px/12px var(--font-d,Oswald,sans-serif);color:#fff;text-shadow:0 1px 2px #000}
+.hdchs{display:flex;gap:5px;min-width:0;overflow:hidden}.hdch{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 2px;border-radius:5px;background:#0e0c0acc;border:1px solid #3a342a;font:600 12px var(--font-d,Oswald,sans-serif);color:#f3e9d2;white-space:nowrap}.hdch img{width:18px;height:18px;object-fit:contain}.hdch.it{padding:1px}.hdch .ic{width:20px;height:20px;display:grid;place-items:center}.hdch .ic img,.hdch .ic svg{width:20px;height:20px}
+.hdops .hdop{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:10px;row-gap:5px;align-items:center}
+.hdops .hdob{display:contents}.hdops .hdem{grid-row:1/3;grid-column:1;width:52px;height:52px}.hdops .hdem svg{width:22px;height:22px;margin-top:-9px}.hdops .hdem b{bottom:8px;font-size:11px}.hdops .hdem::after{inset:4px}
+.hdops .hdopt{grid-column:2;grid-row:1}.hdops .hdob>p{grid-column:2;grid-row:2}.hdops .hdpb{grid-column:1/-1;grid-row:3;align-self:end}.hdops .hdopr{grid-column:1/-1;grid-row:4}
+.hdops .hdopr .btn{min-width:88px;flex:none}.hdops .hdop.got .hdopr .btn{min-width:34px}.hdops .hdcar{gap:4px}
+.hdops .hdarr{width:20px;border-radius:50%;align-self:center;height:40px;font-size:22px;background:radial-gradient(circle,#3a3126,#16130f);box-shadow:0 2px 6px #000a}
 .hddots{flex:none;display:flex;justify-content:center;gap:6px}.hddot{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid #6a5d48;background:#2a251e;cursor:pointer}.hddot.rdy{background:#f08a1c}.hddot.got{background:#5a8a3c}.hddot.on{outline:2px solid #ffd27a;outline-offset:1px}
 .hdqs .pt .hdall{margin-left:auto;min-height:22px!important;height:22px;padding:0 10px!important;font-size:11.5px!important}
 .hdql{flex:1;min-height:0;align-self:stretch;display:flex;flex-direction:column;gap:5px;justify-content:center;overflow:hidden}
@@ -4812,15 +4831,22 @@ function hdDaily() {
 }
 /* спецоперации: одна карточка, стрелки и точки — листать */
 let hdOpI = null;
+const HD_OPI = { kills: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', wins: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+  diff: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>', collect: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  elite: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>', mission: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  flawless: '<path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>', cls: '<circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5"/>' };
 function hdOps() {
   const list = (S.ops && S.ops.list) || [], n = list.length, dk = dayKey(Date.now(), S.tz), end = (dk + 1) * 86400000 + (S.tz || 0) * 60000, left = end - Date.now();
   if (hdOpI == null || hdOpI >= n) { const a = list.findIndex(o => o.done && !o.got), b = list.findIndex(o => !o.got); hdOpI = Math.max(0, a >= 0 ? a : b >= 0 ? b : 0); }
   const done = list.filter(o => o.got).length, o = list[hdOpI], tm = Math.floor(left / 3600000) + ':' + String(Math.floor(left / 60000) % 60).padStart(2, '0');
   let card = '<p class="muted">Спецопераций пока нет.</p>';
-  if (o) { const T = OP_TYPES[o.type], v = Math.min(o.goal, o.prog), can = o.done && !o.got;
-    card = `<div class="hdop${o.got ? ' got' : ''}${o.rare ? ' rare' : ''}"><div class="hdopt"><b>${T.name}</b>${o.rare ? '<span class="tag rare">редкая</span>' : ''}</div><p title="${esc(String(T.text(o.goal, o)).replace(/<[^>]+>/g, ''))}">${T.text(o.goal, o)}</p>
-      <div class="bar xp"><i style="width:${v / o.goal * 100}%"></i><span>${fmt(v)} / ${fmt(o.goal)}</span></div>
-      <div class="hdopr"><span class="hdrw"${tipAttr('<b>Награда</b><br>' + rwH(o) + (o.item ? '<br>' + esc(ITEMS[o.item].name) : ''))}>${rwH({ c: o.c })}${o.s || o.p || o.nx || o.item ? ' <em>+ ещё</em>' : ''}</span><button class="btn sm ${can ? 'hot' : 'dim'}" data-act="claimOp" data-i="${hdOpI}" ${can ? '' : 'disabled'}>${o.got ? '✓' : can ? 'Забрать' : 'В процессе'}</button></div></div>`; }
+  if (o) { const T = OP_TYPES[o.type], v = Math.min(o.goal, o.prog), can = o.done && !o.got, pc = Math.round(v / o.goal * 100), txt = String(T.text(o.goal, o));
+    const chips = [['c', o.c], ['s', o.s], ['p', o.p], ['nx', o.nx]].filter(([, x]) => x > 0).map(([k, x]) => `<span class="hdch"><img src="${HD_IMG[k]}" alt="">${hdAmt(x)}</span>`).join('') + (o.item && ITEMS[o.item] ? `<span class="hdch it"${tipAttr(esc(ITEMS[o.item].name))}><span class="ic">${itemIcon(o.item)}</span></span>` : '');
+    card = `<div class="hdop t-${o.type}${o.got ? ' got' : can ? ' rdy' : ''}${o.rare ? ' rare' : ''}">
+      <div class="hdem" style="--pc:${pc}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${HD_OPI[o.type] || HD_OPI.wins}</svg><b>${o.got ? '✓' : pc + '%'}</b></div>
+      <div class="hdob"><div class="hdopt"><b>${T.name}</b>${o.rare ? '<span class="tag rare">редкая</span>' : ''}<span class="hdnum">${hdOpI + 1}/${n}</span></div><p title="${esc(txt.replace(/<[^>]+>/g, ''))}">${txt}</p>
+      <div class="hdpb"><i style="width:${pc}%"></i><span>${fmt(v)} / ${fmt(o.goal)}</span></div>
+      <div class="hdopr"><span class="hdchs">${chips}</span><button class="btn sm ${can ? 'hot' : 'dim'}" data-act="claimOp" data-i="${hdOpI}" ${can ? '' : 'disabled'}>${o.got ? '✓' : can ? 'Забрать' : 'В процессе'}</button></div></div></div>`; }
   const dots = list.map((x, i) => `<button class="hddot${i === hdOpI ? ' on' : ''}${x.got ? ' got' : x.done ? ' rdy' : ''}" data-act="hdOp" data-id="${i}" aria-label="Операция ${i + 1}"></button>`).join('');
   return `<div class="panel hdp hdops"><h2 class="pt">Спецоперации <small>${done}/${n} · обновление ${tm}</small></h2>
     <div class="hdcar"><button class="hdarr" data-act="hdOp" data-id="${(hdOpI - 1 + n) % Math.max(1, n)}" aria-label="Назад" ${n > 1 ? '' : 'disabled'}>‹</button>${card}<button class="hdarr" data-act="hdOp" data-id="${(hdOpI + 1) % Math.max(1, n)}" aria-label="Вперёд" ${n > 1 ? '' : 'disabled'}>›</button></div>
@@ -4834,7 +4860,7 @@ function hdQuests() {
   const rows = DAILY_QUESTS.map(q => { const v = Math.min(q.goal, S.dq.p[q.id] || 0), done = v >= q.goal, got = S.dq.got[q.id], rw = questRw(q, L);
     const btn = got ? '<span class="hdok">✓</span>' : done ? `<button class="btn sm hot" data-act="claimQuest" data-id="${q.id}">Забрать</button>` : `<button class="btn sm dim hdgo" data-act="go" data-id="${HD_QGO[q.id]}" aria-label="Перейти">»</button>`;
     return `<div class="hdq${got ? ' got' : ''}"><svg class="hdqi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${HD_QI[q.id] || HD_QI.win}</svg><b>${q.name}</b><div class="bar xp${done ? ' ok' : ''}"><i style="width:${v / q.goal * 100}%"></i><span>${v} / ${q.goal}</span></div><span class="hdrw"${tipAttr(rwH(rw))}><img src="${HD_IMG.c}" alt="">${hdAmt(rw.c)}</span>${btn}</div>`; }).join('');
-  return `<div class="panel hdp hdqs"><h2 class="pt">Задания дня <small>${doneN}/${DAILY_QUESTS.length}</small><button class="btn sm hdall" data-act="tasksOpen" title="Контрольная миссия, спецоперации и все задания">Все задания</button></h2><div class="hdql">${rows}</div></div>`;
+  return `<div class="panel hdp hdqs"><h2 class="pt">Задания дня <small>${doneN}/${DAILY_QUESTS.length}</small></h2><div class="hdql">${rows}</div></div>`;
 }
 
 /* ---- home ---- */

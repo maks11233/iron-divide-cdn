@@ -1551,7 +1551,7 @@ body.zlock #nav,body.zlock #hud{display:none!important}
 .btlc img{width:120px;aspect-ratio:3/2;object-fit:cover;border-radius:5px;flex:none;background:#1a1712}
 /* лимит наград на сегодня пройден (2026-12-16, просьба игроков): плашка в правом нижнем углу картинки */
 .unit.nohp .uhp{display:none}
-.btlim{position:relative;flex:none;line-height:0}.btlim img{display:block}.btlim .nocap{position:absolute;right:3px;bottom:3px;max-width:calc(100% - 6px);padding:2px 5px;border-radius:3px;background:rgba(20,10,6,.88);border:1px solid #c0452b;color:#ffb39a;font:700 10px/1.25 var(--font-d);letter-spacing:.04em;text-transform:uppercase;text-align:right;white-space:normal}.btlc.capd img{filter:saturate(.45) brightness(.75)}.stimg .nocap{position:absolute;right:8px;bottom:8px;padding:4px 9px;border-radius:4px;background:rgba(20,10,6,.9);border:1px solid #c0452b;color:#ffb39a;font:700 12px/1.2 var(--font-d);letter-spacing:.05em;text-transform:uppercase;line-height:1.2}
+.btlim{position:relative;flex:none;line-height:0}.btlim img{display:block}.btlim .nocap{position:absolute;right:3px;bottom:3px;max-width:calc(100% - 6px);padding:2px 5px;border-radius:3px;background:rgba(20,10,6,.88);border:1px solid #c0452b;color:#ffb39a;font:700 10px/1.25 var(--font-d);letter-spacing:.04em;text-transform:uppercase;text-align:right;white-space:nowrap}.btlc.capd img{filter:saturate(.45) brightness(.75)}.stimg .nocap{position:absolute;right:8px;bottom:8px;padding:4px 9px;border-radius:4px;background:rgba(20,10,6,.9);border:1px solid #c0452b;color:#ffb39a;font:700 12px/1.2 var(--font-d);letter-spacing:.05em;text-transform:uppercase;line-height:1.2}
 .btlc b{display:block;font:600 17px/1.2 var(--font-d);letter-spacing:.03em}.btlc small{display:block;margin-top:3px;color:var(--muted);font-size:12.5px}
 .camp2 .clab2 rect{fill:rgba(12,10,8,.72);stroke:rgba(240,194,122,.45);stroke-width:1}.camp2 .clab2 .n{font:600 10.5px var(--font-d,sans-serif);letter-spacing:.03em;fill:#f3ead6}.camp2 .clab2 .s{font:500 8.5px var(--font-b,sans-serif);fill:#f0c27a}
 .camp2 .clab2.ghost rect{fill:rgba(12,10,8,.5);stroke:rgba(200,190,170,.25)}.camp2 .clab2.ghost .n{fill:#bdb4a2}.camp2 .clab2.ghost .s{fill:#9a9284}.camp2 .clab2.bld rect{stroke:#e9b84a}
@@ -7286,7 +7286,8 @@ function viewEvent() {
 const btlWins = id => (S.dm && S.dm.day === dayKey(Date.now(), S.tz) && S.dm.bw && S.dm.bw[id]) | 0;
 const rwCapped = (id, ny) => ny ? !!ny.done : FEST[id] ? festWins(S, id) >= FEST_DAY : BTL_DAY[id] ? btlWins(id) >= BTL_DAY[id] : false;
 const NOCAP = '<i class="nocap" title="Лимит побед с наградой на сегодня пройден. Бой доступен, но без награды — до завтра.">Награды на сегодня закончились</i>';
-const btlImg = (src, capd) => `<span class="btlim"><img src="${src}" alt="" loading="lazy" onerror="this.remove()">${capd ? NOCAP : ''}</span>`;
+const NOCAP_S = '<i class="nocap" title="Лимит побед с наградой на сегодня пройден. Бой доступен, но без награды — до завтра.">Без наград</i>';   // на маленькой картинке — коротко
+const btlImg = (src, capd) => `<span class="btlim"><img src="${src}" alt="" loading="lazy" onerror="this.remove()">${capd ? NOCAP_S : ''}</span>`;
 let grpSel = null;
 function viewGroup() {
   partyLoad();   /* 2026-12-13: флаги режимов (Узел связи, Рейд, Оборона) — и здесь, а не только во вкладке PvP */

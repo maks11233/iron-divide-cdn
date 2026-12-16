@@ -3232,6 +3232,24 @@ const Online = {
   },
   vis(st) { try { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ t: 'vis', s: st })); } catch (e) {} },   // открыт / свёрнут / закрывается
   retry() { clearTimeout(this.wsTimer); const d = Math.min(30000, 1000 * Math.pow(2, this.wsTry++)); this.wsTimer = setTimeout(() => this.connect(), d); },
+  // возврат в приложение (2026-12-16): пока оно свёрнуто, телефон замораживает страницу и соединение тихо умирает —
+  // раньше это замечалось только через ~45 с (ping) плюс пауза повтора до 30 с. Теперь при возврате: долго не было — сразу новое соединение;
+  // недолго — ping, и если за 3 с нет ответа — новое соединение. После переподключения подтягивается свежее состояние (again в hello).
+  hidAt: 0, wakeT: 0,
+  fresh() {   // бросить старое соединение (не ждать его закрытия — на мёртвой сети это долго) и открыть новое сейчас же
+    const ws = this.ws; clearInterval(this.wsPing); clearTimeout(this.wsTimer); clearTimeout(this.wakeT);
+    if (ws) { ws.onclose = ws.onmessage = null; try { ws.close(); } catch (e) {} } this.ws = null;
+    this.wsTry = Math.max(1, this.wsTry); this.connect();
+  },
+  wake() {
+    if (!this.on || this.stopped || !S) return;
+    const away = this.hidAt ? Date.now() - this.hidAt : 0; this.hidAt = 0;
+    const ws = this.ws;
+    if (!ws || ws.readyState > 1 || away > 25000) { this.fresh(); return; }
+    if (ws.readyState === 0) return;   // уже подключается
+    const t = Date.now(); try { ws.send('{"t":"ping"}'); } catch (e) { this.fresh(); return; }
+    clearTimeout(this.wakeT); this.wakeT = setTimeout(() => { if (this.ws === ws && this.wsPong < t) this.fresh(); }, 3000);
+  },
   onMsg(m) {
     if (m.t === 'hello') {
       const again = this.wsTry > 0; this.wsTry = 0; netState(true);
@@ -3652,7 +3670,11 @@ function netState(up) {
   if (up) { el.hidden = true; return; }
   netT = setTimeout(() => { if (!Online.ws || Online.ws.readyState !== 1) el.hidden = false; }, 3000);
 }
-window.addEventListener('online', () => { if (Online.on && S && !Online.stopped) { Online.wsTry = 0; Online.connect(); } });
+window.addEventListener('online', () => { if (Online.on && S && !Online.stopped) { if (Online.ws && Online.ws.readyState === 1) Online.wake(); else Online.fresh(); } });
+// возврат в свёрнутое приложение / вкладку — быстрая проверка связи (Online.wake)
+document.addEventListener('visibilitychange', () => { if (document.hidden) Online.hidAt = Date.now(); else Online.wake(); });
+document.addEventListener('resume', () => Online.wake());   // Android-приложение (Capacitor/Cordova)
+window.addEventListener('pageshow', e => { if (e.persisted) Online.wake(); });
 const Api = { call: (action, payload) => Online.on ? Online.call(action, payload) : Promise.resolve().then(() => LocalServer.handle(action, payload)) };
 // ==== HOST END
 

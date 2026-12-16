@@ -4853,7 +4853,7 @@ function hdOps() {
   const done = list.filter(o => o.got).length, o = list[hdOpI], tm = Math.floor(left / 3600000) + ':' + String(Math.floor(left / 60000) % 60).padStart(2, '0');
   let card = '<p class="muted">Спецопераций пока нет.</p>';
   if (o) { const T = OP_TYPES[o.type], v = Math.min(o.goal, o.prog), can = o.done && !o.got, pc = Math.round(v / o.goal * 100), txt = String(T.text(o.goal, o));
-    const chips = [['c', o.c], ['s', o.s], ['p', o.p], ['nx', o.nx]].filter(([, x]) => x > 0).map(([k, x]) => `<span class="hdch"><img src="${HD_IMG[k]}" alt="">${hdAmt(x)}</span>`).join('') + (o.item && ITEMS[o.item] ? `<span class="hdch it"${tipAttr(esc(ITEMS[o.item].name))}><span class="ic">${itemIcon(o.item)}</span></span>` : '');
+    const chips = [['c', o.c], ['s', o.s], ['p', o.p], ['nx', o.nx]].filter(([, x]) => x > 0).map(([k, x]) => `<span class="hdch"${tipAttr('<b>' + ({ c: 'Кредиты', s: 'Припасы', p: 'Детали', nx: 'Nexus' })[k] + '</b>: ' + fmt(x))}><img src="${HD_IMG[k]}" alt="">${hdAmt(x)}</span>`).join('') + (o.item && ITEMS[o.item] ? `<span class="hdch it"${tipAttr(esc(ITEMS[o.item].name))}><span class="ic">${itemIcon(o.item)}</span></span>` : '');
     card = `<div class="hdop t-${o.type}${o.got ? ' got' : can ? ' rdy' : ''}${o.rare ? ' rare' : ''}">
       <div class="hdem" style="--pc:${pc}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${HD_OPI[o.type] || HD_OPI.wins}</svg><b>${o.got ? '✓' : pc + '%'}</b></div>
       <div class="hdob"><div class="hdopt"><b>${T.name}</b>${o.rare ? '<span class="tag rare">редкая</span>' : ''}<span class="hdnum">${hdOpI + 1}/${n}</span></div><p title="${esc(txt.replace(/<[^>]+>/g, ''))}">${txt}</p>
@@ -4871,7 +4871,7 @@ function hdQuests() {
   const L = cmdF().lvl, doneN = DAILY_QUESTS.filter(q => (S.dq.p[q.id] || 0) >= q.goal).length;
   const rows = DAILY_QUESTS.map(q => { const v = Math.min(q.goal, S.dq.p[q.id] || 0), done = v >= q.goal, got = S.dq.got[q.id], rw = questRw(q, L);
     const btn = got ? '<span class="hdok">✓</span>' : done ? `<button class="btn sm hot" data-act="claimQuest" data-id="${q.id}">Забрать</button>` : `<button class="btn sm dim hdgo" data-act="go" data-id="${HD_QGO[q.id]}" aria-label="Перейти">»</button>`;
-    return `<div class="hdq${got ? ' got' : ''}"><svg class="hdqi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${HD_QI[q.id] || HD_QI.win}</svg><b>${q.name}</b><div class="bar xp${done ? ' ok' : ''}"><i style="width:${v / q.goal * 100}%"></i><span>${v} / ${q.goal}</span></div><span class="hdrw"${tipAttr(rwH(rw))}><img src="${HD_IMG.c}" alt="">${hdAmt(rw.c)}</span>${btn}</div>`; }).join('');
+    return `<div class="hdq${got ? ' got' : ''}"><svg class="hdqi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${HD_QI[q.id] || HD_QI.win}</svg><b>${q.name}</b><div class="bar xp${done ? ' ok' : ''}"><i style="width:${v / q.goal * 100}%"></i><span>${v} / ${q.goal}</span></div><span class="hdrw"${tipAttr('<b>Кредиты</b>: ' + fmt(rw.c) + (rw.s || rw.p || rw.nx ? '<br>' + rwH(rw) : ''))}><img src="${HD_IMG.c}" alt="">${hdAmt(rw.c)}</span>${btn}</div>`; }).join('');
   return `<div class="panel hdp hdqs"><h2 class="pt">Задания дня <small>${doneN}/${DAILY_QUESTS.length}</small></h2><div class="hdql">${rows}</div></div>`;
 }
 

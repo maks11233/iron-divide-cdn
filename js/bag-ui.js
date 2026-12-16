@@ -10,8 +10,8 @@ function mercMark() { return '<b class="mmark" title="Броня наёмник�
 const BagUI = (() => {
   const Q = { q: '', tab: 'all', tier: '', lvl: '' };   // фильтр: вкладка прячет чужие вещи, поиск/качество/уровень — подсветка (места вещей не меняются)
   /* вкладки как в магазине (2026-11-30, просьба игрока) + «Контейнеры»; деление то же, что у магазина (TABI) */
-  const BTABS = [['all', 'Всё'], ['weapon', 'Оружие'], ['armor', 'Броня'], ['merc', 'Бойцам'], ['gear', 'Прочее'], ['use', 'Расходники'], ['buff', 'Бафы'], ['ct', 'Контейнеры']];
-const BTAB_SH = { use: 'Расход.', ct: 'Ящики' };   // короткие подписи вкладок (полное имя — в подсказке)
+  const BTABS = [['all', 'Всё'], ['weapon', 'Оружие'], ['armor', 'Экипировка'], ['merc', 'Бойцам'], ['use', 'Расходники'], ['buff', 'Бафы'], ['ct', 'Контейнеры']];   // «Броня» + «Прочее» = «Экипировка» (2026-12-16)
+const BTAB_SH = { armor: 'Экипир.', use: 'Расход.', ct: 'Ящики' };   // короткие подписи вкладок (полное имя — в подсказке)
 const BTAB_IC = {   // значки вкладок рюкзака (2026-12-16)
   all: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
   weapon: '<path d="M3 14h13l3-3h2v4h-4l-1 2H9l-1 3H5l1-3H3z"/>',
@@ -21,7 +21,7 @@ const BTAB_IC = {   // значки вкладок рюкзака (2026-12-16)
   use: '<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M12 10v7M8.5 13.5h7"/>',
   buff: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
   ct: '<path d="M3 8l9-4 9 4v9l-9 4-9-4zM3 8l9 4 9-4M12 12v9"/>' };
-  const tabOf = it => RZStore.isCt(it) ? 'ct' : typeof TABI === 'function' ? TABI(D(it.key)) : TAB_OF(D(it.key).slot);
+  const tabOf = it => { const x = RZStore.isCt(it) ? 'ct' : typeof TABI === 'function' ? TABI(D(it.key)) : TAB_OF(D(it.key).slot); return x === 'gear' ? 'armor' : x; };
   const wins = [];                                  // открытые окна: { uid, x, y, z }
   let zTop = 50, menu = null, dragS = null, lastTap = { uid: '', at: 0 }, sortBy = 'cat';
   const mob = () => window.innerWidth < 760 || window.innerHeight < 560;   // телефон: узкий экран или альбомная ориентация (низкий)
@@ -384,7 +384,7 @@ const BTAB_IC = {   // значки вкладок рюкзака (2026-12-16)
   // действия кнопок (подключаются к общему обработчику H)
   const acts = {
     bagUnc: () => uncWin(),
-    bagTab: d => { Q.tab = d.id || 'all'; for (const b of document.querySelectorAll('.btabs button')) b.setAttribute('aria-pressed', String(b.dataset.id === Q.tab)); applyFilter(); },
+    bagTab: d => { Q.tab = d.id === 'gear' ? 'armor' : d.id || 'all'; for (const b of document.querySelectorAll('.btabs button')) b.setAttribute('aria-pressed', String(b.dataset.id === Q.tab)); applyFilter(); },
     bagSort: d => { const w = d.w || 'inv', sel = w === 'inv' ? document.getElementById('bagSortBy') : document.querySelector(`[data-wsort="${w}"]`); doAct('bagSort', { w, by: sel ? sel.value : sortBy }); },
     bagMerge: d => doAct('bagMerge', { w: d.w || 'inv' }).then(r => { if (r) toast(r.merged ? 'Стопки объединены.' : 'Объединять нечего.'); }),
     bagAuto: d => doAct('bagAuto', d.uid ? { uid: d.uid } : {}).then(r => { if (r) toast(r.moved ? 'Разложено предметов: ' + r.moved + '.' : 'Подходящих вещей нет или контейнеры полны.'); }),

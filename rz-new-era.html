@@ -8490,7 +8490,7 @@ const Live = {
     const V = { f: F, ev: flip ? [] : cb.ev, _n: 0, map: cb.map, nests: cb.nests, fest: cb.fest, live: true,
       get tick() { return cb.tick; }, get over() { return cb.over; }, get winner() { return flip && cb.winner ? (cb.winner === 'A' ? 'E' : 'A') : cb.winner; }, get timeout() { return cb.timeout; },
       get cons() { return cb.consO[me]; }, get used() { return cb.usedO[me]; }, get cdu() { return cb.cduO[me]; }, get auto() { return cb.autoO[me] !== false; }, set auto(v) {},
-      get gdmg() { return cb.gdmg; }, get hold() { return cb.hold; }, get aggro() { return fl(cb.aggro); },
+      get gdmg() { return cb.gdmg; }, get hold() { return cb.hold; }, get aggro() { return fl(cb.aggro); }, get strm() { return cb.strm; },   /* поток врагов «Охраны Деда Мороза» */
       get orders() { return cb.orders; }, get cap() { const c = cb.cap, sw = s => (s ? (s === 'A' ? 'E' : 'A') : null); if (!c || !flip) return c; return { pts: c.pts.map(p => Object.assign({}, p, { own: sw(p.own), by: sw(p.by) })), sc: { A: c.sc.E, E: c.sc.A }, goal: c.goal }; } };   /* Битвы 2.0: «Захват точки» — для стороны E зеркально */
     V.pull = () => { if (!flip) return; for (; V._n < cb.ev.length; V._n++) { const e = cb.ev[V._n]; V.ev.push(Object.assign({}, e, 's' in e ? { s: fl(e.s) } : {}, 'd' in e ? { d: fl(e.d) } : {})); } };
     return V;
@@ -8625,7 +8625,9 @@ function vipHud(b) { const st = document.getElementById('stage'); if (!st) retur
   const cur = W.filter(w => b.tick >= w * FW).length || 1, nx = W.find(w => b.tick < w * FW), left = nx != null ? Math.ceil((nx * FW - b.tick) / 5) : 0;
   if (battle && battle.vipW !== cur) { if (battle.vipW && cur > battle.vipW) toast('Волна ' + cur + (cur === W.length && b.fest === 'santa' ? ' — атаманы!' : '!')); battle.vipW = cur; }
   const col = k > 0.5 ? '#5fd06a' : k > 0.25 ? '#e2b13c' : '#e2563c';
-  const html = '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px"><span>' + esc(v.name) + ' · ' + Math.ceil(Math.max(0, v.hp)) + ' / ' + Math.round(v.maxHp) + '</span><span style="opacity:.85">Волна ' + cur + ' из ' + (W.length || 1) + (nx != null ? ' · следующая через ' + left + ' с' : '') + '</span></div>'
+  /* 2026-12-16: «Охрана Деда Мороза» — поток врагов (b.strm): вместо волн — сколько врагов осталось */
+  const SM = b.strm, eLeft = SM ? SM.Q.length + b.f.filter(x => x.side === 'E' && x.alive && !x.dorm).length : 0;
+  const html = '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px"><span>' + esc(v.name) + ' · ' + Math.ceil(Math.max(0, v.hp)) + ' / ' + Math.round(v.maxHp) + '</span><span style="opacity:.85">' + (SM ? 'Врагов осталось: ' + eLeft + ' из ' + SM.n : 'Волна ' + cur + ' из ' + (W.length || 1) + (nx != null ? ' · следующая через ' + left + ' с' : '')) + '</span></div>'
     + '<div style="height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:' + (k * 100).toFixed(1) + '%;background:' + col + ';transition:width .25s"></div></div>';
   if (el.innerHTML !== html) el.innerHTML = html; }
 function capHud(b) { const c = b && b.cap, st = document.getElementById('stage'); if (!st) return;

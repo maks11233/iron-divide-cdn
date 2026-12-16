@@ -1459,6 +1459,7 @@ body.zlock #nav,body.zlock #hud{display:none!important}
 .err{min-height:18px;margin:0;color:#ff8d7d;font-size:13px}
 .wzb{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 #authFields{display:flex;flex-direction:column;gap:12px}
+#appupd{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,#14100bf2,#050403fa)}#appupd .aub{max-width:520px;width:100%;padding:24px 26px;text-align:center;background:linear-gradient(180deg,#241d15,#130f0b);border:1px solid #6b5332;border-radius:10px;box-shadow:0 20px 60px #000c,inset 0 1px 0 #ffffff12}#appupd h2{margin:0 0 10px;font-size:24px;letter-spacing:.12em;text-transform:uppercase;color:#ffd27a}#appupd p{margin:0 0 12px;color:#e6dcc6;line-height:1.4}#appupd .aun{color:#c9bda3;font-size:14px}#appupd .aus{margin:12px 0 0;color:#a89b82;font-size:13px}#appupd .btn{min-width:240px;min-height:48px;font-size:16px}
 #net{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;background:#3a1410ee;border:1px solid #c2503c;color:#ffd9cf;font:600 13px/1.2 'IBM Plex Sans',sans-serif;box-shadow:0 4px 14px #0008;pointer-events:none}
 #net[hidden]{display:none}
 #net i{width:9px;height:9px;border-radius:50%;background:#ff6b52;animation:netb 1s ease-in-out infinite alternate}
@@ -3158,7 +3159,7 @@ const Online = {
   device: window.rzNative ? window.rzNative.platform : /Android/i.test(navigator.userAgent) ? 'android' : 'web',
   async detect() {
     if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
-    try { const t0 = DATE_NOW0(), r = await fetch('api/health', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); this.on = j && j.server === 'rz-new-era'; this.health = j; this.beta = !!(j && j.beta); if (this.on) syncClock(j.time, t0); if (this.on && j.maintPlan) setTimeout(() => MPlan.set(j.maintPlan), 0); if (this.on && j.maintenance) { if (j.maintFull) Maint.cover(true); setTimeout(() => Maint.show(j.maintenance, !!j.maintFull), 0); } } } catch (e) {}
+    try { const t0 = DATE_NOW0(), r = await fetch('api/health', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); this.on = j && j.server === 'rz-new-era'; this.health = j; this.beta = !!(j && j.beta); if (this.on) syncClock(j.time, t0); if (this.on && j.maintPlan) setTimeout(() => MPlan.set(j.maintPlan), 0); if (this.on && j.upd) setTimeout(() => AppUpd.show(j.upd), 0); if (this.on && j.maintenance) { if (j.maintFull) Maint.cover(true); setTimeout(() => Maint.show(j.maintenance, !!j.maintFull), 0); } } } catch (e) {}
     return this.on;
   },
   rt(v) {
@@ -3664,6 +3665,25 @@ document.addEventListener('change', async e => {
   const data = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
   const res = await socApi('POST', 'api/clan/img', { data }); if (res) { clanV = res; toast('Картинка клана обновлена.'); render(); }
 });
+/* обязательное обновление приложения (2026-12-16): сервер в /api/health.upd сообщает, что версия приложения устарела — игра закрыта экраном,
+   кнопка качает новую версию: Android — через intent:// (приложение отдаёт его системному браузеру, тот скачивает APK), Windows — во внешнем браузере */
+const AppUpd = {
+  show(u) {
+    if (!u || !u.file || document.getElementById('appupd')) return;
+    const url = location.origin + u.file, el = document.createElement('div');
+    el.id = 'appupd'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'appupdH');
+    el.innerHTML = `<div class="aub"><h2 id="appupdH">Обновите приложение</h2>
+      <p>Эта версия приложения${u.have ? ' (' + esc(u.have) + ')' : ''} устарела и больше не поддерживается. Установите версию <b>${esc(u.ver)}</b> — прогресс и вход сохранятся.</p>
+      ${u.note ? `<p class="aun">Что нового: ${esc(u.note)}</p>` : ''}
+      <button class="btn hot" type="button" id="appupdGo">Скачать обновление</button>
+      <p class="aus">${u.os === 'android' ? 'Файл скачается в браузере. Откройте его и нажмите «Установить» — поверх старой версии, удалять её не нужно.' : 'Установщик скачается в браузере. Закройте игру и запустите его.'}</p></div>`;
+    document.body.appendChild(el);
+    el.querySelector('#appupdGo').onclick = () => {
+      if (u.os === 'android') { const x = new URL(url); location.href = 'intent://' + x.host + x.pathname + '#Intent;scheme=https;action=android.intent.action.VIEW;end'; }
+      else window.open(url, '_blank');
+    };
+  }
+};
 function netState(up) {
   const el = document.getElementById('net'); if (!el) return;
   clearTimeout(netT);

@@ -2739,11 +2739,9 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .pl2sq{grid-template-columns:repeat(2,74px);justify-content:center;gap:3px 16px}.pl2sq .sqt{gap:2px}.pl2sq .sqt .sqf{width:74px!important;max-width:74px!important;height:74px!important;aspect-ratio:1!important}.pl2sq .sqn{font-size:11px}
 .pl2btn .btn{min-height:28px;padding:3px 10px;font-size:12px;letter-spacing:.02em}
 
-/* профиль → «Зона» (2026-12-16): кукла 4×2, справа итог и техника */
-.plzg{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:14px;align-items:start}
-.plzg .zgdoll{grid-template-columns:repeat(4,1fr);grid-template-areas:none!important;grid-auto-flow:row;gap:6px;padding:8px}.plzg .zgdoll .zgsl{grid-area:auto!important}.plzg .zgsl{padding:4px}.plzg .zgsl small{font-size:10.5px;line-height:1.15}
-.plzg .zgsum{grid-template-columns:repeat(3,minmax(0,1fr))}.plzg .zgveh{margin:0}
-@media (max-width:760px){.plzg{grid-template-columns:minmax(0,1fr)}}
+/* профиль → «Зона» (2026-12-16): как рюкзак Зоны — параметры · кукла на фоне Зоны · техника; только просмотр */
+.plzg3{height:100%;min-height:330px}.plzg3 .zg3sl,.plzg3 .zg3wpn{cursor:default}
+.plzgcar{display:grid;place-items:center;gap:4px;margin:4px 0 8px;padding:8px;border-radius:8px;background:radial-gradient(ellipse at 50% 60%,#3a3428,#15130f 75%);border:1px solid #3a342a}.plzgcar img{width:100%;max-height:120px;object-fit:contain}.plzgcar b{color:#ffd27a;font-size:14px}
 @media (max-width:480px) and (orientation:portrait){.sheet.plsheet.pl2{height:auto;max-height:none;overflow:visible;grid-template-columns:minmax(0,1fr)}.pl2nav{grid-row:auto;flex-direction:row}.pl2n{flex:1;justify-content:center;font-size:14px;padding:8px}.pl2head,.pl2body,.pl2btn{grid-column:1}.pl2head{flex-wrap:wrap}.pl2sum{width:100%;grid-template-columns:repeat(3,1fr)}.pl2flag{display:none}.pl2cols{grid-template-columns:minmax(0,1fr)}.pl2body{overflow:visible}}
 /* рюкзак: компактные параметры и атрибуты */
 .pk3>.panel:first-child .pt{font-size:18px;margin:0 0 4px}
@@ -7992,14 +7990,20 @@ function plMedals(d) {
 }
 /* снаряжение Зоны другого игрока (вкладка профиля «Зона», 2026-12-16): надетое, техника, итог — только просмотр */
 function plZone(d) {
-  const Z = d.zg; if (!Z || typeof ZG === 'undefined' || typeof zgSummary !== 'function') return '<p class="muted">Снаряжение Зоны пока не видно.</p>';
-  const doll = ZG.slots.map(sl => { const it = Z.eq[sl], D = it && ZGI[it.k];
-    return `<div class="zgsl s-${sl}${D ? ' on' : ''}" style="--qc:${D ? zgQc(it.q) : '#4a4237'};cursor:default"${D ? zgTipA(zgItemTip(it)) : ` title="${ZG.slotN[sl]} — пусто"`}>${D ? zgPic(it.k, sl) : zgSvg(sl, 'empty')}<small>${D ? esc(D.name) : ZG.slotN[sl]}</small></div>`; }).join('');
-  const V = Z.veh && ZGV[Z.veh.k], K = Z.kit;
-  const veh = V ? `<article class="zgveh on"><div class="zgvp">${zgPic(Z.veh.k, 'veh')}</div><div class="zgvt"><b>${esc(V.name)}</b><p class="muted">${esc(V.text || '')}</p>${K && K.veh ? `<div class="zgdur"><i style="width:${Math.round(K.veh.dur / (K.veh.max || 1) * 100)}%" class="${K.veh.dur <= 0 ? 'bad' : K.veh.dur < K.veh.max * 0.3 ? 'low' : ''}"></i><span>Прочность ${Math.round(K.veh.dur)}/${K.veh.max}</span></div>` : ''}</div></article>`
-    : `<p class="muted zgnote">Техника в поход не выбрана${Z.vehN ? ` (в гараже: ${Z.vehN})` : ''}.</p>`;
-  return `<div class="plzg"><div><h4 class="pl2h">Снаряжение Зоны <small class="muted">· действует только в Зоне</small></h4><div class="zgdoll">${doll}</div><h4 class="pl2h">Техника в походе</h4>${veh}</div>
-    <div><h4 class="pl2h">Итог снаряжения</h4>${K ? zgSummary(K) : ''}</div></div>`;
+  const Z = d.zg; if (!Z || typeof ZG === 'undefined' || typeof zg3Stats !== 'function') return '<p class="muted">Снаряжение Зоны пока не видно.</p>';
+  const G = { it: Object.entries(Z.eq).filter(([, it]) => ZGI[it.k]).map(([sl, it]) => ({ id: 'p' + sl, k: it.k, q: it.q | 0 })), eq: {}, wq: [], veh: [] };
+  for (const it of G.it) G.eq[ZGI[it.k].slot] = it.id;
+  const K = Z.kit || { st: {}, n: 0, r: 0, sets: [], veh: null, camo: null };
+  const slot = sl => zg3Slot(G, sl).replace(/ data-zgdrop="[^"]*"/, '').replace(/ title="[^"]*— пусто: перетащите сюда предмет"/, ` title="${ZG.slotN[sl]} — пусто"`);
+  const c = d.squad[0], Lk = lookOf(c), sk = typeof wardSk === 'function' ? wardSk(Lk.ws && WARD.skin[Lk.ws] ? Lk.ws : 'base', Lk.cimg || 'crown_m') : '';
+  const w = c.eq && c.eq.weapon && ITEMS[c.eq.weapon.key] ? c.eq.weapon.key : null, V = Z.veh && ZGV[Z.veh.k] ? Z.veh : null;
+  const wpn = `<div class="zg3wpn${w ? ' r' + ITEMS[w].tier : ''}"${w ? tipAttr(itemTip(w, c.eq.weapon.plus || 0)) : ''}>${w ? weaponIconH(w) : (typeof slotSil === 'function' ? slotSil('weapon') : '')}<small>Оружие</small></div>`;
+  const doll = `<div class="zg3doll"${zgBg('bg_zone')}>${V ? `<div class="zg3car">${zgVehImg(V.k)}</div>` : ''}${sk ? `<img class="zg3sk" src="${sk}" alt="" draggable="false">` : ''}
+    <div class="zg3col l">${ZG_DOLL.l.map(slot).join('')}${slot('wpn').replace('class="zg3sl ', 'class="zg3sl zg3wsl ')}</div>
+    <div class="zg3col r">${ZG_DOLL.r.map(slot).join('')}</div></div>`;
+  const right = V ? `<div class="zg3h">${zg3i('fuel')}Техника в походе</div><div class="plzgcar">${zgVehImg(V.k)}<b>${esc(ZGV[V.k].name)}</b></div>${zg3VehStatsHtml(V)}`
+    : `<div class="zg3h">${zg3i('fuel')}Техника</div><p class="muted zgnote">В поход идёт пешком${Z.vehN ? ` · в гараже: ${Z.vehN}` : ''}.</p>`;
+  return `<div class="zg3 pack plzg3"><section class="zg3p zg3left">${zg3Stats(K)}</section><section class="zg3p zg3mid">${doll}</section><section class="zg3p zg3rgt">${right}</section></div>`;
 }
 function playerSheet(M) {
   if (!M.d) return `<div class="sheet plsheet" role="dialog" aria-label="Игрок"><h3>${esc(M.q.name || 'Игрок')}</h3><p class="muted">Загружаем персонажа…</p><button class="btn dim full" data-act="closeModal">Закрыть</button></div>`;

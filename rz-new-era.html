@@ -2373,13 +2373,16 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .tapips{display:flex;gap:3px;margin-top:3px}.tapips i{flex:1;max-width:26px;height:6px;border-radius:2px;background:#2f2a22}.tapips i.on{background:linear-gradient(#ffd27a,#d2a23a)}.tapips i.rdy{background:#7be08a;box-shadow:0 0 6px #7be08a}
 .tach .btn{min-width:150px}.tachold{padding:8px 10px;margin-bottom:6px;border-radius:8px;border:1px solid #2f6fa6;background:#14202c}.tachold>b{display:block;font-size:13px;margin-bottom:6px}.tobtns{display:flex;flex-wrap:wrap;gap:6px}
 .tabf{display:block;font-size:11.5px;color:#9fe07a;margin-top:2px}.mtot{margin:10px 0 0;font-size:13px;color:#cfe8b8}.mtot b{color:#ffe9b0}.mcell small{color:#9fe07a!important;font-size:10.5px}.mcell.sp b{color:#ffd27a}
-.panel:has(.dollbox.wbx-cit_crown){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_cit_crown.webp?v=2) 50% 40%/cover no-repeat!important}
-.panel:has(.dollbox.wbx-cit_scarlet){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_cit_scarlet.webp?v=2) 50% 40%/cover no-repeat!important}
-.panel:has(.dollbox.wbx-poly){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_poly.webp?v=2) 50% 40%/cover no-repeat!important}
-.panel:has(.dollbox.wbx-ny){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_ny.webp?v=2) 50% 40%/cover no-repeat!important}
-.panel:has(.dollbox.wbx-adm){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_adm.webp?v=2) 50% 40%/cover no-repeat!important}
-.panel:has(.dollbox.wbx-legend){background:linear-gradient(180deg,#0b0907cc 0,#0b090722 22%,#0b090700 55%,#0b0907aa 100%),url(assets/ward/bg_legend.webp?v=2) 50% 40%/cover no-repeat!important}
+.dollbox.wbx-cit_crown{background-image:linear-gradient(180deg,#0b090799 0,#0b090700 28%,#0b090700 72%,#0b090755 100%),url(assets/ward/bg_cit_crown.webp?v=2)!important}
+.dollbox.wbx-cit_scarlet{background-image:linear-gradient(180deg,#0b090799 0,#0b090700 28%,#0b090700 72%,#0b090755 100%),url(assets/ward/bg_cit_scarlet.webp?v=2)!important}
+.dollbox.wbx-poly{background-image:linear-gradient(180deg,#0b090799 0,#0b090700 28%,#0b090700 72%,#0b090755 100%),url(assets/ward/bg_poly.webp?v=2)!important}
+.dollbox.wbx-ny{background-image:linear-gradient(180deg,#0b090799 0,#0b090700 28%,#0b090700 72%,#0b090755 100%),url(assets/ward/bg_ny.webp?v=2)!important}
+.dollbox.wbx-adm{background-image:linear-gradient(180deg,#0b090799 0,#0b090700 28%,#0b090700 72%,#0b090755 100%),url(assets/ward/bg_adm.webp?v=2)!important}
+.dollbox.wbx-legend{background-image:linear-gradient(180deg,#0b090799 0,#0b090700 28%,#0b090700 72%,#0b090755 100%),url(assets/ward/bg_legend.webp?v=2)!important}
 .panel:has(.dollbox.wbx) .dstat{text-shadow:0 2px 6px #000,0 0 2px #000}
+/* 2026-12-16: единый стандарт сцены куклы (рюкзак, отряд, профиль): фон — только на сцене, прижат низом, ноги на полу; сцена не шире 320 px */
+.dollbox.wbx{background-color:#0b0907!important;background-repeat:no-repeat!important;background-size:cover!important;background-position:50% 100%!important;border-radius:8px;box-shadow:inset 0 0 0 1px #00000090,0 0 0 1px #4a3d28,0 6px 18px #0009}
+.sqc .dollbox.sqdoll.wbx,.dollbox.wbx{width:min(100%,330px)!important;max-width:330px!important;margin-left:auto!important;margin-right:auto!important}
 .dollbox.wbx .doll{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important}
 .dollbox.wbx .doll img.wsk{object-fit:contain!important;object-position:50% 100%!important;-webkit-mask-image:none!important;mask-image:none!important;border:0!important;box-shadow:none!important;background:transparent!important;filter:drop-shadow(0 8px 12px #000c)}
 /* облик гардероба: чуть выше низа блока + тень под ногами */
@@ -2730,7 +2733,7 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .pl2p{padding:6px 8px}.pl2h{font-size:14px;padding:1px 0 3px 7px;margin-bottom:5px!important}
 .pl2prm{gap:3px;margin-bottom:7px}.pl2bar{height:19px;font-size:12px}
 .pl2attr{grid-template-columns:auto 1fr auto 1fr;gap:0 8px;font-size:12px;line-height:1.2}.pl2attr dd{padding-right:4px!important}.pl2attr dt,.pl2attr dd{padding:1px 0;white-space:nowrap}.pl2bar{height:18px}.pl2prm{gap:2px}
-.pl2c{gap:3px}.pl2c .dollbox.sqdoll{zoom:.92}.pl2who{gap:0}
+.pl2c{gap:3px}.pl2c .dollbox.sqdoll{zoom:.88}.pl2who{gap:0}
 .pl2who b{font-size:16px}.pl2who small{font-size:12px}.pl2pow{margin:3px auto 0;padding:1px 12px;font-size:12px}.pl2pow b{font-size:15px}
 .pl2sq{grid-template-columns:repeat(2,74px);justify-content:center;gap:3px 16px}.pl2sq .sqt{gap:2px}.pl2sq .sqt .sqf{width:74px!important;max-width:74px!important;height:74px!important;aspect-ratio:1!important}.pl2sq .sqn{font-size:11px}
 .pl2btn .btn{min-height:28px;padding:3px 10px;font-size:12px;letter-spacing:.02em}

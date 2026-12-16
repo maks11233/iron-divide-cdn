@@ -851,7 +851,7 @@ body.zg3dragging{cursor:grabbing;user-select:none}
 @keyframes supfl{from{background-position:0 0}to{background-position:0 100%}}
 @media (prefers-reduced-motion:reduce){.supf{animation:none}}
 /* NFX-BEGIN эффекты ников (2026-12-16): выдаёт администратор, s.nfx = { fx, c, c2 }. --nc — основной цвет, --nc2 — второй. Тот же блок — в rz-new-era.html */
-.nfx{--nc:#22e6e0;--nc2:#ffffff;display:inline-block;position:relative;font-weight:inherit}
+.nfx{--nc:#22e6e0;--nc2:#ffffff;display:inline-block;position:relative;font-weight:inherit;padding:6px 12px;margin:-6px -12px;vertical-align:baseline}   /* поля под свечение: иначе Chrome режет его по рамке ника (2026-12-16) */
 .nfx-clip{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent !important}
 .nfx-glow{color:var(--nc) !important;text-shadow:0 0 3px var(--nc),0 0 9px var(--nc)}
 .nfx-neon{color:#fff !important;text-shadow:0 0 2px #fff,0 0 5px var(--nc),0 0 8px var(--nc),0 0 13px var(--nc);animation:nfxNeon 2.4s ease-in-out infinite}

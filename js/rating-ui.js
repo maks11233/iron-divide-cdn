@@ -281,7 +281,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 .rtb{display:inline-flex;align-items:center;justify-content:center;object-fit:contain;border-radius:50%;flex:none}
 span.rtb{background:radial-gradient(circle at 40% 35%,#3d3830,#1a1713);border:2px solid var(--lc);color:var(--lc);font-size:10px;letter-spacing:-1px}.rtb0{border:2px dashed #6a6255;color:#8f877a;background:#1a1713}
 .rtnm{min-width:0}.rtnm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rtnm small{display:block;color:#9a9182;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rtnm small img,.rtnm small .emi{width:14px;height:14px;vertical-align:-2px}.rtnm b:has(.nfx){padding:6px 14px;margin:-6px -14px}.rtnm,.rtr{overflow:visible}
+.rtnm small img,.rtnm small .emi{width:14px;height:14px;vertical-align:-2px}.rtnm b:has(.nfx){padding:6px 0 6px 2px;margin:-6px 0 -6px -2px}
 .rtst{display:flex;flex-direction:column;align-items:flex-end;font-size:11px;color:#9a9182;white-space:nowrap}
 .rtrp{text-align:right}.rtrp b{display:block;font:600 16px/1 var(--font-m);color:var(--orange)}.rtrp small{font-size:10.5px;color:#8f877a}
 .rton{font-style:normal;color:var(--green)}.rtmore{font-size:12px;text-align:center}

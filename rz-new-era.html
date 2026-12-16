@@ -3019,7 +3019,7 @@ button.cell:hover{filter:brightness(1.12);transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){.blf .blglow{animation:none;opacity:.6}.blf .blarc{transition:none}.bload.blf{animation:none}}
 
 /* «Состав Р» и «Битва сильнейших» (2026-11-28) */
-.ri img.pri,.pzi img.pri,.cpi img.pri,.rs img.pri{width:100%;height:100%;object-fit:contain;display:block}
+.ri img.pri,.pzi img.pri,.cpi img.pri,.rs img.pri{width:100%;height:100%;object-fit:contain;display:block}.rs img.pri{width:18px!important;height:18px!important;margin:-1px -1px -1px -2px;flex:none;filter:drop-shadow(0 1px 2px #000a)}.cpi img.pri{width:26px;height:26px;flex:none}.ri img.pri{transform:scale(1.25)}@container (max-width: 520px){.rs3 .rs img.pri{width:17px!important;height:17px!important}}
 .rs.rpc b{color:#9df5b0;text-shadow:0 0 6px #2fe37a66}
 .cpi.cpr{cursor:pointer}
 .prsheet{max-width:440px}.prrows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
@@ -4554,7 +4554,7 @@ function renderNav() {
     <div class="grp mid">${btn('missions')}<div class="logo img"><img src="assets/ui/logo-id-sm.webp" alt="Iron Divide: New Era"><small>Сервер Исток</small></div>${btn('battles')}</div>
     <div class="grp">${['zone', 'shop', 'auction', 'clan'].map(btn).join('')}</div>`);
 }
-const CUR_ICON = () => ({ credits: COIN, supplies: CRATE, parts: GEAR, wood: RI.wood, coal: RI.coal, iron: RI.iron, chips: RI.chips, flk: RI.flk, pc: PRS.pc, ps: PRS.ps, pd: PRS.pd, nx: RI.nx });
+const CUR_ICON = () => ({ credits: CI.c, supplies: CI.s, parts: CI.p, wood: CI.wood, coal: CI.coal, iron: CI.iron, chips: CI.chips, flk: CI.flk, pc: CI.pc, ps: CI.ps, pd: CI.pd, nx: CI.nx });
 function curList() {
   const v = { credits: S.credits, supplies: S.supplies, parts: S.parts || 0, wood: S.res.wood, coal: S.res.coal, iron: S.res.iron, chips: S.res.chips, flk: S.flk || 0, pc: S.pc || 0, ps: prHave('ps'), pd: prHave('pd'), nx: S.nx || 0 };
   const nm = { credits: 'Кредиты', supplies: 'Припасы', parts: 'Детали', wood: 'Дерево', coal: 'Уголь', iron: 'Железо', chips: 'Микросхемы', flk: 'Снежинки', pc: 'Р-кристаллы', ps: 'Р-осколки', pd: 'Р-пыль', nx: 'Nexus' };
@@ -7238,17 +7238,19 @@ const PRS = {
   ps: '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="15,2 19,8 11,22 6,15" fill="#2fbf5f"/><polygon points="15,2 19,8 12,11" fill="#9ff7b8"/><polygon points="15,2 12,11 6,15" fill="#5fe08a"/><polygon points="19,8 12,11 11,22" fill="#167a38"/></svg>',
   pd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c2-5 5-8 9-8s7 3 9 8z" fill="#2fbf5f"/><path d="M7 15c1.5-2 3-3 5-3" stroke="#9ff7b8" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="6" cy="9" r="1.2" fill="#5fe08a"/><circle cx="17" cy="7" r="1" fill="#5fe08a"/><circle cx="12" cy="5" r="1.3" fill="#9ff7b8"/></svg>' };
 for (const k of ['pd', 'ps', 'pc']) RI[k] = `<img class="pri" src="assets/ui/r_${k}.webp" alt="" draggable="false">`;
+// единый рисованный стиль валют (2026-12-16): картинки только для показа валют и наград (RI.nx/flk остаются SVG — они рисуются внутри колеса и шкалы)
+const CI = {}; for (const k of ['pd', 'ps', 'pc', 'wood', 'coal', 'iron', 'chips', 'nx', 'flk', 'c', 's', 'p']) CI[k] = `<img class="pri" src="assets/ui/r_${k}.webp" alt="" draggable="false">`;
 const ic = svg => `<span class="ri">${svg}</span>`;
 const rwv = (svg, v, nm) => `<span class="cl rw"${nm ? tipAttr(nm + ': ' + v) : ''}>${ic(svg)}${v}</span>`;   // наведение — что это за награда
 function rwH(r, o) {
   o = o || {}; const out = [];
   for (const k of ['pc', 'ps', 'pd']) if (r[k]) out.push(rwv(RI[k], r[k], PR.name[k]));   // «Состав Р»
-  if (r.nx) out.push(rwv(RI.nx, r.nx, 'Nexus'));
-  if (r.c) out.push(rwv(COIN, fmt(r.c), 'Кредиты'));
-  if (r.s) out.push(rwv(CRATE, r.s, 'Припасы'));
-  if (r.p) out.push(rwv(GEAR, r.p, 'Детали'));
-  for (const k of RES_KEYS) if (r.res && r.res[k]) out.push(rwv(RI[k], r.res[k], RES[k].name));
-  if (r.flk) out.push(rwv(RI.flk, r.flk, 'Снежинки'));
+  if (r.nx) out.push(rwv(CI.nx, r.nx, 'Nexus'));
+  if (r.c) out.push(rwv(CI.c, fmt(r.c), 'Кредиты'));
+  if (r.s) out.push(rwv(CI.s, r.s, 'Припасы'));
+  if (r.p) out.push(rwv(CI.p, r.p, 'Детали'));
+  for (const k of RES_KEYS) if (r.res && r.res[k]) out.push(rwv(CI[k], r.res[k], RES[k].name));
+  if (r.flk) out.push(rwv(CI.flk, r.flk, 'Снежинки'));
   return out.join(' ');
 }
 function mReward(r) { return rwH(r); }

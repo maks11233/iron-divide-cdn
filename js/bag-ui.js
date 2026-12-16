@@ -11,6 +11,16 @@ const BagUI = (() => {
   const Q = { q: '', tab: 'all', tier: '', lvl: '' };   // фильтр: вкладка прячет чужие вещи, поиск/качество/уровень — подсветка (места вещей не меняются)
   /* вкладки как в магазине (2026-11-30, просьба игрока) + «Контейнеры»; деление то же, что у магазина (TABI) */
   const BTABS = [['all', 'Всё'], ['weapon', 'Оружие'], ['armor', 'Броня'], ['merc', 'Бойцам'], ['gear', 'Прочее'], ['use', 'Расходники'], ['buff', 'Бафы'], ['ct', 'Контейнеры']];
+const BTAB_SH = { use: 'Расход.', ct: 'Ящики' };   // короткие подписи вкладок (полное имя — в подсказке)
+const BTAB_IC = {   // значки вкладок рюкзака (2026-12-16)
+  all: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  weapon: '<path d="M3 14h13l3-3h2v4h-4l-1 2H9l-1 3H5l1-3H3z"/>',
+  armor: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',
+  merc: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  use: '<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M12 10v7M8.5 13.5h7"/>',
+  buff: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+  ct: '<path d="M3 8l9-4 9 4v9l-9 4-9-4zM3 8l9 4 9-4M12 12v9"/>' };
   const tabOf = it => RZStore.isCt(it) ? 'ct' : typeof TABI === 'function' ? TABI(D(it.key)) : TAB_OF(D(it.key).slot);
   const wins = [];                                  // открытые окна: { uid, x, y, z }
   let zTop = 50, menu = null, dragS = null, lastTap = { uid: '', at: 0 }, sortBy = 'cat';
@@ -69,7 +79,7 @@ const BagUI = (() => {
         <button class="bbt" data-act="bagMerge" data-w="inv" title="Собрать одинаковые расходники в одну стопку">⧉<span class="bl"> Объединить</span></button>
         ${auto ? '<button class="bbt" data-act="bagAuto" title="Разложить вещи по контейнерам с правилами">▤<span class="bl"> Разложить</span></button>' : ''}</span>
       </div>
-      <div class="seg btabs" role="group" aria-label="Вкладки рюкзака">${BTABS.map(([id, n]) => `<button data-act="bagTab" data-id="${id}" aria-pressed="${Q.tab === id}">${n}</button>`).join('')}</div>
+      <div class="seg btabs" role="group" aria-label="Вкладки рюкзака">${BTABS.map(([id, n]) => `<button data-act="bagTab" data-id="${id}" aria-pressed="${Q.tab === id}" title="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${BTAB_IC[id]}</svg><span>${BTAB_SH[id] || n}</span></button>`).join('')}</div>
       <div class="bgrid igrid" data-store="inv">${grid(S.inv, cap, 'inv', f)}</div>
     </div>`;
   }
@@ -473,7 +483,7 @@ body.bagdrag{cursor:grabbing}
 .mmark{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:3px;background:#2f7fd0;box-shadow:0 0 0 1px #0009;flex:none}.mmark svg{width:11px;height:11px}
 .cell>.mmark{position:absolute;left:1px;top:1px;width:11px;height:11px;border-radius:2px;z-index:2;pointer-events:none}.cell>.mmark svg{width:8px;height:8px}.bcorner .mmark{width:11px;height:11px;border-radius:2px;background:#2f7fd0}.bcorner .mmark svg{width:8px;height:8px}
 .bcorner:has(>.mmark:first-child){left:1px;top:1px;padding-left:0;padding-top:0}.bcorner:has(>.mmark:only-child){background:none;padding:0}.blv.blvb{top:auto;bottom:2px}
-.btabs{margin:2px 0 4px}.btabs button{min-height:34px;font-size:11px}.bcell.bhide{display:none!important}.bgrid.btab .bcell.empty{display:none}.btempty{grid-column:1/-1;padding:16px;text-align:center}
+.btabs{margin:2px 0 5px;display:flex!important;gap:2px!important;padding:3px!important;background:linear-gradient(#0d0b08,#15120d)!important;border:1px solid #2c2418!important;border-radius:8px!important;box-shadow:inset 0 1px 3px #000c}.btabs button{flex:1 1 auto;min-width:0;min-height:36px!important;height:auto!important;padding:3px 2px 2px!important;margin:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent!important;border:0!important;border-radius:6px!important;box-shadow:none!important;color:#9a8c72!important;font:600 10px/1 var(--font-d)!important;letter-spacing:0;text-transform:uppercase;clip-path:none!important;position:relative;transition:background .15s,color .15s}.btabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btabs button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.85}.btabs button:hover{color:#e8dcc0!important;background:#ffffff0d!important}.btabs button[aria-pressed=true]{color:#ffd27a!important;background:linear-gradient(#3a2c16,#251c10)!important;box-shadow:inset 0 0 0 1px #8a6a32,0 0 10px #ffb04d33!important}.btabs button[aria-pressed=true]:after{content:"";position:absolute;left:22%;right:22%;bottom:1px;height:2px;border-radius:2px;background:#ffb04d;box-shadow:0 0 6px #ffb04d}.btabs button[aria-pressed=true] svg{opacity:1;filter:drop-shadow(0 0 3px #ffb04d88)}.bcell.bhide{display:none!important}.bgrid.btab .bcell.empty{display:none}.btempty{grid-column:1/-1;padding:16px;text-align:center}
 @media (max-width:760px){.btabs{overflow-x:auto;scrollbar-width:none}.btabs button{flex:0 0 auto;padding:6px 9px}}
 .bagtools{grid-template-columns:minmax(0,.9fr) repeat(3,minmax(0,1fr)) auto auto auto!important;gap:3px;margin:3px 0}.bagtools .bagq{grid-column:auto!important}.bagbtns{display:contents}.bagtools select,.bagq{height:26px!important;font-size:11.5px;padding:1px 3px}.bagtools .bbt{height:26px!important;padding:0 7px;font-size:13px}.bagtools .bbt .bl{display:none}.bagh .bunc{height:26px;font-size:12px;padding:0 6px}.bagh .invcap{font-size:12px}.bhelp{width:22px;height:22px}
 @media (max-height:560px){.bgrid{--bc:50px;gap:4px}}

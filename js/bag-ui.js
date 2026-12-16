@@ -60,7 +60,7 @@ const BagUI = (() => {
     const auto = S.inv.some(x => RZStore.isCt(x) && x.ct.af);
     return `<div class="panel bagp">
       <div class="bagh"><div class="invcap${used >= cap ? ' full' : used >= cap * 0.9 ? ' warn' : ''}"><span>Рюкзак</span><i><b style="width:${Math.min(100, used / cap * 100).toFixed(1)}%"></b></i><em class="mono">${used}/${cap}</em></div>
-        <small class="muted bagfree">Свободно: <b>${Math.max(0, cap - used)}</b></small><span class="bhelp"${tipAttr(mob() ? '<b>Управление</b><br>Нажмите на предмет — меню действий (открыть, надеть, переложить, разделить). Удерживайте и ведите — перетащить.' : '<b>Управление</b><br>Перетаскивайте мышью: в ячейку, на другой предмет (обмен), на стопку (объединить), на контейнер (положить внутрь), на куклу (надеть), в окно контейнера.<br>Правая кнопка — меню, двойной щелчок — открыть контейнер.')}>?</span>${unc ? `<button class="bbt hot bunc" data-act="bagUnc" title="Не поместилось в рюкзак — заберите">⚠ Неполученные: ${unc}</button>` : ''}</div>
+        <small class="muted bagfree"><span class="bfl">Свободно: </span><b>${Math.max(0, cap - used)}</b></small><span class="bhelp"${tipAttr(mob() ? '<b>Управление</b><br>Нажмите на предмет — меню действий (открыть, надеть, переложить, разделить). Удерживайте и ведите — перетащить.' : '<b>Управление</b><br>Перетаскивайте мышью: в ячейку, на другой предмет (обмен), на стопку (объединить), на контейнер (положить внутрь), на куклу (надеть), в окно контейнера.<br>Правая кнопка — меню, двойной щелчок — открыть контейнер.')}>?</span>${unc ? `<button class="bbt hot bunc" data-act="bagUnc" title="Не поместилось в рюкзак — заберите">⚠ Неполученные: ${unc}</button>` : ''}</div>
       <div class="bagtools">
         <input type="search" id="bagQ" class="bagq" placeholder="Поиск" value="${esc(Q.q)}" aria-label="Поиск по названию предмета" autocomplete="off">
         <select id="bagTier" aria-label="Качество"><option value="">Качество</option>${tiers}</select>
@@ -467,7 +467,7 @@ body.bagdrag{cursor:grabbing}
 .bsheet{max-width:460px;width:100%;max-height:86vh;overflow:auto}.bsheet .row{display:flex;gap:8px;margin-top:12px}
 .bchks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 8px}.bchk{display:flex;align-items:center;gap:6px;font-size:14px;min-height:32px}
 .bunclist{--bc:64px;max-height:46vh;overflow:auto}.bunclist .btake{position:absolute;left:0;right:0;bottom:-2px;font-size:11px;background:#000b;border-radius:0 0 8px 8px}
-.bagfree{white-space:nowrap}
+.bagfree{white-space:nowrap}.bagh{container-type:inline-size}.bagh .invcap{flex:1 1 auto;min-width:0;overflow:hidden}.bagh .invcap>span,.bagh .invcap>em{flex:none;white-space:nowrap}.bagh .invcap i{min-width:16px}.bagh .bagfree{flex:none}.bagh:has(.bunc) .bfl{display:none}.bagh:has(.bunc) .bagfree:before{content:"св. "}.bagh:has(.bunc) .invcap>span{display:none}@container (max-width:330px){.bagh .bfl{display:none}.bagh .bagfree:before{content:"св. "}.bagh .invcap{gap:5px}.bagh .bunc{font-size:11px}}@container (max-width:270px){.bagh .invcap>span{display:none}}
 /* телефон в альбомной ориентации (низкий экран): все фильтры и кнопки в одну строку, кнопки — значками, под сетку остаётся максимум места */
 /* панель фильтров и сортировки — всегда в одну строку, мелко; кнопки — значками (подсказка при наведении) */
 .mmark{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:3px;background:#2f7fd0;box-shadow:0 0 0 1px #0009;flex:none}.mmark svg{width:11px;height:11px}

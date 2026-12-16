@@ -2810,14 +2810,14 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .pk3 .prm{margin-bottom:2px;gap:6px}
 .pk3 .pb{height:22px}.pk3 .pb span{font-size:12px;line-height:20px;padding:0 8px}
 .pk3 .plus{width:24px;height:24px;font-size:15px}
-.pk3 [data-act=resetParams]{min-height:32px!important;padding:2px 6px!important;margin:4px 0 8px!important;font-size:13px}
-.pk3 [data-act=resetParams] small{font-size:10px}
+.pk3 [data-act=resetParams]{min-height:42px!important;height:auto!important;padding:6px 10px!important;margin:6px 0 10px!important;font-size:13px;line-height:1.15;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:3px}
+.pk3 [data-act=resetParams] small{font-size:10px;line-height:1.2;margin:0!important;display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk3 [data-act=resetParams] small .ri{vertical-align:-2px;margin-right:2px}
 .pk3 .attr{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:0 8px;font-size:12px}
 .pk3 .attr dt,.pk3 .attr dd{padding:1px 0;min-height:21px;font-size:11px;white-space:nowrap}
 .pk3 .attr dt{overflow:hidden;text-overflow:ellipsis;display:block;line-height:21px}
 .pk3 .attr dd{font-size:11.5px}
 /* «Параметры» влезают целиком при ленте рупоров (2026-12-16) */
-.pk3>.panel:first-child{container:pkp/size;overflow:hidden}@container pkp (max-height:380px){.pk3>.panel:first-child .pt{font-size:15px;margin:0 0 2px;line-height:18px}.pk3>.panel:first-child .lab{margin-bottom:3px!important;font-size:10px}.pk3 .prm{margin-bottom:2px;gap:5px}.pk3 .pb{height:19px}.pk3 .pb span{font-size:11px;line-height:17px}.pk3 .plus{width:20px;height:20px;font-size:13px}.pk3 [data-act=resetParams]{min-height:32px!important;height:32px;margin:4px 0 6px!important;padding:1px 6px!important;font-size:11.5px;line-height:1.1;white-space:nowrap}.pk3 [data-act=resetParams] small{font-size:9.5px;margin:1px 0 0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk3 .attr dt,.pk3 .attr dd{min-height:18px;line-height:18px;padding:0;font-size:10.5px}}
+.pk3>.panel:first-child{container:pkp/size;overflow:hidden}@container pkp (max-height:380px){.pk3>.panel:first-child .pt{font-size:15px;margin:0 0 2px;line-height:18px}.pk3>.panel:first-child .lab{margin-bottom:3px!important;font-size:10px}.pk3 .prm{margin-bottom:2px;gap:5px}.pk3 .pb{height:19px}.pk3 .pb span{font-size:11px;line-height:17px}.pk3 .plus{width:20px;height:20px;font-size:13px}.pk3 [data-act=resetParams]{min-height:34px!important;height:34px!important;gap:1px;padding:2px 8px!important;margin:4px 0 6px!important;padding:1px 6px!important;font-size:11.5px;line-height:1.1;white-space:nowrap}.pk3 [data-act=resetParams] small{font-size:9.5px;margin:1px 0 0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk3 .attr dt,.pk3 .attr dd{min-height:18px;line-height:18px;padding:0;font-size:10.5px}}
 /* ===== полировка графики ===== */
 body{background:
   radial-gradient(900px 420px at 50% -6%,color-mix(in srgb,var(--fac,#3f86d0) 16%,#2d2923) 0,transparent 70%),
@@ -3023,7 +3023,7 @@ button.cell:hover{filter:brightness(1.12);transform:translateY(-1px)}
 /* «Состав Р» и «Битва сильнейших» (2026-11-28) */
 .ri img.pri,.pzi img.pri,.cpi img.pri,.rs img.pri{width:100%;height:100%;object-fit:contain;display:block}.rs img.pri{width:18px!important;height:18px!important;margin:-1px -1px -1px -2px;flex:none;filter:drop-shadow(0 1px 2px #000a)}.cpi img.pri{width:26px;height:26px;flex:none}.ri img.pri{transform:scale(1.25)}@container (max-width: 520px){.rs3 .rs img.pri{width:17px!important;height:17px!important}}
 
-.cpi.cpr{cursor:pointer;margin-top:0;padding:6px 8px;border-radius:3px;background:#17140f;font-size:inherit}.cpi.cpr:hover{border-color:#5a4a34}
+.cpi>div{min-width:0;flex:1}.cpi b,.cpi small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpi b{font-size:clamp(12px,1.05em,15px)}.cpi small{font-size:10.5px}.cpi.cpr{cursor:pointer;margin-top:0;padding:6px 8px;border-radius:3px;background:#17140f;font-size:inherit}.cpi.cpr:hover{border-color:#5a4a34}
 .prsheet{max-width:440px}.prrows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .prrow{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:8px;background:#ffffff0a;border:1px solid #ffffff14;text-align:center}
 .prrow.ppc{border-color:#36e08a55;box-shadow:inset 0 0 18px #2fe37a22}
@@ -5246,7 +5246,7 @@ function viewPack() {   // рюкзак: под персонажем — тол�
   // (старая сетка предметов itemCell здесь больше не строится: рюкзак рисует BagUI.panel — экономит ~10 мс на каждую перерисовку)
   return `<div class="cols c3 pk3">
     <div class="panel"><h2 class="pt">Параметры</h2>${isCmd ? `<p class="lab" style="margin-bottom:8px">Свободных очков: <b class="mono" style="color:var(--orange);font-size:14px">${f.pts}</b></p>` : `<p class="lab" style="margin-bottom:8px">Наёмник распределяет очки сам${cmdF().pts > 0 ? ` · <button class="lnk" data-act="selF" data-id="cmd">у командира ${cmdF().pts} свободн. очк. →</button>` : ''}</p>`}${params}
-      ${isCmd ? `<button class="btn dim full" data-act="resetParams" style="margin:4px 0 14px" ${(S.nx || 0) >= RESET_COST.nx ? '' : 'disabled'}>Пересборка параметров<small>${ic(RI.nx)} ${RESET_COST.nx} Nexus · все очки снова свободны</small></button>` : '<div style="height:12px"></div>'}
+      ${isCmd ? `<button class="btn dim full" data-act="resetParams" style="margin:4px 0 14px" ${(S.nx || 0) >= RESET_COST.nx ? '' : 'disabled'}>Пересборка параметров<small>${ic(RI.nx)} ${RESET_COST.nx} Nexus · сброс всех очков</small></button>` : '<div style="height:12px"></div>'}
       <h2 class="pt">Атрибуты</h2><dl class="attr">${rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
     <div class="panel sqc"><div class="dstat">${esc(f.name)} · ур. ${f.lvl} · Сила <b>${st.power}</b></div>
       ${sqDoll(lookOf(f), sl => slotCell(f, sl))}${chips}</div>

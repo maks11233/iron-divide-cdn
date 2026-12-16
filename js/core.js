@@ -3090,6 +3090,12 @@ function capSides(L) {
 }
 /* «Охрана» (кооператив 2–4): командиры игроков (недостающих — бойцы гарнизона) держат круг у узла связи; налётчики — тремя волнами к узлу.
    Пал узел или все защитники — поражение; перебиты все налётчики — победа. Сила налётчиков — от наибольшего уровня в комнате */
+/* 2026-12-16 (владелец: «ботов просто моментально убиваем»): сложность групповых миссий — множитель врагов по уровню [ур., k (здоровье/броня/урон), d (добавочный урон)],
+   между точками плавно; k — общий множитель для подбора. Подобрано симуляцией (scratchpad coop-bal.js): сильный отряд на автобое без расходки — на грани, с расходкой — выигрывает */
+const COOP_HARD = { k: 1, d: 1, guard: [[1, 6, 1], [10, 7, 1], [25, 10, 1], [40, 12.75, 1], [60, 13.5, 1]], cit: [[1, 4, 1], [10, 5.2, 1], [25, 7.5, 1], [40, 10.5, 1], [60, 10.5, 1]], camp: [[1, 6, 1], [10, 8, 1], [25, 12, 1], [40, 14.25, 1], [60, 14.25, 1]] };
+function coopHard(id, L, e) { const T = COOP_HARD[id]; if (!T) return e; let i = 0; while (i < T.length - 2 && L > T[i + 1][0]) i++;
+  const [l0, k0, d0] = T[i], [l1, k1, d1] = T[i + 1], q = Math.max(0, Math.min(1, (L - l0) / (l1 - l0 || 1))), k = (k0 + (k1 - k0) * q) * COOP_HARD.k, d = (d0 + (d1 - d0) * q) * COOP_HARD.d;
+  const s = e.st; s.hp = Math.round(s.hp * k); s.maxHp = s.hp; s.armor = Math.round(s.armor * Math.sqrt(k) * 10) / 10; s.dmg = Math.round(s.dmg * k * d * 100) / 100; return e; }
 const GUARD_K = [0.15, 0.04, 0.08];   /* [2] — надбавка за каждого живого игрока сверх двух (2026-12-06, баланс 4 игроков) */   /* сила налётчиков: волна w — множитель GUARD_K[0] + GUARD_K[1]·w (баланс-симуляция этапа 3) */
 function guardSides(L) {
   const T = [], owners = [], cons = {}, Lv = Math.max(1, ...L.members.map(m => m.lvl || 1)), seed = L.seed | 0;
@@ -3097,7 +3103,7 @@ function guardSides(L) {
   const base = L.members[0].team[0]; for (let j = 0; T.length < 4; j++) T.push(Object.assign({}, base, { own: 'p' + (j % L.members.length), fid: null, help: undefined, bot: 1, name: BOT_NAMES[j % 2] + ' · союзник' }));   /* 2026-12-06: союзник слушает приказы игрока */
   const obj = enemyUnit('Узел связи', 'medic', Lv, 16); obj.fid = 'guard'; obj.fx = 'vip'; T.push(obj);
   const cl = ['assault', 'scout', 'heavy', 'assault'], E = [];
-  for (let w = 0; w < 3; w++) for (let i = 0; i < (w === 2 ? 4 : 3); i++) { const boss = w === 2 && i === 0; const e = enemyUnit(boss ? 'Командир налётчиков' : 'Налётчик', cl[(i + w) % 4], Lv, (GUARD_K[0] + GUARD_K[1] * w) * (1 + GUARD_K[2] * Math.max(0, L.members.length - 2)), boss);   /* живых игроков больше — налётчики сильнее */ e.wv = w; E.push(e); }
+  for (let w = 0; w < 3; w++) for (let i = 0; i < (w === 2 ? 4 : 3); i++) { const boss = w === 2 && i === 0; const e = enemyUnit(boss ? 'Командир налётчиков' : 'Налётчик', cl[(i + w) % 4], Lv, (GUARD_K[0] + GUARD_K[1] * w) * (1 + GUARD_K[2] * Math.max(0, L.members.length - 2)), boss);   /* живых игроков больше — налётчики сильнее */ coopHard('guard', Lv, e); e.wv = w; E.push(e); }
   return { allies: T, enemies: E, seed, map: { region: 7, type: 6, waves: 1, seed, guard: false, fest: 'guard', orders: 1, hand: 'pv_guard', tod: 'evening', live: { owners, cons } } };   /* карта по картинке, зима */
 }
 /* «Рейд на цитадель»: командиры игроков (недостающих до четырёх — бойцы гарнизона) идут на штурм. Гарнизон цитадели стоит постами
@@ -3109,8 +3115,8 @@ function citSides(L) {
   L.members.forEach((m, i) => { const o = 'p' + i; owners.push(o); cons[o] = m.cons || {}; T.push(Object.assign({}, m.team[0], { own: o, fid: o + ':0', help: undefined })); });
   const base = L.members[0].team[0]; for (let j = 0; T.length < 4; j++) T.push(Object.assign({}, base, { own: 'p' + (j % L.members.length), fid: null, help: undefined, bot: 1, name: BOT_NAMES[j % 2] + ' · союзник' }));   /* 2026-12-06: союзник слушает приказы игрока */
   const k = CIT_K.foe * (1 + CIT_K.perP * Math.max(0, L.members.length - 2)), cl = ['assault', 'heavy', 'scout', 'assault', 'sniper', 'heavy', 'assault', 'scout'], E = [];
-  for (let i = 0; i < CIT_K.n - 1; i++) E.push(enemyUnit('Гарнизон', cl[i % cl.length], Lv, k));
-  const B = enemyUnit('Комендант цитадели', 'heavy', Lv, k * CIT_K.bossDmg, true); B.st.hp = Math.round(B.st.hp * CIT_K.bossHp / CIT_K.bossDmg); B.st.maxHp = B.st.hp; B.cit = 1; E.push(B);
+  for (let i = 0; i < CIT_K.n - 1; i++) E.push(coopHard('cit', Lv, enemyUnit('Гарнизон', cl[i % cl.length], Lv, k)));
+  const B = enemyUnit('Комендант цитадели', 'heavy', Lv, k * CIT_K.bossDmg, true); B.st.hp = Math.round(B.st.hp * CIT_K.bossHp / CIT_K.bossDmg); B.st.maxHp = B.st.hp; B.cit = 1; coopHard('cit', Lv, B); E.push(B);
   return { allies: T, enemies: E, seed, map: { region: 10, type: 3, waves: 2, seed, guard: true, orders: 1, tod: 'evening', live: { owners, cons } } };
 }
 /* «Оборона лагеря»: игроки одного клана (до пяти; недостающих до четырёх — бойцы гарнизона) держат штаб лагеря.
@@ -3123,7 +3129,7 @@ function campSides(L) {
   const obj = enemyUnit('Штаб лагеря', 'medic', Lv, 18); obj.fid = 'camp'; obj.fx = 'vip'; T.push(obj);
   const cl = ['assault', 'scout', 'heavy', 'assault'], E = [];
   for (let w = 0; w < 4; w++) for (let i = 0; i < (w < 2 ? 3 : 4); i++) { const boss = w === 3 && i === 0;
-    const e = enemyUnit(boss ? 'Главарь мародёров' : 'Мародёр', cl[(i + w) % 4], Lv, (CAMP_K[0] + CAMP_K[1] * w) * (1 + CAMP_K[2] * (L.members.length - 3)), boss); e.wv = w; E.push(e); }
+    const e = enemyUnit(boss ? 'Главарь мародёров' : 'Мародёр', cl[(i + w) % 4], Lv, (CAMP_K[0] + CAMP_K[1] * w) * (1 + CAMP_K[2] * (L.members.length - 3)), boss); coopHard('camp', Lv, e); e.wv = w; E.push(e); }
   return { allies: T, enemies: E, seed, map: { region: 1, type: 6, waves: 1, seed, guard: false, fest: 'guard', orders: 1, tod: 'evening', live: { owners, cons } } };
 }
 /* награда и проверки нового режима на старте (сам бой — buildSides) */

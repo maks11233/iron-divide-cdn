@@ -2739,6 +2739,11 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .pl2sq{grid-template-columns:repeat(2,74px);justify-content:center;gap:3px 16px}.pl2sq .sqt{gap:2px}.pl2sq .sqt .sqf{width:74px!important;max-width:74px!important;height:74px!important;aspect-ratio:1!important}.pl2sq .sqn{font-size:11px}
 .pl2btn .btn{min-height:28px;padding:3px 10px;font-size:12px;letter-spacing:.02em}
 
+/* профиль → «Зона» (2026-12-16): кукла 4×2, справа итог и техника */
+.plzg{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:14px;align-items:start}
+.plzg .zgdoll{grid-template-columns:repeat(4,1fr);grid-template-areas:none!important;grid-auto-flow:row;gap:6px;padding:8px}.plzg .zgdoll .zgsl{grid-area:auto!important}.plzg .zgsl{padding:4px}.plzg .zgsl small{font-size:10.5px;line-height:1.15}
+.plzg .zgsum{grid-template-columns:repeat(3,minmax(0,1fr))}.plzg .zgveh{margin:0}
+@media (max-width:760px){.plzg{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px) and (orientation:portrait){.sheet.plsheet.pl2{height:auto;max-height:none;overflow:visible;grid-template-columns:minmax(0,1fr)}.pl2nav{grid-row:auto;flex-direction:row}.pl2n{flex:1;justify-content:center;font-size:14px;padding:8px}.pl2head,.pl2body,.pl2btn{grid-column:1}.pl2head{flex-wrap:wrap}.pl2sum{width:100%;grid-template-columns:repeat(3,1fr)}.pl2flag{display:none}.pl2cols{grid-template-columns:minmax(0,1fr)}.pl2body{overflow:visible}}
 /* рюкзак: компактные параметры и атрибуты */
 .pk3>.panel:first-child .pt{font-size:18px;margin:0 0 4px}
@@ -7985,6 +7990,17 @@ function plMedals(d) {
   const all = TACH.length + Object.keys(MEDAL_ITEMS).length, tng = md.tng > Date.now() ? `<div class="mcell got tng" ${tipAttr('<b>Медаль за длинный язык</b><br>Вручена администрацией, временная.')}><img src="assets/gifts/g_tongue.webp" alt="" draggable="false" style="width:64px;height:64px"><b>Медаль за длинный язык</b><small style="color:#ff8f7a">штраф</small></div>` : '';
   return `<div class="mstand plmd"><h3>Медали <small>${L.length} / ${all}</small></h3>${L.length || tng ? `<div class="mgrid">${tng}${L.map(m => `<div class="mcell got${m.sp ? ' sp' : ''}" ${tipAttr('<b>' + esc(m.name) + '</b><br>' + esc(m.why) + '<br><span style="color:#9fe07a">' + medalBfText(m.bf) + '</span>')}>${medalSvg(m.img, true)}<b>${esc(m.name)}</b><small>${medalBfText(m.bf)}</small></div>`).join('')}</div>` : '<p class="muted">У игрока пока нет медалей.</p>'}</div>`;
 }
+/* снаряжение Зоны другого игрока (вкладка профиля «Зона», 2026-12-16): надетое, техника, итог — только просмотр */
+function plZone(d) {
+  const Z = d.zg; if (!Z || typeof ZG === 'undefined' || typeof zgSummary !== 'function') return '<p class="muted">Снаряжение Зоны пока не видно.</p>';
+  const doll = ZG.slots.map(sl => { const it = Z.eq[sl], D = it && ZGI[it.k];
+    return `<div class="zgsl s-${sl}${D ? ' on' : ''}" style="--qc:${D ? zgQc(it.q) : '#4a4237'};cursor:default"${D ? zgTipA(zgItemTip(it)) : ` title="${ZG.slotN[sl]} — пусто"`}>${D ? zgPic(it.k, sl) : zgSvg(sl, 'empty')}<small>${D ? esc(D.name) : ZG.slotN[sl]}</small></div>`; }).join('');
+  const V = Z.veh && ZGV[Z.veh.k], K = Z.kit;
+  const veh = V ? `<article class="zgveh on"><div class="zgvp">${zgPic(Z.veh.k, 'veh')}</div><div class="zgvt"><b>${esc(V.name)}</b><p class="muted">${esc(V.text || '')}</p>${K && K.veh ? `<div class="zgdur"><i style="width:${Math.round(K.veh.dur / (K.veh.max || 1) * 100)}%" class="${K.veh.dur <= 0 ? 'bad' : K.veh.dur < K.veh.max * 0.3 ? 'low' : ''}"></i><span>Прочность ${Math.round(K.veh.dur)}/${K.veh.max}</span></div>` : ''}</div></article>`
+    : `<p class="muted zgnote">Техника в поход не выбрана${Z.vehN ? ` (в гараже: ${Z.vehN})` : ''}.</p>`;
+  return `<div class="plzg"><div><h4 class="pl2h">Снаряжение Зоны <small class="muted">· действует только в Зоне</small></h4><div class="zgdoll">${doll}</div><h4 class="pl2h">Техника в походе</h4>${veh}</div>
+    <div><h4 class="pl2h">Итог снаряжения</h4>${K ? zgSummary(K) : ''}</div></div>`;
+}
 function playerSheet(M) {
   if (!M.d) return `<div class="sheet plsheet" role="dialog" aria-label="Игрок"><h3>${esc(M.q.name || 'Игрок')}</h3><p class="muted">Загружаем персонажа…</p><button class="btn dim full" data-act="closeModal">Закрыть</button></div>`;
   const d = M.d, sq = d.squad, c = sq[0], f = sq[M.sel] || c, st = f.st, fa = FACTIONS[d.faction] || FACTIONS.scarlet;
@@ -8000,15 +8016,15 @@ function playerSheet(M) {
   const plTabs = `<div class="seg pltabs" role="tablist"><button aria-pressed="${M.tab !== 'md'}" data-act="plTab" data-id="sq">Отряд</button><button aria-pressed="${M.tab === 'md'}" data-act="plTab" data-id="md">Медали<b>${mdN}</b></button></div>`;
   /* 2026-12-16: профиль игрока 2.0 — экран на всё окно: меню слева, шапка со сводкой, три колонки (параметры · кукла · отряд), компактные кнопки внизу */
   {
-    const uid = (M.q && M.q.uid) || '', tab = M.tab === 'md' || M.tab === 'st' ? M.tab : 'sq', pf = d.faction === 'crown' ? '#3f86d0' : '#d0392b';
-    const I = { sq: '<svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>', md: '<svg viewBox="0 0 24 24"><path d="M7 2h10l-2.5 6h-5z"/><circle cx="12" cy="15" r="6.5"/></svg>', st: '<svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>' };
-    const nav = [['sq', 'Персонаж'], ['md', 'Медали' + (mdN ? ` <b>${mdN}</b>` : '')], ['st', 'Статистика']].map(([k, n]) => `<button class="pl2n${tab === k ? ' on' : ''}" data-act="plTab" data-id="${k}" aria-pressed="${tab === k}">${I[k]}<span>${n}</span></button>`).join('');
+    const uid = (M.q && M.q.uid) || '', tab = M.tab === 'md' || M.tab === 'st' || M.tab === 'zn' ? M.tab : 'sq', pf = d.faction === 'crown' ? '#3f86d0' : '#d0392b';
+    const I = { sq: '<svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>', md: '<svg viewBox="0 0 24 24"><path d="M7 2h10l-2.5 6h-5z"/><circle cx="12" cy="15" r="6.5"/></svg>', st: '<svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>', zn: '<svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6z"/></svg>' };
+    const nav = [['sq', 'Персонаж'], ['md', 'Медали' + (mdN ? ` <b>${mdN}</b>` : '')], ['st', 'Статистика'], ['zn', 'Зона']].map(([k, n]) => `<button class="pl2n${tab === k ? ' on' : ''}" data-act="plTab" data-id="${k}" aria-pressed="${tab === k}">${I[k]}<span>${n}</span></button>`).join('');
     const sum = [['Сила отряда', fmt(total)], ['Победы', fmt(d.wins)], ['Поражения', fmt(d.losses)], ['Рейтинг', fmt(d.rating)], ['Миссии', d.cleared + '/' + d.missions], ['Достижения', d.ach + '/' + d.achN]].map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('');
     const prmP = f.p ? `<h4 class="pl2h">Параметры</h4><div class="pl2prm">${PK.map(k => `<div class="pl2bar"><i style="width:${Math.min(100, f.p[k] / PARAM_MAX * 100)}%"></i><span>${PNAME[k]}</span><b>${f.p[k]}</b></div>`).join('')}</div>` : '';
     const attr = `<h4 class="pl2h">Атрибуты</h4><dl class="pl2attr">${rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`;
     const sqList = `<div class="pl2sq">${tiles}</div><p class="pl2more">В бою ${sq.length} · всего наёмников ${d.mercs}</p>`;
     const who = `<div class="pl2who"${fq != null ? ` style="--qc:${QCOL[fq]}"` : ''}><b>${esc(f.name)}</b><small>${f.id === 'cmd' ? 'Командир · ' : f.hero ? 'Герой · ' : ''}${fq != null ? `<i>${MQ.name[fq]}</i> · ` : ''}${CLROLE[f.cls]} · ур. ${f.lvl}${sp ? ' · ' + SPECS[sp.id].name + ' ' + sp.l : ''}</small><span class="pl2pow">Сила бойца <b>${fmt(st.power)}</b></span>${trs ? `<p class="pltr">${trs}</p>` : ''}</div>`;
-    const body = tab === 'md' ? `<div class="pl2one">${plMedals(d)}</div>`
+    const body = tab === 'md' ? `<div class="pl2one">${plMedals(d)}</div>` : tab === 'zn' ? `<div class="pl2one">${plZone(d)}</div>`
       : tab === 'st' ? `<div class="pl2one"><h4 class="pl2h">Боевой отряд · в бою ${sq.length} из ${d.mercs + 1}</h4><div class="tbl pl2tbl"><table><thead><tr><th>Боец</th><th>Класс</th><th>Ур.</th><th>Сила</th><th>Здоровье</th><th>Урон/сек</th><th>Броня</th></tr></thead><tbody>${sq.map((x, i) => `<tr data-act="plSel" data-id="${i}"><td${x.q != null && !x.hero && x.id !== 'cmd' ? ` style="color:${QCOL[x.q]}"` : ''}>${esc(x.name)}</td><td>${CLROLE[x.cls]}</td><td>${x.lvl}</td><td><b>${fmt(x.st.power)}</b></td><td>${fmt(x.st.hp)}</td><td>${x.st.dps.toFixed(1)}</td><td>${x.st.armor}</td></tr>`).join('')}</tbody></table></div></div>`
       : `<div class="pl2cols"><section class="pl2p pl2l">${prmP}${attr}</section><section class="pl2p pl2c sqc">${who}${sqDoll(lookOf(f), slot)}</section><section class="pl2p pl2r"><h4 class="pl2h">Боевой отряд</h4>${sqList}</section></div>`;
     const btns = d.me ? '<span class="pl2me">Это ваш профиль</span>' : `<button class="btn sm hot" data-act="giftOpen" data-uid="${uid}" data-name="${esc(c.name)}">🎁 Подарить</button><button class="btn sm" data-act="socCmd" data-id="friendAdd" data-uid="${uid}" data-name="${esc(c.name)}">+ В друзья</button><button class="btn sm" data-act="plPm" data-name="${esc(c.name)}">✉ Написать</button>${S && S.clan && (S.clan.role === 'leader' || S.clan.role === 'officer') && !(d.clan && d.clan.id === S.clan.id) ? `<button class="btn sm" data-act="clInvite" data-uid="${uid}">🛡 В клан</button>` : ''}<button class="btn sm dim" data-act="socCmd" data-id="block" data-uid="${uid}" data-name="${esc(c.name)}" title="В чёрный список">⛔</button>`;
@@ -9021,7 +9037,7 @@ const H = {
   dress: d => { selF = d.id; goTo('pack'); },
   player: d => openPlayer({ uid: d.uid, name: d.name }),
   plSel: d => { if (modal && modal.type === 'player') { modal.sel = +d.id || 0; renderModal(); } },
-  plTab: d => { if (modal && modal.type === 'player') { modal.tab = d.id === 'md' || d.id === 'st' ? d.id : 'sq'; renderModal(); } },
+  plTab: d => { if (modal && modal.type === 'player') { modal.tab = d.id === 'md' || d.id === 'st' || d.id === 'zn' ? d.id : 'sq'; renderModal(); } },
   plPm: d => { modal = null; renderModal(); Chat.pm(d.name); },
   openItem: d => { modal = { type: 'item', ctx: d.ctx, uid: d.uid, w: d.w }; renderModal(); },
   openShop: d => { shopQty = 1; modal = { type: 'item', ctx: 'shop', key: d.key }; renderModal(); },

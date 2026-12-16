@@ -2739,8 +2739,44 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .pl2sq{grid-template-columns:repeat(2,74px);justify-content:center;gap:3px 16px}.pl2sq .sqt{gap:2px}.pl2sq .sqt .sqf{width:74px!important;max-width:74px!important;height:74px!important;aspect-ratio:1!important}.pl2sq .sqn{font-size:11px}
 .pl2btn .btn{min-height:28px;padding:3px 10px;font-size:12px;letter-spacing:.02em}
 
+/* главная 2.0 (2026-12-16): бонус дня карточками · спецоперации листанием · задания дня с сундуками — всё в высоту блока, без прокрутки */
+.hdp{gap:6px}.hdp .pt{display:flex;align-items:baseline;gap:8px;flex:none}.hdp .pt small{font:500 11.5px var(--font-b,sans-serif);color:#a89a80;letter-spacing:0;text-transform:none}
+.hddrow{flex:1;min-height:0;align-self:stretch;width:100%;display:flex;flex-wrap:wrap;gap:8px;overflow:hidden;align-content:flex-start;height:0}
+.hdd{flex:1 0 70px;max-width:104px;min-width:0;width:0;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 4px 5px;border-radius:9px;border:1px solid #4a4237;background:linear-gradient(#26221c,#14120f);box-shadow:inset 0 1px 0 #ffffff0d;overflow:hidden}
+.hdd>b{font:600 13px/1.1 var(--font-d,Oswald,sans-serif);color:#e8dcc0}.hdd img{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 6px #000a)}
+.hdd>i{position:absolute;right:6px;bottom:4px;font:700 15px var(--font-d,Oswald,sans-serif);font-style:normal;color:#fff;text-shadow:0 2px 3px #000,0 0 6px #000}
+.hdd.now{border-color:#f0a52a;background:radial-gradient(ellipse at 50% 55%,#6a4612,#1d150b 75%);box-shadow:0 0 0 1px #f0a52a,0 0 18px #f08a1c66,inset 0 0 18px #ffb84033}.hdd.now>b{color:#ffd27a}
+.hdd.got{background:linear-gradient(#1c2a17,#11180d);border-color:#3c5a2c}.hdd.got .ok{flex:1;display:grid;place-items:center;font-size:34px;color:#7fe05a;text-shadow:0 0 12px #5fd03a88}.hdd.got small{color:#8fe07a;font-weight:600;font-size:11.5px}
+.hdd.nx:not(.got):not(.lock){border-color:#4a76b8}.hdd.now{cursor:pointer}.hdd.now:hover{filter:brightness(1.15)}.hdd.now:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+.hdd .tk{position:absolute;left:0;right:0;bottom:0;text-align:center;padding:2px 0;background:linear-gradient(#f0a52a,#c96a10);color:#1a0f05;font:700 11px/1.2 var(--font-d,Oswald,sans-serif);text-transform:uppercase;letter-spacing:.05em}.hdd.now>i{bottom:20px}
+.hdd.lock{filter:grayscale(.85) brightness(.55)}.hdd.lock .lk{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:30px;height:30px;fill:#d8cbb0;color:#d8cbb0;filter:drop-shadow(0 2px 4px #000)}
+.hdrw em{font-style:normal;color:#a89a80;font-size:11px}
+.hdp .hdbtn{flex:none;min-height:30px}
+.hdcar{flex:1;min-height:0;align-self:stretch;display:flex;align-items:stretch;gap:6px}
+.hdarr{flex:none;width:28px;border-radius:8px;border:1px solid #4a4237;background:linear-gradient(#2a251e,#15130f);color:#ffd27a;font-size:24px;line-height:1;cursor:pointer}.hdarr:hover:not(:disabled){border-color:#f0a52a}.hdarr:disabled{opacity:.35;cursor:default}
+.hdop{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:6px 9px;border-radius:9px;border:1px solid #4a4237;background:linear-gradient(#24201a,#13110e);overflow:hidden}
+.hdop.rare{border-color:#8a5bd0}.hdop.got{opacity:.7}.hdopt{display:flex;align-items:center;gap:6px}.hdopt b{font:600 15px/1.15 var(--font-d,Oswald,sans-serif);color:#f3e9d2}
+.hdop>p{margin:0;font-size:12px;line-height:1.3;color:#a89a80;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;flex:none}.hdop .bar{flex:none}
+.hdopr{display:flex;align-items:center;gap:8px;justify-content:space-between}.hdopr .btn{flex:none;min-height:24px!important;height:24px;padding:0 10px!important;font-size:12px!important}.hdrw{display:inline-flex;align-items:center;gap:2px 8px;font-size:12px;flex-wrap:nowrap;min-width:0;overflow:hidden}.hdop .hdrw *{white-space:nowrap}
+.hddots{flex:none;display:flex;justify-content:center;gap:6px}.hddot{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid #6a5d48;background:#2a251e;cursor:pointer}.hddot.rdy{background:#f08a1c}.hddot.got{background:#5a8a3c}.hddot.on{outline:2px solid #ffd27a;outline-offset:1px}
+.hdqs .pt .hdall{margin-left:auto;min-height:22px!important;height:22px;padding:0 10px!important;font-size:11.5px!important}
+.hdql{flex:1;min-height:0;align-self:stretch;display:flex;flex-direction:column;gap:5px;justify-content:center;overflow:hidden}
+.hdq{flex:none;height:30px;box-sizing:border-box;display:grid;grid-template-columns:26px minmax(70px,1fr) minmax(60px,1.1fr) auto 64px;align-items:center;gap:7px;padding:3px 6px;border-radius:7px;background:#ffffff08;border:1px solid #ffffff0f}
+.hdq.got{opacity:.75}.hdqi{width:22px;height:22px;color:#c9b996}.hdq>b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hdq .bar{height:16px}.hdq .bar.ok>i{background:linear-gradient(#7fd85a,#3f9a2c)}
+.hdq .hdrw{font-weight:600;color:#ffd27a;white-space:nowrap}.hdrw img{width:16px;height:16px}
+.hdq .btn{width:64px;min-height:22px!important;height:22px;padding:0!important;font-size:11.5px!important}.hdq .hdgo{font-size:16px!important}.hdok{justify-self:center;font-size:20px;color:#7fe05a;text-shadow:0 0 8px #5fd03a88}
+.hdprog{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:4px 6px;border-radius:9px;background:#0e0c0a99;border:1px solid #3a342a}
+.hdpl{display:flex;flex-direction:column;align-items:center;line-height:1.05}.hdpl small{font-size:10px;color:#a89a80;text-transform:uppercase;letter-spacing:.04em}.hdpl b{font:700 18px var(--font-d,Oswald,sans-serif);color:#ffd27a}
+.hdtrack{position:relative;height:40px;margin:0 22px 0 8px;background:linear-gradient(#0000 calc(50% - 4px),#2a251e calc(50% - 4px),#2a251e calc(50% + 4px),#0000 calc(50% + 4px))}
+.hdtrack>i{position:absolute;left:0;top:calc(50% - 4px);height:8px;border-radius:4px;background:linear-gradient(90deg,#f0a52a,#f08a1c);box-shadow:0 0 8px #f08a1c88}
+.hdbx{position:absolute;top:50%;transform:translate(-50%,-50%);width:40px;height:40px}.hdbx:nth-of-type(1){left:33.3%}.hdbx:nth-of-type(2){left:66.6%}.hdbx:nth-of-type(3){left:100%}
+.hdbx img{width:100%;height:100%;object-fit:contain;filter:grayscale(.7) brightness(.7) drop-shadow(0 3px 4px #000c)}.hdbx.rdy img{filter:drop-shadow(0 0 8px #ffb840) drop-shadow(0 3px 4px #000c);animation:hdpulse 1.6s ease-in-out infinite}.hdbx.got img{filter:drop-shadow(0 3px 4px #000c)}
+.hdbx>i{position:absolute;right:-2px;top:-4px;font-style:normal;font-weight:800;color:#7fe05a;text-shadow:0 0 6px #000}.hdbx>em{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:700 10px/14px var(--font-d,Oswald,sans-serif);font-style:normal;width:16px;text-align:center;background:#1a1612;border:1px solid #f0a52a;color:#ffd27a;rotate:0deg;border-radius:3px}
+@keyframes hdpulse{50%{transform:scale(1.08)}}
+.hdprog .btn{min-height:40px!important;height:auto;line-height:1.1;padding:3px 10px!important;font-size:11.5px!important}
+@media (prefers-reduced-motion:reduce){.hdbx.rdy img{animation:none}}
 /* профиль → «Зона» (2026-12-16): как рюкзак Зоны — параметры · кукла на фоне Зоны · техника; только просмотр */
-.plzg3{height:100%;min-height:330px}.plzg3 .zg3sl,.plzg3 .zg3wpn{cursor:default}
+.plzg3{height:100%;min-height:330px;grid-template-columns:minmax(230px,.8fr) minmax(0,2.2fr)!important}.plzg3 .zg3sl,.plzg3 .zg3wpn{cursor:default}
 .plzgcar{display:grid;place-items:center;gap:4px;margin:4px 0 8px;padding:8px;border-radius:8px;background:radial-gradient(ellipse at 50% 60%,#3a3428,#15130f 75%);border:1px solid #3a342a}.plzgcar img{width:100%;max-height:120px;object-fit:contain}.plzgcar b{color:#ffd27a;font-size:14px}
 @media (max-width:480px) and (orientation:portrait){.sheet.plsheet.pl2{height:auto;max-height:none;overflow:visible;grid-template-columns:minmax(0,1fr)}.pl2nav{grid-row:auto;flex-direction:row}.pl2n{flex:1;justify-content:center;font-size:14px;padding:8px}.pl2head,.pl2body,.pl2btn{grid-column:1}.pl2head{flex-wrap:wrap}.pl2sum{width:100%;grid-template-columns:repeat(3,1fr)}.pl2flag{display:none}.pl2cols{grid-template-columns:minmax(0,1fr)}.pl2body{overflow:visible}}
 /* рюкзак: компактные параметры и атрибуты */
@@ -4762,6 +4798,45 @@ function questsPanel() {
   }).join('')}</div></div>`;
 }
 
+/* ---- главная 2.0 (2026-12-16, владелец): бонус дня карточками, спецоперации по одной с листанием, задания дня с сундуками ---- */
+const HD_IMG = { c: 'assets/ui/r_c.webp', s: 'assets/ui/r_s.webp', p: 'assets/ui/r_p.webp', nx: 'assets/ui/r_nx.webp' };
+const hdAmt = n => n >= 100000 ? (Math.round(n / 1000) + 'К') : fmt(n);
+/* ежедневный бонус: карточки дней (сколько влезет — лишние переносятся в скрытый ряд), сдвигаются сами: вчерашний день слева, дальше — сегодняшний и будущие */
+function hdDaily() {
+  const dk = dayKey(Date.now(), S.tz), got = S.daily.last === dk, live = S.daily.last >= dk - 1 ? S.daily.streak : 0, cur = Math.max(1, got ? live : live + 1), L = cmdF().lvl;
+  const cards = Array.from({ length: 8 }, (_, i) => Math.max(1, cur - 1) + i).map(d => {
+    const rw = dailyReward(d, L), k = rw.nx ? 'nx' : 'c', n = rw.nx || rw.c, done = d < cur || (d === cur && got), now = d === cur && !got;
+    const lock = !done && !now;
+    return `<div class="hdd${done ? ' got' : ''}${now ? ' now' : ''}${lock ? ' lock' : ''}${rw.nx ? ' nx' : ''}"${now ? ' role="button" tabindex="0" data-act="claimDaily" aria-label="Забрать бонус дня ' + d + '"' : ''}${tipAttr('<b>День ' + d + '</b><br>' + rwH({ c: rw.c, s: rw.s, p: rw.p, nx: rw.nx }) + (now ? '<br><i>Нажмите, чтобы забрать</i>' : lock ? '<br><i>Откроется в свой день</i>' : ''))}><b>День ${d}</b>${done ? '<span class="ok">✓</span><small>Получено</small>' : `<img src="${HD_IMG[k]}" alt="" draggable="false"><i>×${hdAmt(n)}</i>${now ? '<small class="tk">Забрать</small>' : '<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'}`}</div>`; }).join('');
+  return `<div class="panel hdp hdday"><h2 class="pt">Ежедневный бонус <small>серия ${live} дн.</small></h2><div class="hddrow">${cards}</div></div>`;
+}
+/* спецоперации: одна карточка, стрелки и точки — листать */
+let hdOpI = null;
+function hdOps() {
+  const list = (S.ops && S.ops.list) || [], n = list.length, dk = dayKey(Date.now(), S.tz), end = (dk + 1) * 86400000 + (S.tz || 0) * 60000, left = end - Date.now();
+  if (hdOpI == null || hdOpI >= n) { const a = list.findIndex(o => o.done && !o.got), b = list.findIndex(o => !o.got); hdOpI = Math.max(0, a >= 0 ? a : b >= 0 ? b : 0); }
+  const done = list.filter(o => o.got).length, o = list[hdOpI], tm = Math.floor(left / 3600000) + ':' + String(Math.floor(left / 60000) % 60).padStart(2, '0');
+  let card = '<p class="muted">Спецопераций пока нет.</p>';
+  if (o) { const T = OP_TYPES[o.type], v = Math.min(o.goal, o.prog), can = o.done && !o.got;
+    card = `<div class="hdop${o.got ? ' got' : ''}${o.rare ? ' rare' : ''}"><div class="hdopt"><b>${T.name}</b>${o.rare ? '<span class="tag rare">редкая</span>' : ''}</div><p title="${esc(String(T.text(o.goal, o)).replace(/<[^>]+>/g, ''))}">${T.text(o.goal, o)}</p>
+      <div class="bar xp"><i style="width:${v / o.goal * 100}%"></i><span>${fmt(v)} / ${fmt(o.goal)}</span></div>
+      <div class="hdopr"><span class="hdrw"${tipAttr('<b>Награда</b><br>' + rwH(o) + (o.item ? '<br>' + esc(ITEMS[o.item].name) : ''))}>${rwH({ c: o.c })}${o.s || o.p || o.nx || o.item ? ' <em>+ ещё</em>' : ''}</span><button class="btn sm ${can ? 'hot' : 'dim'}" data-act="claimOp" data-i="${hdOpI}" ${can ? '' : 'disabled'}>${o.got ? '✓' : can ? 'Забрать' : 'В процессе'}</button></div></div>`; }
+  const dots = list.map((x, i) => `<button class="hddot${i === hdOpI ? ' on' : ''}${x.got ? ' got' : x.done ? ' rdy' : ''}" data-act="hdOp" data-id="${i}" aria-label="Операция ${i + 1}"></button>`).join('');
+  return `<div class="panel hdp hdops"><h2 class="pt">Спецоперации <small>${done}/${n} · обновление ${tm}</small></h2>
+    <div class="hdcar"><button class="hdarr" data-act="hdOp" data-id="${(hdOpI - 1 + n) % Math.max(1, n)}" aria-label="Назад" ${n > 1 ? '' : 'disabled'}>‹</button>${card}<button class="hdarr" data-act="hdOp" data-id="${(hdOpI + 1) % Math.max(1, n)}" aria-label="Вперёд" ${n > 1 ? '' : 'disabled'}>›</button></div>
+    <div class="hddots">${dots}</div></div>`;
+}
+/* задания дня: строки с прогрессом и наградой, внизу — сундуки за 1/2/3 выполненных */
+const HD_QI = { win: '<path d="M4 20 14 10M10 20 20 10M5 4l5 5M19 4l-5 5M3 21l2-2M21 21l-2-2"/>', mission: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', duel: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>' };
+const HD_QGO = { win: 'missions', mission: 'missions', duel: 'battles' };
+function hdQuests() {
+  const L = cmdF().lvl, doneN = DAILY_QUESTS.filter(q => (S.dq.p[q.id] || 0) >= q.goal).length;
+  const rows = DAILY_QUESTS.map(q => { const v = Math.min(q.goal, S.dq.p[q.id] || 0), done = v >= q.goal, got = S.dq.got[q.id], rw = questRw(q, L);
+    const btn = got ? '<span class="hdok">✓</span>' : done ? `<button class="btn sm hot" data-act="claimQuest" data-id="${q.id}">Забрать</button>` : `<button class="btn sm dim hdgo" data-act="go" data-id="${HD_QGO[q.id]}" aria-label="Перейти">»</button>`;
+    return `<div class="hdq${got ? ' got' : ''}"><svg class="hdqi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${HD_QI[q.id] || HD_QI.win}</svg><b>${q.name}</b><div class="bar xp${done ? ' ok' : ''}"><i style="width:${v / q.goal * 100}%"></i><span>${v} / ${q.goal}</span></div><span class="hdrw"${tipAttr(rwH(rw))}><img src="${HD_IMG.c}" alt="">${hdAmt(rw.c)}</span>${btn}</div>`; }).join('');
+  return `<div class="panel hdp hdqs"><h2 class="pt">Задания дня <small>${doneN}/${DAILY_QUESTS.length}</small><button class="btn sm hdall" data-act="tasksOpen" title="Контрольная миссия, спецоперации и все задания">Все задания</button></h2><div class="hdql">${rows}</div></div>`;
+}
+
 /* ---- home ---- */
 const rwTxt = r => [rwH(r, {noxp: 1}), (r.items || []).length ? 'предметы: ' + [...new Set(r.items)].map(k => ITEMS[k].name + ((r.items.filter(x => x === k).length > 1) ? ' ×' + r.items.filter(x => x === k).length : '')).join(', ') : ''].filter(Boolean).join(' · ');
 function levelCard() {
@@ -5006,9 +5081,9 @@ function viewHome() {
   const lock = next ? missionLock(S, next) : [];
   // главная без прокрутки (2026-11-22): внизу три блока; контрольная, спецоперации и полный список — в окне «Все задания»
   return `<div class="evrow">${eventBlock()}${wheelPanel()}</div><div class="cols c3 hm3 hmfit">
-    <div class="obj">${dailyPanel()}</div>
-    <div class="obj">${collectPanel()}</div>
-    <div class="obj hmq">${questsPanel()}<button class="btn hot sm hmall" data-act="tasksOpen" title="Контрольная миссия, спецоперации и все задания">Все задания</button></div></div>`;
+    <div class="obj">${hdDaily()}</div>
+    <div class="obj">${hdOps()}</div>
+    <div class="obj">${hdQuests()}</div></div>`;
 }
 function tasksModal() {
   return `<div class="sheet wide tasks" role="dialog" aria-label="Все задания"><h3>Все задания</h3><div class="cols c3 tkcols"><div class="obj">${questsPanel()}</div><div class="obj">${controlCard()}</div><div class="obj">${opsPanel()}</div></div>
@@ -8000,10 +8075,9 @@ function plZone(d) {
   const wpn = `<div class="zg3wpn${w ? ' r' + ITEMS[w].tier : ''}"${w ? tipAttr(itemTip(w, c.eq.weapon.plus || 0)) : ''}>${w ? weaponIconH(w) : (typeof slotSil === 'function' ? slotSil('weapon') : '')}<small>Оружие</small></div>`;
   const doll = `<div class="zg3doll"${zgBg('bg_zone')}>${V ? `<div class="zg3car">${zgVehImg(V.k)}</div>` : ''}${sk ? `<img class="zg3sk" src="${sk}" alt="" draggable="false">` : ''}
     <div class="zg3col l">${ZG_DOLL.l.map(slot).join('')}${slot('wpn').replace('class="zg3sl ', 'class="zg3sl zg3wsl ')}</div>
-    <div class="zg3col r">${ZG_DOLL.r.map(slot).join('')}</div></div>`;
-  const right = V ? `<div class="zg3h">${zg3i('fuel')}Техника в походе</div><div class="plzgcar">${zgVehImg(V.k)}<b>${esc(ZGV[V.k].name)}</b></div>${zg3VehStatsHtml(V)}`
-    : `<div class="zg3h">${zg3i('fuel')}Техника</div><p class="muted zgnote">В поход идёт пешком${Z.vehN ? ` · в гараже: ${Z.vehN}` : ''}.</p>`;
-  return `<div class="zg3 pack plzg3"><section class="zg3p zg3left">${zg3Stats(K)}</section><section class="zg3p zg3mid">${doll}</section><section class="zg3p zg3rgt">${right}</section></div>`;
+    <div class="zg3col r">${ZG_DOLL.r.map(slot).join('')}</div>
+    <div class="zg3veh">${zg3i('fuel')}<span><small>Техника</small><b>${V ? esc(ZGV[V.k].name) : 'Пешком' + (Z.vehN ? ' · в гараже ' + Z.vehN : '')}</b></span></div></div>`;
+  return `<div class="zg3 pack plzg3"><section class="zg3p zg3left">${zg3Stats(K)}</section><section class="zg3p zg3mid">${doll}</section></div>`;
 }
 function playerSheet(M) {
   if (!M.d) return `<div class="sheet plsheet" role="dialog" aria-label="Игрок"><h3>${esc(M.q.name || 'Игрок')}</h3><p class="muted">Загружаем персонажа…</p><button class="btn dim full" data-act="closeModal">Закрыть</button></div>`;
@@ -8953,7 +9027,7 @@ const H = {
   fs: () => { try { const d = document, e = d.documentElement; if (d.fullscreenElement) d.exitFullscreen(); else if (e.requestFullscreen) e.requestFullscreen().catch(() => toast('Полный экран здесь недоступен.', true)); else toast('Полный экран здесь недоступен.', true); } catch (err) { toast('Полный экран здесь недоступен.', true); } },
   rush: async d => { const r = await doAct('rush', d && d.id ? { id: d.id } : {}); if (r) toast('Стройка завершена.'); },
   claimDaily: async () => { const r = await doAct('claimDaily'); if (r && r.c) toast(`Бонус: ${rwH({ c: r.c, s: r.s, p: r.p, nx: r.nx })} · серия: ${r.streak}`, 0, 1); },
-  claimQuest: async d => { const r = await doAct('claimQuest', { id: d.id }); if (r && r.c) toast(`Награда: ${rwH({ c: r.c, s: r.s })}`, 0, 1); },
+  claimQuest: async d => { const r = await doAct('claimQuest', { id: d.id }); if (r && r.c) toast(`Награда: ${rwH({ c: r.c, s: r.s })}`, 0, 1); },  hdOp: d => { hdOpI = +d.id; render(); },
   claimAch: async d => { const r = await doAct('claimAch', { id: d.id }); if (r && r.name) toast(`«${esc(r.name)}»: ${rwH({ c: r.c, s: r.s })}`, 0, 1); },
   collect: async () => { const r = await doAct('collect'); if (r) toast(`Собрано: ${rwH({ c: r.c, s: r.s })}`, 0, 1); },
   modSet: async d => { const r = await doAct('modSet', { id: d.id, k: +d.k, v: d.v }); if (r) toast('Модуль установлен.'); },

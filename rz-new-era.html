@@ -2676,6 +2676,66 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .itghost{margin:0!important;transform:translate(-50%,-50%) scale(1.08)!important}
 .sqc .dollbox.sqdoll .cell.sl .ic{transform:scale(1.25);transform-origin:center}
 .sqc .dollbox.sqdoll .cell.sl.empty .ic{margin-bottom:2px}
+/* профиль игрока 2.0 (2026-12-16): меню слева, шапка, три колонки, кнопки внизу — всё на один экран */
+.sheet.plsheet.pl2{width:min(1320px,100%);height:min(880px,100%);max-height:100%;display:grid;grid-template-columns:170px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px 12px;padding:8px 12px 10px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--pf) 14%,transparent),transparent 60%),linear-gradient(#24201a,#17140f);border:1px solid #5a4a30;box-shadow:0 0 0 1px #000,0 24px 70px rgba(0,0,0,.75)}
+.pl2 h3,.pl2 h4,.pl2 p,.pl2 dl{margin:0}
+.pl2top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;border-bottom:1px solid #4a3d28}
+.pl2top h2{font:500 22px/1.1 var(--font-d);letter-spacing:.06em;text-transform:uppercase;color:#f1e6c8;margin:0}
+.pl2x{width:38px;height:38px;border-radius:6px;border:1px solid #6b5a3a;background:#1a1712;color:#f1e6c8;font-size:20px;cursor:pointer}.pl2x:hover{border-color:var(--gold,#e0b85a)}
+.pl2nav{grid-row:2/5;display:flex;flex-direction:column;gap:8px}
+.pl2n{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;border:1px solid #3e3424;background:linear-gradient(#2a251d,#1c1914);color:#d9ceb2;font:500 16px var(--font-d);letter-spacing:.03em;cursor:pointer;text-align:left;min-height:48px}
+.pl2n svg{width:24px;height:24px;flex:none;fill:currentColor;opacity:.85}.pl2n b{color:#ffd27a;font-size:13px;margin-left:4px}
+.pl2n.on{border-color:#c9a24a;background:linear-gradient(#4a3f22,#2c2616);color:#fff3cf;box-shadow:inset 0 0 0 1px #00000080,0 0 10px #c9a24a33}
+.pl2head{grid-column:2;display:flex;align-items:center;gap:14px;padding:8px 10px;border-radius:6px;border:1px solid #3e3424;background:linear-gradient(90deg,#1b1813,#221e17);min-width:0}
+.pl2head .plava{width:88px;height:88px}.pl2head .plfc{border-color:var(--pf)}
+.pl2id{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pl2id h3{display:flex;align-items:center;gap:8px;font:500 28px/1.1 var(--font-d);color:#ffcf6a;letter-spacing:.02em;white-space:nowrap}
+.pl2lv{font:600 18px var(--font-m);color:#f3e2b5;border:1px solid #b8913f;padding:1px 9px;border-radius:12px;background:#2a2213}
+.pl2id p{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;color:#ddd3bb}
+.pl2sum{display:grid;grid-template-columns:repeat(3,minmax(92px,auto));gap:5px;flex:none}
+.pl2sum span{display:flex;flex-direction:column;align-items:center;padding:4px 12px;border-radius:5px;background:#14120e;border:1px solid #3a3226}
+.pl2sum small{font-size:11px;color:#b3a78a;letter-spacing:.03em}.pl2sum b{font:600 19px var(--font-m);color:#f6ecd2}
+.pl2sum.big{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:12px}.pl2sum.big b{font-size:24px}
+.pl2flag{flex:none;width:66px;height:86px;display:grid;place-items:center;padding-bottom:14px;background:linear-gradient(color-mix(in srgb,var(--pf) 90%,#000),color-mix(in srgb,var(--pf) 55%,#000));clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);filter:drop-shadow(0 2px 4px #000)}
+.pl2flag .emi{width:44px;height:44px}
+.pl2body{grid-column:2;min-height:0;overflow:hidden}
+.pl2cols{display:grid;grid-template-columns:minmax(230px,1fr) minmax(320px,1.3fr) minmax(220px,.95fr);gap:10px;height:100%;min-height:0}
+.pl2p{min-height:0;overflow:auto;padding:8px 10px;border-radius:6px;border:1px solid #3e3424;background:linear-gradient(#1f1b15,#161310)}
+.pl2h{font:500 16px var(--font-d);letter-spacing:.04em;color:#f1e6c8;padding:2px 0 6px 8px;border-left:3px solid var(--pf);margin-bottom:6px!important}
+.pl2prm{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.pl2bar{position:relative;display:flex;justify-content:space-between;align-items:center;height:22px;padding:0 8px;border-radius:3px;background:#0f0d0a;border:1px solid #2e281e;overflow:hidden;font-size:13px}
+.pl2bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#7aa23a,#4d6b1f)}.pl2bar span,.pl2bar b{position:relative;color:#f4efe0;text-shadow:0 1px 1px #000}
+.pl2attr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px}.pl2attr dt{color:#cfc4a8}.pl2attr dd{margin:0;text-align:right;font-family:var(--font-m);color:#f6ecd2}
+.pl2attr dt,.pl2attr dd{padding:2px 0;border-bottom:1px solid #ffffff0d}
+.pl2c{display:flex;flex-direction:column;align-items:center;gap:6px;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--pf) 16%,transparent),transparent 65%),linear-gradient(#1f1b15,#161310)}
+.pl2c .dollbox{flex:none}
+.pl2who{text-align:center;display:flex;flex-direction:column;gap:2px}.pl2who b{font:500 18px var(--font-d);color:var(--qc,#f1e6c8)}.pl2who small{font-size:12.5px;color:#bdb193}.pl2who small i{font-style:normal;color:var(--qc)}
+.pl2pow{margin-top:auto;padding:5px 18px;border-radius:5px;border:1px solid #6b5a3a;background:#14110c;font-size:14px;color:#d8cdb0}.pl2pow b{font:600 20px var(--font-m);color:#ffcf6a;margin-left:6px}
+.pl2sq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.pl2sq .sqt{width:auto;min-width:0}
+.pl2more{font-size:12px;color:#a99f88;margin-top:8px!important;text-align:center}
+.pl2one{height:100%;overflow:auto;padding:2px}
+.pl2tbl table{width:100%;border-collapse:collapse;font-size:13.5px}.pl2tbl th{text-align:left;color:#b3a78a;font-weight:500;padding:5px 8px;border-bottom:1px solid #4a3d28}.pl2tbl td{padding:6px 8px;border-bottom:1px solid #ffffff0d}.pl2tbl tr[data-act]{cursor:pointer}.pl2tbl tr[data-act]:hover td{background:#ffffff08}
+.pl2btn{grid-column:2;display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.pl2btn .btn{min-height:32px;padding:4px 12px;font-size:13px;opacity:.88}.pl2btn .btn:hover{opacity:1}.pl2me{font-size:13px;color:#b6e38a}
+/* компактнее, чтобы влезало в окно игры (16:9) */
+.pl2top{padding-bottom:4px}.pl2top h2{font-size:18px}.pl2x{width:32px;height:32px;font-size:17px}
+.sheet.plsheet.pl2{gap:8px 10px;grid-template-rows:auto minmax(0,1fr) auto;position:relative}.pl2nav{grid-row:1/4}.pl2head,.pl2body,.pl2btn{grid-column:2}.pl2head{padding-right:52px!important}
+.pl2ttl{font:500 17px/1.15 var(--font-d);letter-spacing:.06em;text-transform:uppercase;color:#f1e6c8;margin:2px 0 6px!important;padding-bottom:8px;border-bottom:1px solid #4a3d28}
+.pl2x{position:absolute;top:8px;right:10px;z-index:2}
+.pl2n{min-height:40px;padding:7px 10px;font-size:15px}
+.pl2head{padding:6px 8px;gap:12px}.pl2head .plava{width:64px;height:64px}.pl2id h3{font-size:22px}.pl2lv{font-size:15px}.pl2id p{font-size:13px}
+.pl2sum{gap:4px}.pl2sum span{padding:2px 10px}.pl2sum small{font-size:10.5px}.pl2sum b{font-size:16px}
+.pl2flag{width:50px;height:66px;padding-bottom:10px}.pl2flag .emi{width:32px;height:32px}
+.pl2p{padding:6px 8px}.pl2h{font-size:14px;padding:1px 0 3px 7px;margin-bottom:5px!important}
+.pl2prm{gap:3px;margin-bottom:7px}.pl2bar{height:19px;font-size:12px}
+.pl2attr{grid-template-columns:auto 1fr auto 1fr;gap:0 8px;font-size:12px;line-height:1.2}.pl2attr dd{padding-right:4px!important}.pl2attr dt,.pl2attr dd{padding:1px 0;white-space:nowrap}.pl2bar{height:18px}.pl2prm{gap:2px}
+.pl2c{gap:3px}.pl2c .dollbox.sqdoll{zoom:.92}.pl2who{gap:0}
+.pl2who b{font-size:16px}.pl2who small{font-size:12px}.pl2pow{margin:3px auto 0;padding:1px 12px;font-size:12px}.pl2pow b{font-size:15px}
+.pl2sq{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.pl2sq .sqn{font-size:11px}
+.pl2btn .btn{min-height:28px;padding:3px 10px;font-size:12px;letter-spacing:.02em}
+@media (max-width:980px){.pl2cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pl2r{grid-column:1/-1}.pl2sq{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.pl2body{overflow:auto}.pl2cols{height:auto}.pl2p{overflow:visible}}
+@media (max-width:720px){.sheet.plsheet.pl2{height:auto;max-height:none;overflow:visible;grid-template-columns:minmax(0,1fr)}.pl2nav{grid-row:auto;flex-direction:row}.pl2n{flex:1;justify-content:center;font-size:14px;padding:8px}.pl2head,.pl2body,.pl2btn{grid-column:1}.pl2head{flex-wrap:wrap}.pl2sum{width:100%;grid-template-columns:repeat(3,1fr)}.pl2flag{display:none}.pl2cols{grid-template-columns:minmax(0,1fr)}.pl2body{overflow:visible}}
 /* рюкзак: компактные параметры и атрибуты */
 .pk3>.panel:first-child .pt{font-size:18px;margin:0 0 4px}
 .pk3>.panel:first-child .lab{margin-bottom:5px!important;font-size:11px}
@@ -7891,6 +7951,30 @@ function playerSheet(M) {
   const trs = (f.tr || []).filter(t => t && TRAITS[t.k]).map(t => `<i>${TRAITS[t.k].name} ${t.l}</i>`).join('');
   const total = sq.reduce((a, x) => a + x.st.power, 0), md = d.md || { t: [], i: [] }, mdN = md.t.length + md.i.length + (md.tng > Date.now() ? 1 : 0);
   const plTabs = `<div class="seg pltabs" role="tablist"><button aria-pressed="${M.tab !== 'md'}" data-act="plTab" data-id="sq">Отряд</button><button aria-pressed="${M.tab === 'md'}" data-act="plTab" data-id="md">Медали<b>${mdN}</b></button></div>`;
+  /* 2026-12-16: профиль игрока 2.0 — экран на всё окно: меню слева, шапка со сводкой, три колонки (параметры · кукла · отряд), компактные кнопки внизу */
+  {
+    const uid = (M.q && M.q.uid) || '', tab = M.tab === 'md' || M.tab === 'st' ? M.tab : 'sq', pf = d.faction === 'crown' ? '#3f86d0' : '#d0392b';
+    const I = { sq: '<svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>', md: '<svg viewBox="0 0 24 24"><path d="M7 2h10l-2.5 6h-5z"/><circle cx="12" cy="15" r="6.5"/></svg>', st: '<svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>' };
+    const nav = [['sq', 'Персонаж'], ['md', 'Медали' + (mdN ? ` <b>${mdN}</b>` : '')], ['st', 'Статистика']].map(([k, n]) => `<button class="pl2n${tab === k ? ' on' : ''}" data-act="plTab" data-id="${k}" aria-pressed="${tab === k}">${I[k]}<span>${n}</span></button>`).join('');
+    const sum = [['Сила отряда', fmt(total)], ['Победы', fmt(d.wins)], ['Поражения', fmt(d.losses)], ['Рейтинг', fmt(d.rating)], ['Миссии', d.cleared + '/' + d.missions], ['Достижения', d.ach + '/' + d.achN]].map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('');
+    const prmP = f.p ? `<h4 class="pl2h">Параметры</h4><div class="pl2prm">${PK.map(k => `<div class="pl2bar"><i style="width:${Math.min(100, f.p[k] / PARAM_MAX * 100)}%"></i><span>${PNAME[k]}</span><b>${f.p[k]}</b></div>`).join('')}</div>` : '';
+    const attr = `<h4 class="pl2h">Атрибуты</h4><dl class="pl2attr">${rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`;
+    const sqList = `<div class="pl2sq">${tiles}</div><p class="pl2more">В бою ${sq.length} · всего наёмников ${d.mercs}</p>`;
+    const who = `<div class="pl2who"${fq != null ? ` style="--qc:${QCOL[fq]}"` : ''}><b>${esc(f.name)}</b><small>${f.id === 'cmd' ? 'Командир · ' : f.hero ? 'Герой · ' : ''}${fq != null ? `<i>${MQ.name[fq]}</i> · ` : ''}${CLROLE[f.cls]} · ур. ${f.lvl}${sp ? ' · ' + SPECS[sp.id].name + ' ' + sp.l : ''}</small><span class="pl2pow">Сила бойца <b>${fmt(st.power)}</b></span>${trs ? `<p class="pltr">${trs}</p>` : ''}</div>`;
+    const body = tab === 'md' ? `<div class="pl2one">${plMedals(d)}</div>`
+      : tab === 'st' ? `<div class="pl2one"><h4 class="pl2h">Боевой отряд · в бою ${sq.length} из ${d.mercs + 1}</h4><div class="tbl pl2tbl"><table><thead><tr><th>Боец</th><th>Класс</th><th>Ур.</th><th>Сила</th><th>Здоровье</th><th>Урон/сек</th><th>Броня</th></tr></thead><tbody>${sq.map((x, i) => `<tr data-act="plSel" data-id="${i}"><td${x.q != null && !x.hero && x.id !== 'cmd' ? ` style="color:${QCOL[x.q]}"` : ''}>${esc(x.name)}</td><td>${CLROLE[x.cls]}</td><td>${x.lvl}</td><td><b>${fmt(x.st.power)}</b></td><td>${fmt(x.st.hp)}</td><td>${x.st.dps.toFixed(1)}</td><td>${x.st.armor}</td></tr>`).join('')}</tbody></table></div></div>`
+      : `<div class="pl2cols"><section class="pl2p pl2l">${prmP}${attr}</section><section class="pl2p pl2c sqc">${who}${sqDoll(lookOf(f), slot)}</section><section class="pl2p pl2r"><h4 class="pl2h">Боевой отряд</h4>${sqList}</section></div>`;
+    const btns = d.me ? '<span class="pl2me">Это ваш профиль</span>' : `<button class="btn sm hot" data-act="giftOpen" data-uid="${uid}" data-name="${esc(c.name)}">🎁 Подарить</button><button class="btn sm" data-act="socCmd" data-id="friendAdd" data-uid="${uid}" data-name="${esc(c.name)}">+ В друзья</button><button class="btn sm" data-act="plPm" data-name="${esc(c.name)}">✉ Написать</button>${S && S.clan && (S.clan.role === 'leader' || S.clan.role === 'officer') && !(d.clan && d.clan.id === S.clan.id) ? `<button class="btn sm" data-act="clInvite" data-uid="${uid}">🛡 В клан</button>` : ''}<button class="btn sm dim" data-act="socCmd" data-id="block" data-uid="${uid}" data-name="${esc(c.name)}" title="В чёрный список">⛔</button>`;
+    return `<div class="sheet plsheet pl2" role="dialog" aria-label="Профиль игрока ${esc(c.name)}" style="--pf:${pf}">
+      <nav class="pl2nav"><h2 class="pl2ttl">Профиль игрока</h2>${nav}</nav><button class="pl2x" data-act="closeModal" aria-label="Закрыть">✕</button>
+      <div class="pl2head"><span class="plava"><span class="plfc">${face(lookOf(c))}</span>${d.vip ? `<span class="vipb" title="VIP">${VIP_SVG}</span>` : ''}</span>
+        <div class="pl2id"><h3>${supBadge(d.sup)}${nfxSpan(c.name, d.sup, d.nf)}<span class="pl2lv">${c.lvl}</span></h3>
+          <p><span class="emb plemb">${emb(d.faction)}</span>${esc(fa.name)} · ${CLASSES[c.cls].name}${d.me ? ' · <b style="color:#b6e38a">это вы</b>' : ''}</p>
+          <p>${d.clan ? `<span class="plclan">${clanEmb(d.clan.emb, d.clan.col, false, d.clan.img, d.clan.id)}<b>[${esc(d.clan.tag)}]</b> ${esc(d.clan.name)}</span>` : '<span class="muted">Без клана</span>'}<span class="pldot${d.online ? ' on' : ''}">${d.online ? 'в сети' : 'не в сети'}</span></p></div>
+        <div class="pl2sum">${sum}</div><div class="pl2flag" aria-hidden="true">${emb(d.faction)}</div></div>
+      <div class="pl2body">${body}</div>
+      <div class="pl2btn">${btns}</div></div>`;
+  }
   return `<div class="sheet plsheet" role="dialog" aria-label="Игрок ${esc(c.name)}">
     <div class="plh"><span class="plava"><span class="plfc">${face(lookOf(c))}</span>${d.vip ? `<span class="vipb" title="VIP">${VIP_SVG}</span>` : ''}</span>
       <div class="plhi"><h3>${supBadge(d.sup)}${nfxSpan(c.name, d.sup, d.nf)} <span class="pllv">${c.lvl}</span></h3>
@@ -8888,7 +8972,7 @@ const H = {
   dress: d => { selF = d.id; goTo('pack'); },
   player: d => openPlayer({ uid: d.uid, name: d.name }),
   plSel: d => { if (modal && modal.type === 'player') { modal.sel = +d.id || 0; renderModal(); } },
-  plTab: d => { if (modal && modal.type === 'player') { modal.tab = d.id === 'md' ? 'md' : 'sq'; renderModal(); } },
+  plTab: d => { if (modal && modal.type === 'player') { modal.tab = d.id === 'md' || d.id === 'st' ? d.id : 'sq'; renderModal(); } },
   plPm: d => { modal = null; renderModal(); Chat.pm(d.name); },
   openItem: d => { modal = { type: 'item', ctx: d.ctx, uid: d.uid, w: d.w }; renderModal(); },
   openShop: d => { shopQty = 1; modal = { type: 'item', ctx: 'shop', key: d.key }; renderModal(); },

@@ -3358,7 +3358,7 @@ const Online = {
       toast('Прогресс обновлён с другого устройства.');
     } else if (m.t === 'battle') {
       if (battle && !battle.done) { closeBattle(); toast('Бой начат на другом устройстве — здесь он закрыт.', true); }
-    } else if (m.t === 'revoked') { this.stopped = true; this.rt(null); this.access = null; showAuth('Сессия завершена (выход на другом устройстве или смена пароля). Войдите снова.'); }
+    } else if (m.t === 'revoked') { this.stopped = true; this.rt(null); this.access = null; showAuth(m.why === 'other_device' ? 'Вы вошли в игру на другом устройстве. Играть можно только на одном — войдите снова, чтобы продолжить здесь.' : 'Сессия завершена (выход на другом устройстве или смена пароля). Войдите снова.'); }
     else if (m.t === 'announce') { Snd.fx('system'); toast('Сервер: ' + m.text); }
     else if (m.t === 'uicfg') { if (m.v !== UICFG.v) UiCfg.load().then(ok => { if (ok && S && !battle) render(); }); }   // админка изменила шкалу, баннеры или фон
     else if (m.t === 'chat') { if (m.del) chatDrop('all', m.del); else if (m.msg) Chat.add(m.msg); }

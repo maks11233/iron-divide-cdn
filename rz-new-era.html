@@ -1920,8 +1920,8 @@ small .cl,.btn small .cl{font-size:inherit}
 .hud .tools .btn:first-child{width:38px;padding:0}
 .hud .tools .btn svg{flex:none;display:block}
 .hud .tools .btn small{margin:0;font-size:12px;line-height:1}
-/* валюте просторнее на всех экранах (2026-12-16): подписи у «Рейтинги»/«Зона отдыха» только на очень широких */
-@media (max-aspect-ratio: 21/10){.hud .tools .btn{width:38px!important;padding:0!important;gap:0}.hud .tools .btn small{display:none}.hud .tools{gap:6px!important}}
+/* валюте просторнее на всех экранах (2026-12-16): подписи у «Рейтинги»/«Зона отдыха» только на широких (с 19:10; 2026-12-17 было 21:10 — на 16:9 тесно валюте) */
+@media (max-aspect-ratio: 19/10){.hud .tools .btn{width:38px!important;padding:0!important;gap:0}.hud .tools .btn small{display:none}.hud .tools{gap:6px!important}}
 .hud .res .rs3 .rs{padding:0 5px 0 4px!important;gap:3px!important}.hud .res .rs3 .rs img.pri{width:16px!important;height:16px!important;margin:0!important}
 /* малые экраны: кнопки после энергии уже, валюте больше места (2026-12-16) */
 @media (max-aspect-ratio: 17/10){#hud.hud{gap:8px}.hud .tools{gap:3px!important}.hud .tools .btn{width:30px!important;height:30px!important;padding:0!important;gap:0}.hud .tools .btn small{display:none}.hud .tools .btn svg{width:16px;height:16px}.hud .tools .rtbtn img{width:18px;height:18px}.hud .res .rs3 .rs{padding:0 3px!important}}
@@ -2191,6 +2191,8 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 /* главная без прокрутки: колесо и баннер ниже, нижние блоки компактные; «Все задания» — окно */
 /* нижние блоки ужаты под оставшуюся высоту экрана; баннер и колесо — как были */
 #main:has(>.hmfit){display:flex;flex-direction:column;row-gap:8px!important}#main:has(>.hmfit)>.evrow{flex:none;margin-bottom:0!important}#main:has(>.hmfit)>.hmfit{margin-top:0!important}
+/* 2026-12-17: нижние блоки главной не выше 124px (компактный вид, как с лентой чата) — лишнее место баннеру (без ленты чата они раздувались на треть экрана) */
+#main:has(>.hmfit)>.evrow{flex:1 1 auto;min-height:0}#main:has(>.hmfit)>.hmfit{flex:0 1 124px;max-height:124px}
 .hmfit{align-items:stretch;flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr);margin-bottom:0!important}.hmfit>.obj{min-height:0;display:flex;flex-direction:column;overflow:hidden}.hmfit>.obj>.panel{flex:1;min-height:0;padding:6px 10px;display:flex;flex-direction:column;overflow:hidden}
 .hmfit .pt{font-size:14px!important;margin-bottom:4px!important;line-height:1.1}
 .hmfit .pips{gap:4px;margin-bottom:5px}.hmfit .pip{height:22px!important;font-size:12px!important}

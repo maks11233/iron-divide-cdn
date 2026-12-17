@@ -3411,13 +3411,14 @@ const SURGE_THEME_NAME = ['Солдаты', 'Нежить', 'Звери', 'Му�
 const surgeTheme = n => (n <= 2 ? 0 : Math.floor((n - 1) / 2) % SURGE_THEMES.length);
 const surgeBoss = n => (n % 10 === 0 ? BOSSES[(n / 10 - 1) % BOSSES.length] : null);
 function surgePay(s, n) {   // без случайностей — для подсказки в интерфейсе
-  const L = Math.max(1, s.fighters[0].lvl), q = Math.sqrt(n), K = surgeOf(s).run ? (surgeOf(s).k || 1) : 1;   // этап 6: без бесконечного роста
-  return { c: Math.round(lvlC(L) * 0.1 * 0.6 * q * K), s: Math.round(lvlS(L) * 0.15 * 0.6 * q * K), xp: Math.round(xpNeed(L) * 0.01 * 1.6 * q * XP_PACE * K), p: n % 5 === 0 ? 1 + Math.floor(n / 5) : 0 };
+  const L = Math.max(1, s.fighters[0].lvl), m = Math.min(n, SURGE_PAYCAP), q = Math.sqrt(m), K = surgeOf(s).run ? (surgeOf(s).k || 1) : 1;   // этап 6: без бесконечного роста
+  return { c: Math.round(lvlC(L) * 0.1 * 0.6 * q * K), s: Math.round(lvlS(L) * 0.15 * 0.6 * q * K), xp: Math.round(xpNeed(L) * 0.01 * 1.6 * q * XP_PACE * K), p: n % 5 === 0 ? 1 + Math.floor(m / 5) : 0 };
 }
+const SURGE_PAYCAP = 50;   // 2026-12-17: после 50-й волны награда за волну больше не растёт (кредиты, припасы, опыт, детали, число расходки)
 const SURGE_NY = { from: 50, chance: 0.08, min: 3, max: 8 };   // новогодние схемы в волнах: после 50-й, 8% за волну, 3–8 схем
 function surgeReward(s, n) {
   const L = Math.max(1, s.fighters[0].lvl), k = Math.pow(n, 1.15), items = [];
-  if (n % 5 === 0) { const [fam, cn] = CONS_ROT[(n / 5) % CONS_ROT.length], ck = consFor(fam, L); for (let i = 0; i < cn + Math.floor(n / 10); i++) items.push(ck); }
+  if (n % 5 === 0) { const [fam, cn] = CONS_ROT[(n / 5) % CONS_ROT.length], ck = consFor(fam, L); for (let i = 0; i < cn + Math.floor(Math.min(n, SURGE_PAYCAP) / 10); i++) items.push(ck); }
   if (n % 10 === 0) { const g = dropFor(s, { tier: Math.min(5, 1 + Math.floor(n / 10)) }); if (g) items.push(g); }
   if (n % 10 === 0) items.push('box_drink'); else if (n % 5 === 0) items.push('box_cons');
   if (NY_SCALE.on && n > SURGE_NY.from && rnd(s) < SURGE_NY.chance) { const k = rnd(s) < 0.5 ? 'sch_w' : 'sch_a', m = SURGE_NY.min + Math.floor(rnd(s) * (SURGE_NY.max - SURGE_NY.min + 1)); for (let i = 0; i < m; i++) items.push(k); }   // новогодние схемы: шанс после 50-й волны   // ящики: 5, 15, 25… — с расходкой; 10, 20… — с напитками

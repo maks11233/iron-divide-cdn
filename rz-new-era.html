@@ -2682,6 +2682,7 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .cell.dragging{opacity:.35}
 .cell.dropok{outline:2px solid var(--orange)!important;outline-offset:1px;box-shadow:0 0 12px rgba(232,162,58,.7)!important}
 .igrid.dropok{outline:2px dashed var(--orange);outline-offset:-3px}
+.igrid.shopg{grid-template-columns:repeat(7,minmax(0,1fr))}.igrid.shopg .cell .pr{font-size:9px;padding:1px 3px;bottom:2px}   /* магазин: ячейки меньше — 7 в ряд вместо 5 (2026-12-17) */
 .itghost{margin:0!important;transform:translate(-50%,-50%) scale(1.08)!important}
 .sqc .dollbox.sqdoll .cell.sl .ic{transform:scale(1.25);transform-origin:center}
 .sqc .dollbox.sqdoll .cell.sl.empty .ic{margin-bottom:2px}
@@ -7836,7 +7837,7 @@ function viewShop() {
   const cells = items.map(d => `<button class="cell r${d.tier}${d.lvl > lvl || (d.slot !== 'use' && d.lvl > shopMax(S.b.trade)) ? ' lock' : ''}" data-act="openShop" data-key="${d.key}" aria-label="${esc(d.name)}"${tipAttr(itemTip(d.key, 0))}><span class="ic" style="margin-bottom:12px">${itemIcon(d.key)}</span>${d.merc && typeof mercMark === 'function' ? mercMark() : ''}<i class="pr ${(d.cur === 'flk' ? S.flk || 0 : S.credits) < d.price ? 'lack' : ''}">${d.cur === 'flk' ? '❄' : ''}${d.price}</i></button>`);
   while (cells.length < 20) cells.push('<div class="cell empty" aria-hidden="true"></div>');
   return `<div class="cols c21"><div class="panel">${shopModes()}<h2 class="pt">Магазин</h2><div class="seg" role="group" aria-label="Фильтр товаров">${tabsList.map(([id, n]) => `<button data-act="shopTab" data-id="${id}" aria-pressed="${shopTab === id}">${n}</button>`).join('')}</div>
-    <div class="igrid" style="max-height:none">${cells.join('')}</div><p class="cap">В продаже товары до ${lvl + 2} уровня. Лишнее продавайте из рюкзака.</p></div>
+    <div class="igrid shopg" style="max-height:none">${cells.join('')}</div><p class="cap">В продаже товары до ${lvl + 2} уровня. Лишнее продавайте из рюкзака.</p></div>
     <div class="panel"><h2 class="pt">Интендант</h2><p class="muted">Редкость предмета показывает цвет рамки: серая, зелёная, синяя, фиолетовая, красная и золотая. Чем выше редкость, тем сильнее предмет и тем выше нужен уровень.</p>
     <div class="stats4" style="margin-top:12px;grid-template-columns:repeat(6,minmax(0,1fr))">${[0, 1, 2, 3, 4, 5].map(t => `<div class="cell r${t}"></div>`).join('')}</div></div></div>`;
 }

@@ -2185,7 +2185,7 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 .stile .mono{font-size:18px;color:var(--orange)}.stile b{font:500 13px/1.15 var(--font-d)}.stile small{font-size:11.5px;color:#a9a28f}.stile em{font-style:normal;font-size:11.5px;margin-top:auto}.stile.sel{outline:2px solid #fff6}
 #lvlup{position:fixed;inset:0;z-index:80;background:rgba(5,4,3,.82);display:grid;place-items:center;padding:16px;overflow:auto;animation:lvfade .3s}
 #lvlup[hidden]{display:none!important}
-#mplan{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:950;max-width:calc(100vw - 24px);padding:7px 16px;border-radius:8px;background:rgba(60,40,8,.94);border:1px solid #e0a23a;color:#ffe7b8;font:500 14px/1.3 var(--font-b);text-align:center;box-shadow:0 4px 16px #0008;pointer-events:none}
+#mplan{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:950;max-width:min(360px,calc(100vw - 24px));padding:4px 12px;border-radius:6px;background:rgba(60,40,8,.94);border:1px solid #e0a23a;color:#ffe7b8;font:500 12px/1.25 var(--font-b);text-align:center;white-space:nowrap;box-shadow:0 4px 16px #0008;pointer-events:none}
 #mplan b{font-family:var(--font-m);color:#fff}#mplan.soon{background:rgba(110,24,14,.95);border-color:#ff6a4a}
 #tip:has(.cmp){max-width:340px}
 /* главная без прокрутки: колесо и баннер ниже, нижние блоки компактные; «Все задания» — окно */
@@ -3641,7 +3641,7 @@ const MPlan = {
     if (!p || left > 3600000 || left <= 0) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'mplan'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     const s = Math.ceil(left / 1000), mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
-    el.innerHTML = `⚠ Технические работы через <b>${mm}:${ss}</b>${p.text ? ' — ' + esc(p.text) : ''}. Закончите бой заранее.`; el.classList.toggle('soon', left < 300000); }
+    el.innerHTML = `⚠ Техработы через <b>${mm}:${ss}</b> · закончите бой заранее`;   // коротко, чтобы не закрывать кнопки (2026-12-17) el.classList.toggle('soon', left < 300000); }
 };
 setInterval(verCheck, 120000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });

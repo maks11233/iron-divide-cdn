@@ -3641,7 +3641,7 @@ const MPlan = {
     if (!p || left > 3600000 || left <= 0) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'mplan'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     const s = Math.ceil(left / 1000), mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
-    el.innerHTML = `⚠ Техработы через <b>${mm}:${ss}</b> · закончите бой заранее`;   // коротко, чтобы не закрывать кнопки (2026-12-17) el.classList.toggle('soon', left < 300000); }
+    el.innerHTML = `⚠ Техработы через <b>${mm}:${ss}</b> · закончите бой заранее`; el.classList.toggle('soon', left < 300000); }   /* коротко, чтобы не закрывать кнопки (2026-12-17) */
 };
 setInterval(verCheck, 120000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });

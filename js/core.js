@@ -2367,11 +2367,12 @@ const mtrRank = (f, k) => (f.trk && f.trk[k]) | 0;
 const mtrMax = f => MDEV.rankMax[mercQ(f)];
 const mtrSum = f => MTR_KEYS.reduce((a, k) => a + mtrRank(f, k), 0);
 function mProf(f) { if (f.sp && f.sp.id === 'vet') return MTR_KEYS.slice().sort((a, b) => mtrRank(f, b) - mtrRank(f, a)).slice(0, 2); return (f.sp && MSPEC_PROF[f.sp.id]) || MCLS_PROF[f.cls] || ['str', 'end']; }
-const mtrCost = (f, R) => Math.round(MDEV.cost.a * Math.pow(R, MDEV.cost.p) * mqMul(f));
+const trDisc = () => 1 - Math.min(0.35, CAMP.tr || 0);   // ЗБТ 2026-12-18: скидка Казармы теперь и на тренировки наёмников и учебные операции (описание обещало, а не работало)
+const mtrCost = (f, R) => Math.round(MDEV.cost.a * Math.pow(R, MDEV.cost.p) * mqMul(f) * trDisc());
 const mtrMin = (f, R) => Math.round(MDEV.time.a * Math.pow(R, MDEV.time.p) * mqMul(f));
 const mtrSlots = s => { const L = (s.b && s.b.academy) | 0; for (const [l, n] of MDEV.slots) if (L >= l) return n; return 1; };
 const mtrBusy = s => s.fighters.filter(f => f.tq).length;
-const mOpsCost = f => Math.round(MDEV.ops.c * Math.pow(f.lvl, MDEV.ops.cp) / 10) * 10;
+const mOpsCost = f => Math.round(MDEV.ops.c * Math.pow(f.lvl, MDEV.ops.cp) * trDisc() / 10) * 10;
 const mOpsMin = f => MDEV.ops.min + MDEV.ops.minL * f.lvl;
 const mOpsXp = f => Math.max(1, Math.round(xpReqOf(f, f.lvl) * MDEV.ops.share));
 const mtrBon = (f, k, r) => { const T = MTR[k], pk = mProf(f).includes(k) ? MDEV.profK : 1; return { v: (T.pct || T.add) * r * pk, v2: T.add2 ? T.add2 * r * pk : 0 }; };
@@ -2592,7 +2593,8 @@ function awardLevels(s, from, to) {
     if (l >= LVBOX[0] && !(s.lvbx && Object.keys(s.lvbx).length)) { (s.lvbx = s.lvbx || {})[LVBOX[0]] = 1; r.items = r.items.concat('lvbox_' + LVBOX[0]); }   /* наградные коробки — цепочкой (2026-12-12, владелец): за уровень только первая, если цепочка не начата; каждую следующую кладёт открытая коробка */
     s.credits += r.c; s.supplies += r.s; s.parts += r.p; r.items.forEach(k => addItem(s, k, true));
     if (r.title) s.title = r.title;
-    rewards.push({ lvl: l, c: r.c, s: r.s, p: r.p, items: r.items.slice(), title: r.title, rare: !!r.rare, big: !!r.big, unlocks: unlocksAt(l) });
+    const en = l % 5 === 0; if (en) s.energy = Math.max(s.energy, energyMax());   // ЗБТ 2026-12-18 (владелец): на рубежах 5, 10, 15… энергия восполняется до полной
+    rewards.push({ lvl: l, c: r.c, s: r.s, p: r.p, items: r.items.slice(), title: r.title, rare: !!r.rare, big: !!r.big, unlocks: unlocksAt(l), energy: en });
   }
   if (rewards.length) s.lvlq.push({ from, to, rewards, next: nextUnlock(to), nextReward: to < LVL_MAX ? levelReward(to + 1) : null });
 }
@@ -4255,6 +4257,22 @@ const Game = {
         if (done) { N.n++; N.cur = null; }   // карты кончились — деление закрыто
         pushLog(s, now, 'Новогодняя шкала, деление ' + (C.i + 1) + ', ещё приз: ' + NY_PRIZE[id].name + '.');
         return { prize: id, ix, taken, done, got: g.items, nx: g.nx, c: g.c, cost: NY_SCALE.more };
+      }
+      case 'nyMoreAll': {   // ЗБТ 2026-12-18: «Взять всё» — все оставшиеся карты открытого деления разом, по NY_SCALE.more снежинок за каждую
+        if (!NY_SCALE.on || !NY_SCALE.open) throw new GameError(NY_SCALE.offText || 'Шкала сейчас закрыта.');
+        const N = nyState(s), C = N.cur; if (!C) throw new GameError('Сначала откройте деление.');
+        const offer = nyStepOffer(N.seed, C.i), left = offer.length - C.got.length; if (left <= 0) throw new GameError('Карт больше нет.');
+        if ((s.flk || 0) < NY_SCALE.more * left) throw new GameError('Не хватает снежинок: нужно ' + NY_SCALE.more * left + '.');
+        const out = { prizes: [], got: [], nx: 0, c: 0, cost: 0 };
+        while (C.got.length < offer.length) {
+          const ix = nyDropIx(s, offer, NY_PRIZE, C.got), id = offer[ix], g = nyPrizeGot(s, NY_PRIZE[id]);
+          try { nySpace(s, g.items); } catch (e) { if (!out.prizes.length) throw e; out.full = 1; break; }   // рюкзак заполнился — что успели, то взяли
+          s.flk -= NY_SCALE.more; out.cost += NY_SCALE.more; g.items.forEach(k => addItem(s, k, true)); if (g.nx) { s.nx = (s.nx || 0) + g.nx; out.nx += g.nx; } if (g.c) { s.credits += g.c; out.c += g.c; }
+          C.got.push(ix); out.prizes.push(id); out.got.push(...g.items);
+        }
+        out.taken = C.got.slice(); out.done = C.got.length >= offer.length; if (out.done) { N.n++; N.cur = null; }
+        pushLog(s, now, 'Новогодняя шкала, деление ' + (C.i + 1) + ', взято всё: ' + out.prizes.map(id => NY_PRIZE[id].name).join(', ') + '.');
+        return out;
       }
       case 'nyTake': {   // забрать призы открытого деления — дальше следующее
         const N = nyState(s); if (!N.cur) throw new GameError('Открытого деления нет.');

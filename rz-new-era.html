@@ -1579,6 +1579,9 @@ body.zlock #nav,body.zlock #hud{display:none!important}
 .lqh{display:flex;align-items:center;gap:8px}.lqh b{flex:1}.lqspin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(240,194,122,.3);border-top-color:var(--orange);animation:lqs 0.9s linear infinite}@keyframes lqs{to{transform:rotate(360deg)}}
 .lqps{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.lqp{padding:4px 8px;border-radius:5px;border:1px dashed #4a4438;color:var(--muted);font-size:12px}.lqp.on{border-style:solid;border-color:#7bb04a;color:var(--ink);background:rgba(123,176,74,.12)}
 .bxflk{margin:0 0 8px;font:600 18px var(--font-d);color:#bfe6ff}
+.ownrow{display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:5px 10px 5px 5px;border:1px solid #4a3f2e;border-radius:5px;background:linear-gradient(90deg,rgba(255,170,60,.10),rgba(0,0,0,.18));font-size:12.5px;color:#cfc3ab}.ownrow b{color:#ffd27a;font-size:15px;min-width:18px}.ownrow .ownic{width:24px;height:24px;display:grid;place-items:center;flex:none}.ownrow .ownic>*{max-width:24px;max-height:24px}.ownrow .ownsep{width:1px;height:16px;background:#4a3f2e;margin:0 4px}
+.exp .exsq{color:#ffd27a}
+.uppv{margin:0 0 8px;padding:6px 10px;border:1px solid #4a3f2e;border-radius:5px;background:rgba(0,0,0,.22)}.uppv>p{margin:0 0 4px;font:600 12px var(--font-d);text-transform:uppercase;letter-spacing:.04em;color:#ffd27a}.uppv>div{display:grid;grid-template-columns:1fr auto auto auto;gap:2px 8px;font-size:12.5px;align-items:center}.uppv span{color:#cfc3ab}.uppv b{font-family:var(--font-m);text-align:right}.uppv b.up{color:#9fe07a}.uppv i{color:var(--muted);font-style:normal}
 .qtyrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 8px}.qtyrow .lab{flex:1;min-width:80px}.qtyrow .qn{min-width:34px;text-align:center;font-size:16px}.qtyrow .btn.sm{padding:4px 9px;min-width:30px}
 .plus.tr{background:linear-gradient(#3b5d86,#27405e);border-color:#5f86b8}
 .trbig{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 10px;font-size:30px}.trbig .up{color:#9fe07a}.trbig .arr{color:var(--muted);font-size:22px}dd.lack{color:#ff7b6b}
@@ -3163,7 +3166,7 @@ img.pri{width:1.3em;height:1.3em;object-fit:contain;vertical-align:middle}.prbig
   <h2 id="maintH">Идут технические работы</h2><p id="maintText"></p><small><i></i>Игра откроется сама, как только всё будет готово</small><button class="lnk madmin" type="button" onclick="document.getElementById('maint').hidden=true;Maint.on=false;Maint.cover(false);Maint.skip=Date.now();showAuth('Вход для администрации')">Вход для администрации</button></div></div>
 <div id="nyfin" role="dialog" aria-modal="true" aria-labelledby="nyfH" hidden><div class="mb">
   <h2 id="nyfH">Новогодний подарок</h2><p id="nyfMsg"></p><div class="brow" id="nyfRow" role="group" aria-label="Подарки"></div>
-  <div class="arow"><button class="btn hot" id="nyfGo">Перемешать</button><button class="btn" id="nyfClose">Закрыть</button><button class="btn hot" id="nyfDone" hidden>Забрать</button></div></div></div>
+  <div class="arow"><button class="btn hot" id="nyfGo">Перемешать</button><button class="btn hot" id="nyfAll" hidden>Взять всё</button><button class="btn" id="nyfClose">Закрыть</button><button class="btn hot" id="nyfDone" hidden>Забрать</button></div></div></div>
 <div id="acache" role="dialog" aria-modal="true" aria-labelledby="acH" hidden><div class="mb">
   <h2 id="acH">Загрузка ресурсов</h2><p id="acText">Игра обновилась. Скачиваем недостающие картинки и 3D-модели — потом бои и миссии будут открываться быстрее.</p>
   <div class="abar"><i id="acBar"></i></div><small id="acNum"></small>
@@ -4521,7 +4524,7 @@ function toast(msg, err, html) {
 }
 let lastErr = '';   // текст последней ошибки действия (окна поверх игры показывают его у себя — всплывашку под ними не видно)
 /* звук наград за действия (2026-11-30): открытие ящиков, деления шкалы, сбор, крафт; редкое (качество 4+) — отдельный звук; новый уровень командира */
-const SND_ACT = { claimDaily: 'loot', claimQuest: 'loot', claimOp: 'loot', exClaim: 'loot', zoneClaim: 'loot', aucClaim: 'loot', cwClaim: 'loot', claimAch: 'achievement', claimTach: 'achievement', nyFinal: 'special', treeGift: 'special', nyTake: 'loot', nyStep: 'loot', nyMore: 'loot' };   // звук на действие (2026-11-30 ТЗ): контейнеры, стройка и улучшения — без звука
+const SND_ACT = { claimDaily: 'loot', claimQuest: 'loot', claimOp: 'loot', exClaim: 'loot', zoneClaim: 'loot', aucClaim: 'loot', cwClaim: 'loot', claimAch: 'achievement', claimTach: 'achievement', nyFinal: 'special', treeGift: 'special', nyTake: 'loot', nyStep: 'loot', nyMore: 'loot', nyMoreAll: 'loot' };   // звук на действие (2026-11-30 ТЗ): контейнеры, стройка и улучшения — без звука
 function sndTier(o, d = 0) { if (!o || d > 5) return -1; if (typeof o === 'string') return ITEMS[o] && ITEMS[o].slot !== 'use' ? ITEMS[o].tier | 0 : -1; if (typeof o !== 'object') return -1; let t = -1; for (const k in o) t = Math.max(t, sndTier(o[k], d + 1)); return t; }   // высшая редкость в награде
 async function call(action, payload) {
   if (action === 'startBattle' && !AssetCache.gate()) return null;   // бой — только после загрузки 3D-ресурсов
@@ -4798,7 +4801,7 @@ function renderLevelUp() {
   if (!q) { el.hidden = true; el.innerHTML = ''; return; }
   if (!el.hidden && el.dataset.k === q.to + ':' + q.from) return;
   el.dataset.k = q.to + ':' + q.from;
-  const rows = q.rewards.map(r => `<div class="lvrow${r.big ? ' big' : r.rare ? ' rare' : ''}"><b class="mono">${r.lvl}</b><div><p>${rwTxt(r)}</p>${(r.items || []).length ? `<div class="lvit">${[...new Set(r.items)].filter(k => ITEMS[k]).map(k => `<span class="cell r${ITEMS[k].tier}" title="${esc(ITEMS[k].name)}"><span class="ic">${itemIcon(k)}</span></span>`).join('')}</div>` : ''}${r.title ? `<p class="gold">Звание: ${esc(r.title)}</p>` : ''}${r.unlocks.length ? `<p class="muted" style="font-size:12.5px">Открыто: ${r.unlocks.map(esc).join('; ')}</p>` : ''}</div></div>`).join('');
+  const rows = q.rewards.map(r => `<div class="lvrow${r.big ? ' big' : r.rare ? ' rare' : ''}"><b class="mono">${r.lvl}</b><div><p>${rwTxt(r)}</p>${(r.items || []).length ? `<div class="lvit">${[...new Set(r.items)].filter(k => ITEMS[k]).map(k => `<span class="cell r${ITEMS[k].tier}" title="${esc(ITEMS[k].name)}"><span class="ic">${itemIcon(k)}</span></span>`).join('')}</div>` : ''}${r.title ? `<p class="gold">Звание: ${esc(r.title)}</p>` : ''}${r.energy ? `<p class="gold">⚡ Энергия восполнена</p>` : ''}${r.unlocks.length ? `<p class="muted" style="font-size:12.5px">Открыто: ${r.unlocks.map(esc).join('; ')}</p>` : ''}</div></div>`).join('');
   const goal = q.next ? `Следующая цель: ${q.next.lvl} уровень — ${esc(q.next.text)}.` : 'Вы достигли вершины. Маршал Ориния.';
   el.innerHTML = `<div class="lvsheet" role="dialog" aria-label="Новый уровень"><div class="lvhead"><span class="lab">Новый уровень</span><b class="lvnum">${q.to}</b></div><div class="lvlist">${rows}</div><p class="hint">${goal}</p><button class="btn hot full" data-act="ackLevel">Продолжить</button></div>`;
   el.hidden = false;
@@ -5471,9 +5474,10 @@ function exPicker() {   /* справа: бойцы под выбранный с
   const now = Date.now(), X = S.ex || { offers: [] }, o = exSel && X.offers.find(x => x.id === exSel.id && !x.run);
   if (!o) return `<h2 class="pt">Как это работает</h2><ul class="exhow"><li>Нажмите на слот экспедиции и выберите наёмника. У слота есть требование: тип оружия бойца или «любой».</li><li><b>Шанс успеха</b> зависит от цвета наёмника (красный и герои — лучше всех), его уровня относительно экспедиции, уровня специализации и черт.</li><li>Пока экспедиция идёт, бойцы заняты: в бой их не взять.</li><li><b>Провал</b> — награды нет, бойцы возвращаются ранеными: вылечите их в «Наёмниках» или дождитесь выздоровления.</li><li>Третий слот открывается на ${EXPED.slot3} уровне командира. VIP-экспедиции дают вдвое больше.</li><li>Не нравится экспедиция — нажмите ⟳ на её карточке, и вместо неё будет другая. Одно обновление в день бесплатно, дальше — ${fmt(EXPED.refresh)} кр.</li></ul>`;
   const d = exDraftOf(o), i = exSel.i, cur = d[i], others = new Set(Object.values(exDraft).flat().filter(x => x && x !== cur));
-  const list = S.fighters.slice(1).filter(f => exFits(f, o, i)).map(f => { const busy = f.away ? 'в экспедиции' : f.hurt > now ? 'ранен' : others.has(f.id) ? 'выбран' : '';
+  const inZone = new Set(S.zone && S.zone.state !== 'done' ? S.zone.squad || [] : []), sq = new Set(S.squad || []);
+  const list = S.fighters.slice(1).filter(f => exFits(f, o, i)).map(f => { const busy = f.away ? 'в экспедиции' : f.tq ? 'на тренировке' : inZone.has(f.id) ? 'в Зоне' : f.hurt > now ? 'ранен' : others.has(f.id) ? 'выбран' : '';   // ЗБТ 2026-12-18: тренировка и Зона — тоже заняты
     const add = Math.round(exContrib(f, o.L) * 3 / exSlots(S) / o.diff);
-    return `<button class="exp${f.id === cur ? ' on' : ''}${busy ? ' dis' : ''}"${f.q != null && !f.hero ? ` style="--qc:${QCOL[f.q]}"` : ''} data-act="exPick" data-id="${f.id}" ${busy ? 'disabled' : ''}><span class="face">${face(lookOf(f))}</span><span class="expi"><b>${esc(f.name)}</b><small>${f.hero ? 'Герой' : MQ.name[mercQ(f)]} · ${CLROLE[f.cls]} · ур. ${f.lvl}${f.sp && SPECS[f.sp.id] ? ' · спец. ' + f.sp.l : ''}</small></span><em>${busy || '+' + add + '%'}</em></button>`; }).join('');
+    return `<button class="exp${f.id === cur ? ' on' : ''}${busy ? ' dis' : ''}"${f.q != null && !f.hero ? ` style="--qc:${QCOL[f.q]}"` : ''} data-act="exPick" data-id="${f.id}" ${busy ? 'disabled' : ''}><span class="face">${face(lookOf(f))}</span><span class="expi"><b>${esc(f.name)}</b><small>${f.hero ? 'Герой' : MQ.name[mercQ(f)]} · ${CLROLE[f.cls]} · ур. ${f.lvl}${f.sp && SPECS[f.sp.id] ? ' · спец. ' + f.sp.l : ''}${!busy && sq.has(f.id) ? ' · <span class="exsq">в отряде</span>' : ''}</small></span><em>${busy || '+' + add + '%'}</em></button>`; }).join('');
   return `<h2 class="pt">Слот ${i + 1}: ${EX_WT[o.need[i]]}</h2><p class="muted" style="font-size:12.5px;margin-bottom:6px">«${esc(o.n)}» · уровень ${o.L}. Справа у бойца — сколько он прибавит к шансу.</p>
     <div class="explist">${list || `<p class="muted">Нет наёмников с оружием «${EX_WT[o.need[i]]}». Наймите в «Найме».</p>`}</div>${cur ? `<button class="btn dim full" data-act="exPick" data-id="" style="margin-top:6px">Убрать из слота</button>` : ''}`;
 }
@@ -6490,13 +6494,13 @@ function zoneLive() {
 function bEffect(id, L) {   // этап 6: «Лагерь 3.0» — эффект здания уровня L (без гарантий и модулей)
   const f = n => (+n).toFixed(1).replace('.0', ''), B = campBuffs({ [id]: L }), P = x => f(x * 100) + '%';
   const m = { hq: () => `Доход ${f(incomeC(L, S.faction))} ${ic(COIN)}/мин (копится ${40 + L} мин), здания до ${L} ур., этапы кампании до ${Math.min(12, Math.floor(L / CFG.camp.hqPerStage) + 1)}${L >= C3.slot6 ? ', 6-я бригада' : ''}`,
-    depot: () => `Доход ${incomeS(L)} ${ic(CRATE)}/мин, склад ${fmt(B.store)}, буфер заводов ${f(B.bufH)} ч, защищено ${P(B.prot)}`, barracks: () => `Наёмников: ${rosterCap(L)}, тренировки дешевле на ${P(B.tr)}`,
-    medbay: () => `Между волнами +${P(B.heal)} здоровья, раны экспедиций быстрее на ${P(B.exh)}${B.rev ? ', реанимация ' + P(B.rev) + ' (против компьютера)' : ', реанимация — с 20 ур.'}`,
+    depot: () => `Доход ${incomeS(L)} ${ic(CRATE)}/мин, склад ${fmt(B.store)}, буфер заводов ${f(B.bufH)} ч, защищено ${P(B.prot)}`, barracks: () => `Наёмников: ${rosterCap(L)}, все тренировки и учебные операции дешевле на ${P(B.tr)}`,
+    medbay: () => `Между волнами +${P(B.heal)} здоровья, раны экспедиций заживают на ${P(B.exh)} быстрее (время лечения −${P(B.exh)})${B.rev ? ', реанимация ' + P(B.rev) + ' (против компьютера)' : ', реанимация — с 20 ур.'}`,
     workshop: () => `Усиление дешевле на ${P(B.upc)}, предел усиления +${plusCap(L)}`, academy: () => `Мест на тренировке: ${MDEV.slots.find(x => L >= x[0])[1]}, опыт за бой +${P(B.xp)}${L >= 20 ? ', наставник: наёмникам ниже командира +1% за уровень разницы (до 30%)' : ''}`,
     radio: () => `Спецопераций +${Math.min(CFG.ops.reconMax, Math.floor(L / CFG.ops.reconEvery))}${L >= 10 ? ', разведка обороны цели рейда' : ''}`, trade: () => `Снаряжение в магазине до ${shopMax(L)} ур., цена продажи +${P(B.sell)}`,
-    gen: () => `Запас энергии +${B.emax}`, solar: () => `Восстановление энергии быстрее на ${P(B.solar)}`, ups: () => `Каждый день +${B.ups} энергии`,
+    gen: () => `Запас энергии +${B.emax}`, solar: () => `1 энергия за ${mmss(Math.round(ENERGY_REGEN_MS / (1 + B.solar)))} вместо ${mmss(ENERGY_REGEN_MS)} (скорость +${P(B.solar)})`,   /* ЗБТ 2026-12-18: «быстрее на 30%» понимали как «время −30%» — пишем время */ ups: () => `Каждый день +${B.ups} энергии`,
     range: () => `Точность бойцов +${f(B.acc)} (в PvP — половина)`, obstacle: () => `Здоровье бойцов +${P(B.hp - 1)} (в PvP — половина)`,
-    server: () => `Доход кредитов и припасов +${P(B.income - 1)}${L >= 20 ? ', копится до 8 ч' : ''}`, analytics: () => `Добыча заводов +${P(B.fact - 1)}${L >= 30 ? ', буфер +4 ч' : ''}`, drone: () => `Шанс крита +${f(B.crit)}${L >= 30 ? ', меткость защитников +5' : ''}`,
+    server: () => `Доход кредитов и припасов +${P(B.income - 1)}${L >= 20 ? ', копится до 8 ч' : ''}`, analytics: () => `Добыча заводов +${P(B.fact - 1)}${L >= 30 ? ', буфер +4 ч' : ''}`, drone: () => `Шанс крита +${f(B.crit)} (в PvP — половина)${L >= 30 ? ', меткость защитников +5' : ''}`,
     stall_food: () => `Цены ниже на ${P(Math.min(0.3, 0.005 * L))}`, stall_mech: () => `Цены ниже на ${P(Math.min(0.3, 0.005 * L))}`, stall_gun: () => `Цены ниже на ${P(Math.min(0.3, 0.005 * L))}`, stall_ex: () => `Курс лучше: цены ниже на ${P(Math.min(0.3, 0.005 * L))}` };
   return m[id]();
 }
@@ -6752,7 +6756,7 @@ function raidTab(mode) {
       const cost = rwH({ c: C0.c }) + ' · ' + Object.entries(C0.res).map(([r, n]) => `<span class="${((S.res || {})[r] || 0) < n ? 'lack' : ''}">${fmt(n)} ${RES[r] ? RES[r].name.toLowerCase() : r}</span>`).join(', ');
       return `<div class="mcol"><div class="panel bint"><div class="bih"><button class="btn dim sm" data-act="defBack">‹ Оборона</button><h2 class="pt" style="flex:1;margin:0">${D.name} <span class="mono muted" style="font-size:13px">${l ? 'ур. ' + l + ' / ' + DEF_MAX : 'не построено'}</span></h2></div>
         <div class="bmain"><div class="bart">${art(k, l)}</div><div class="binfo"><p style="font-size:14px">${D.text}. Каждый уровень даёт +${D.pts} к обороне лагеря.</p><p class="muted" style="font-size:13px">${l ? 'Сейчас: ' + DEFX[k](l) : 'После постройки: ' + DEFX[k](1)}</p>${max ? '' : `<p class="muted" style="font-size:13px">Дальше: ${DEFX[k](l + 1)}</p>`}
-        ${mine ? `<div class="ub"><p class="dbt">${DB.to === 1 ? 'Строится' : 'Улучшается до ' + DB.to + ' ур.'} · осталось <b class="mono" data-until="${DB.end}"></b></p><button class="btn hot ub-main" data-act="defRush" data-id="${k}">Ускорить<small>${rwH({ nx: rushCost(DB.end - Date.now()).nx })}</small></button></div>` : max ? '<span class="tag ok">Максимальный уровень</span>' : `<div class="ub${lock || lack || busy ? ' off' : ''}"><button class="btn hot ub-main" data-act="defUp" data-id="${k}" ${lock || lack || busy ? 'disabled' : ''}>${l ? 'Улучшить' : 'Построить'}<small>${lock ? 'Нужен Штаб ' + defHq(l + 1) + ' ур.' : busy ? 'Сейчас строится «' + DEF_B[DB.id].name + '»' : cost + ' · ' + mmss(Math.round(buildMs(l + 2) * 0.8))}</small></button></div>`}</div></div></div></div>`;
+        ${mine ? `<div class="ub"><p class="dbt">${DB.to === 1 ? 'Строится' : 'Улучшается до ' + DB.to + ' ур.'} · осталось <b class="mono" data-until="${DB.end}"></b></p><button class="btn hot ub-main" data-act="defRush" data-id="${k}">Ускорить<small>${rwH({ nx: rushCost(DB.end - Date.now()).nx })}</small></button></div>` : max ? '<span class="tag ok">Максимальный уровень</span>' : `<div class="ub${lock || lack || busy ? ' off' : ''}"><button class="btn hot ub-main" data-act="defUp" data-id="${k}" ${lock || lack || busy ? 'disabled' : ''}>${l ? 'Улучшить' : 'Построить'}<small>${lock ? 'Нужен Штаб ' + defHq(l + 1) + ' ур.' : busy ? 'Сейчас строится «' + DEF_B[DB.id].name + '»' : cost + ' · ' + mmss(Math.round(buildMs(l + 2) * 0.8))}</small></button></div>`}${lack && !mine ? `<p class="unote">Не хватает: ${[C0.c > S.credits ? rwH({ c: C0.c - S.credits }) : '', C0.s > S.supplies ? fmt(C0.s - S.supplies) + ' припасов' : '', ...Object.entries(C0.res).filter(([r, n]) => ((S.res || {})[r] || 0) < n).map(([r, n]) => fmt(n - ((S.res || {})[r] || 0)) + ' ' + (RES[r] ? RES[r].name.toLowerCase() : r))].filter(Boolean).join(' · ')}</p>` : ''}</div></div></div></div>`;   /* ЗБТ 2026-12-18: сколько не хватает — и в обороне */
     }
     const tiles = Object.entries(DEF_B).map(([k, D]) => { const l = O[k] | 0, lock = l === 0 && hqCap < 1;
       return `<button class="btile${l ? '' : ' ghost'}" data-act="defOpen" data-id="${k}">${art(k, l)}<span class="btb"><b>${D.name}</b><em>${dbqOf(S).some(x => x.id === k) ? 'Строится · <span data-until="' + dbqOf(S).find(x => x.id === k).end + '"></span>' : lock ? 'Нужен Штаб 2' : l ? 'ур. ' + l : 'Не построено'}</em><small>${l ? DEFX[k](l) : D.text}</small></span></button>`; }).join('');
@@ -7407,6 +7411,7 @@ function nyfAfter(taken) {
   NYF.phase = 'after'; NYF.taken = taken.slice(); nyfBuild(taken);
   const left = NYF.offer.length - taken.length, full = invUsed(S) >= invCap(S), can = left > 0 && !full && (S.flk || 0) >= NY_SCALE.more;
   $('#nyfGo').hidden = left <= 0; $('#nyfGo').disabled = !can; $('#nyfGo').innerHTML = `Перемешать ещё<small>${ri('flk')} ${NY_SCALE.more}</small>`;
+  $('#nyfAll').hidden = left <= 1 || NYF.fin; $('#nyfAll').disabled = full || (S.flk || 0) < NY_SCALE.more * left; $('#nyfAll').innerHTML = `Взять всё<small>${ri('flk')} ${NY_SCALE.more * left}</small>`;   // ЗБТ: все оставшиеся карты разом
   $('#nyfDone').hidden = false; $('#nyfDone').textContent = left > 0 ? 'Забрать' : 'Готово'; $('#nyfClose').hidden = false;
   $('#nyfMsg').textContent = left > 0 ? `Взято карт: ${taken.length} из ${NYF.offer.length}. Заберите призы или перемешайте оставшиеся (${left}) и выберите ещё одну за ${NY_SCALE.more} ❄.` + (full ? ' Рюкзак полон — для новой карты освободите место.' : '') : 'Все карты деления ваши!';
 }
@@ -7415,7 +7420,7 @@ const quick2 = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 async function nyfShuffle() {
   if (NYF.phase !== 'ready' && NYF.phase !== 'after') return; NYF.more = NYF.phase === 'after'; NYF.phase = 'shuffle';
   const row = $('#nyfRow'), cards = [...row.children], mv = cards.slice(NYF.k || 0), quick = matchMedia('(prefers-reduced-motion:reduce)').matches;   // взятые карты слева не двигаются
-  $('#nyfGo').disabled = true; $('#nyfClose').hidden = true; $('#nyfDone').hidden = true; $('#nyfMsg').textContent = 'Перемешиваем…';
+  $('#nyfGo').disabled = true; $('#nyfAll').hidden = true; $('#nyfClose').hidden = true; $('#nyfDone').hidden = true; $('#nyfMsg').textContent = 'Перемешиваем…';
   await sleep(NYF.more ? 150 : 400);
   const flip = NYF.more ? mv : cards;   // «Перемешать ещё»: открытые оставшиеся карты сначала переворачиваются рубашкой вверх
   flip.forEach((c, i) => setTimeout(() => { c.classList.remove('peek'); c.classList.add('down'); }, quick ? 0 : i * 70)); await sleep(quick ? 100 : 400 + flip.length * 100);
@@ -7542,6 +7547,14 @@ $('#chMegaBtn').addEventListener('click', () => { Chat.toggle(true); Chat.setTab
 $('#chForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#chText').value.trim(); if (v) Chat.send(v, $('#chMega').checked); });
 $('#nyfRow').addEventListener('click', e => { const c = e.target.closest('.bc'); if (c) nyfChoose(+c.dataset.i); });
 $('#nyfGo').addEventListener('click', () => NYF.fin ? nyfTake() : nyfShuffle());
+$('#nyfAll').addEventListener('click', async () => {   // «Взять всё»: открыть все оставшиеся карты деления
+  if (NYF.phase !== 'after') return; NYF.phase = 'all'; $('#nyfAll').disabled = true; $('#nyfGo').disabled = true; $('#nyfMsg').textContent = 'Связь со штабом…';
+  const r = await doAct('nyMoreAll', {}); if (!r) { nyfAfter(NYF.taken); $('#nyfMsg').textContent = lastErr || 'Не получилось.'; return; }
+  nyfAfter(r.taken); [...$('#nyfRow').children].forEach(e => { if (r.taken.includes(+e.dataset.x)) { e.classList.remove('peek', 'down'); e.classList.add('win'); } });
+  const extra = [r.nx ? r.nx + ' Nexus' : '', r.c ? fmt(r.c) + ' кредитов' : ''].filter(Boolean).join(', ');
+  $('#nyfMsg').textContent = 'Взято: ' + r.prizes.map(id => NYF.pool[id].name).join(', ') + '.' + (extra ? ' Получено: ' + extra + '.' : '') + (r.full ? ' Рюкзак заполнился — остальное после того, как освободите место.' : '');
+  if (r.done) { NYF.phase = 'done'; $('#nyfDone').textContent = 'Готово'; }
+});
 // финал: забрать отмеченный подарок
 async function nyfTake() {
   if (NYF.phase !== 'choose' || NYF.sel < 0) return; NYF.phase = 'reveal';
@@ -7855,6 +7868,14 @@ function statLines(it, f, ctx) {
   }
   return out.join('');
 }
+/* ЗБТ 2026-12-18: что даст усиление — параметры вещи «было → станет», у надетой — и сила бойца */
+function upPreview(it, d, f) {
+  const m0 = itemMult(it), m1 = itemMult({ plus: (it.plus || 0) + 1 }), rows = [];
+  for (const k of Object.keys(STAT_LABEL)) { if (k === 'rate' || !d.st[k]) continue; const a = d.st[k] * m0, b = d.st[k] * m1; if (r1(a) === r1(b)) continue; rows.push(`<span>${STAT_LABEL[k]}</span><b>${r1(a)}</b><i>→</i><b class="up">${r1(b)}</b>`); }
+  if (f && f.eq && f.eq[d.slot] && f.eq[d.slot].uid === it.uid) { const p0 = fstats(f, S.faction).power, sv = f.eq[d.slot]; f.eq[d.slot] = Object.assign({}, sv, { plus: (sv.plus || 0) + 1 }); const p1 = fstats(f, S.faction).power; f.eq[d.slot] = sv;
+    rows.push(`<span>Сила: ${esc(f.name)}</span><b>${fmt(p0)}</b><i>→</i><b class="up">${fmt(p1)}</b>`); }
+  return rows.length ? `<div class="uppv"><p>Усиление +${it.plus || 0} → +${(it.plus || 0) + 1}</p><div>${rows.join('')}</div></div>` : '';
+}
 /* ---------- «Состав Р» (2026-11-28) ---------- */
 /* пыль и осколки — в рюкзаке (+ старый баланс до переноса), кристаллы — на балансе */
 const prHave = k => (S[k] || 0) + (k === 'pc' ? 0 : S.inv.filter(i => i.key === PR_IT[k]).reduce((a, i) => a + (i.n || 1), 0));
@@ -8049,12 +8070,14 @@ function renderModal0() {
   if (ctx === 'shop') { const noArs = d.slot !== 'use' && d.lvl > shopMax(S.b.trade), noLvl = d.lvl > cmdF().lvl + 2; const fl = d.cur === 'flk', has = fl ? (S.flk || 0) >= d.price : S.credits >= d.price;   // новогоднее — за снежинки
     const money = fl ? S.flk || 0 : S.credits, maxN = Math.max(1, Math.min(999, Math.floor(money / Math.max(1, d.price)))), q = Math.max(1, Math.min(maxN, shopQty));
     const qty = has && !noArs && !noLvl ? `<div class="qtyrow"><span class="lab">Количество</span><button class="btn dim sm" data-act="shopQty" data-v="-1">−</button><b class="mono qn">${q}</b><button class="btn dim sm" data-act="shopQty" data-v="1">+</button>${[5, 10, 25].map(v => `<button class="btn dim sm" data-act="shopQty" data-set="${v}" ${v > maxN ? 'disabled' : ''}>${v}</button>`).join('')}<button class="btn dim sm" data-act="shopQty" data-set="${maxN}">макс</button></div>` : '';
-    btns = qty + `<button class="btn hot full" data-act="buy" data-key="${d.key}" data-n="${q}" ${has && !noArs && !noLvl ? '' : 'disabled'}>${noLvl ? 'Нужен уровень командира ' + (d.lvl - 2) : noArs ? 'Нужен Арсенал ' + Math.ceil((d.lvl - 6) / 3) + ' ур.' : 'Купить' + (q > 1 ? ' ×' + q : '')}<small>${rwH(fl ? { flk: d.price * q } : { c: d.price * q })}</small></button>`; }
+    const own = S.inv.reduce((a, x) => a + (x.key === d.key ? x.n || 1 : 0) + (x.ct && x.ct.it ? x.ct.it.reduce((b, y) => b + (y.key === d.key ? y.n || 1 : 0), 0) : 0), 0), owq = S.fighters.reduce((a, g) => a + Object.values(g.eq || {}).filter(y => y && y.key === d.key).length, 0);   // ЗБТ 2026-12-18: сколько такого уже есть
+    const ownH = `<div class="ownrow"><span class="ownic">${itemIcon(d.key)}</span><span>В рюкзаке</span><b class="mono">${own}</b>${owq ? `<span class="ownsep"></span><span>Надето</span><b class="mono">${owq}</b>` : ''}</div>`;
+    btns = ownH + qty + `<button class="btn hot full" data-act="buy" data-key="${d.key}" data-n="${q}" ${has && !noArs && !noLvl ? '' : 'disabled'}>${noLvl ? 'Нужен уровень командира ' + (d.lvl - 2) : noArs ? 'Нужен Арсенал ' + Math.ceil((d.lvl - 6) / 3) + ' ур.' : 'Купить' + (q > 1 ? ' ×' + q : '')}<small>${rwH(fl ? { flk: d.price * q } : { c: d.price * q })}</small></button>`; }
   else {
     const wrongWho = eqUse && (d.merc ? f.id === 'cmd' : MERC_SLOTS.includes(d.slot) && f.id !== 'cmd');
     if (ctx === 'inv' && eqUse) btns += `<button class="btn full" data-act="equip" data-uid="${it.uid}" ${locked || wrongWho ? 'disabled' : ''}>${wrongWho ? (d.merc ? 'Только для наёмников' : 'Только для командира') : locked ? 'Нужен уровень ' + d.lvl : 'Надеть: ' + esc(f.name)}</button>`;
     if (ctx === 'eq') btns += `<button class="btn full" data-act="unequip" data-slot="${d.slot}" data-fid="${holder.id}">Снять</button>`;
-    if (eqUse && ctx !== 'ct') { const uc = upCost(it, S.b.workshop), maxed = (it.plus || 0) >= plusCap(S.b.workshop); btns += `<button class="btn hot full" data-act="upItem" data-uid="${it.uid}" ${maxed || S.credits < uc.c || S.supplies < uc.s ? 'disabled' : ''}>${maxed ? ((it.plus || 0) >= PLUS_MAX ? 'Усиление на максимуме' : 'Предел +' + plusCap(S.b.workshop) + ' — улучшите Мастерскую') : 'Усилить до +' + ((it.plus || 0) + 1)}<small>${maxed ? '' : costLine(uc, S.credits, S.supplies)}</small></button>`; }
+    if (eqUse && ctx !== 'ct') { const uc = upCost(it, S.b.workshop), maxed = (it.plus || 0) >= plusCap(S.b.workshop); if (!maxed) btns += upPreview(it, d, ctx === 'eq' ? holder : null); btns += `<button class="btn hot full" data-act="upItem" data-uid="${it.uid}" ${maxed || S.credits < uc.c || S.supplies < uc.s ? 'disabled' : ''}>${maxed ? ((it.plus || 0) >= PLUS_MAX ? 'Усиление на максимуме' : 'Предел +' + plusCap(S.b.workshop) + ' — улучшите Мастерскую') : 'Усилить до +' + ((it.plus || 0) + 1)}<small>${maxed ? '' : costLine(uc, S.credits, S.supplies)}</small></button>`; }
     if (ctx === 'inv' && d.be) { const on = (S.buffs || {})[d.bg] || Object.values(S.buffs || {}).find(b => b.until > Date.now() && ITEMS[b.k] && ITEMS[b.k].fam === d.fam), left = on && on.until > Date.now() ? Math.ceil((on.until - Date.now()) / 60000) : 0, same = left && on.k === d.key;
       btns += `<button class="btn hot full" data-act="useBuff" data-key="${d.key}" ${d.lvl > cmdF().lvl ? 'disabled' : ''}>${d.lvl > cmdF().lvl ? 'Нужен уровень ' + d.lvl : (d.drug ? 'Принять препарат' : d.stack ? 'Принять: весь отряд' : (['drink', 'energy'].includes(d.fam) ? 'Выпить' : 'Съесть') + ': весь отряд')}<small>${same ? 'продлит ещё на ' + d.dur + ' мин (сейчас ' + left + ' мин)' : left ? 'заменит «' + esc(ITEMS[on.k].name) + '»' : d.dur + ' мин'}</small></button>`; }
     if (ctx === 'inv' && d.startBox) btns += `<button class="btn hot full" data-act="openBox" data-key="${d.key}">Открыть</button>`;

@@ -25,7 +25,7 @@ const ZG3I = {
   sort: '<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>'
 };
 const zg3i = (k, cls) => `<svg class="zg3i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ZG3I[k] || ZG3I.kit}</svg>`;
-const zpHave = () => (typeof invCount === 'function' ? invCount(S, 'pr_shard') : 0);   // Зона за Р: осколки в рюкзаке
+const zpHave = () => (typeof zpHaveS === 'function' ? zpHaveS(S) : 0);   // Зона за Р: осколки в рюкзаке и в его контейнерах
 const zpI = '<img class="zpi" src="assets/items/pr_shard.webp" alt="" draggable="false">', zpCI = '<img class="zpi" src="assets/items/pr_crys.webp" alt="" draggable="false">';
 const zpT = n => zpI + fmt(n), zpCT = n => zpCI + fmt(n);
 const zgFree0 = () => !(S.zone && S.zone.state !== 'done');
@@ -282,7 +282,7 @@ function zgShopView() {
         btn: zg3VehBtn(k, G) })); } }
   const tabs = [['all', 'Всё'], ['cons', 'Расходка'], ['gear', 'Снаряжение'], ['veh', 'Транспорт']].map(([k, n]) => `<button class="${f === k ? 'on' : ''}" data-act="zgSup" data-id="${k}">${n}</button>`).join('');
   const sub = f === 'gear' ? `<div class="seg zgseg zgusub">${['all'].concat(ZG.slots).map(s => `<button class="${zgShopSlot === s ? 'on' : ''}" data-act="zgShop" data-id="${s}">${s === 'all' ? 'Всё' : ZG.slotN[s]}</button>`).join('')}</div>` : '';
-  return `<div class="panel zguide zgustore"><div class="zgu-h"><h2 class="pt">Снабжение — магазин Зоны</h2><div class="seg zgseg zgsup">${tabs}</div><span class="zgu-cash" title="Р-осколки в рюкзаке и Р-кристаллы">${zpT(zpHave())} ${zpCT(S.pc || 0)}</span></div>${sub}
+  return `<div class="panel zguide zgustore"><div class="zgu-h"><h2 class="pt">Снабжение — магазин Зоны</h2><div class="seg zgseg zgsup">${tabs}</div><span class="zgu-cash" title="Р-осколки (в рюкзаке и его ящиках) и Р-кристаллы">${zpT(zpHave())} ${zpCT(S.pc || 0)}</span></div>${sub}
     <p class="muted zgnote">В Зоне платят Р-валютой: всё — за Р-осколки из рюкзака, техника — за Р-кристаллы. Осколки дают за каждую удачную эвакуацию (+${ZP.extract}), сектор Z06, «Состав Р» и «Битву сильнейших». Купленное работает только в Зоне: расходка — в запас похода, снаряжение — на склад «Рюкзака», техника — в «Гараж».${free ? '' : ' <b>Сейчас идёт поход — покупки после возвращения.</b>'}</p>
     <div class="zgus">${cards.join('') || '<p class="muted">Здесь пока ничего.</p>'}</div></div>`;
 }

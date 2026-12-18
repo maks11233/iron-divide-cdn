@@ -213,7 +213,7 @@ function zgCargoIco(c) {
 function zgTraderPop(Z) {
   const T = Z.trader; if (!T || zoneNow() > T.until || Z.cell[0] !== T.x || Z.cell[1] !== T.y) return '';
   return `<div class="zpop"><div class="zpopb zgtrade"><h3>🧥 Тайный торговец</h3><p class="muted" style="font-size:12.5px">«Свои люди, свои цены». Уйдёт через <b data-until="${T.until}"></b> — или как только вы двинетесь дальше.</p>
-    <div class="zgoffers">${T.offers.map((o, i) => `<div class="zgoff${o.left ? '' : ' sold'}"><span class="zgoi">${zgPic(o.k)}</span><b>${esc(ZGM[o.k].n)} ×${o.n}</b><small>${o.left ? 'осталось ' + o.left : 'продано'}</small><button class="btn ${o.left ? 'hot' : 'dim'} sm" data-act="zgTrade" data-id="${i}" ${o.left && invCount(S, 'pr_shard') >= zpPs(o.price) ? '' : 'disabled'}>${zpPs(o.price)} Р-оск.</button></div>`).join('')}</div>
+    <div class="zgoffers">${T.offers.map((o, i) => `<div class="zgoff${o.left ? '' : ' sold'}"><span class="zgoi">${zgPic(o.k)}</span><b>${esc(ZGM[o.k].n)} ×${o.n}</b><small>${o.left ? 'осталось ' + o.left : 'продано'}</small><button class="btn ${o.left ? 'hot' : 'dim'} sm" data-act="zgTrade" data-id="${i}" ${o.left && zpHaveS(S) >= zpPs(o.price) ? '' : 'disabled'}>${zpPs(o.price)} Р-оск.</button></div>`).join('')}</div>
     <button class="btn dim full" data-act="zgTraderOff">Уйти</button></div></div>`;
 }
 let zgTraderHide = '';

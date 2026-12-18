@@ -103,8 +103,13 @@ const ZCAMO = {
 const ZP = { rate: 5000, crys: 100000, extract: 2 };   // 5 000 кр = 1 осколок; 100 000 кр = 1 кристалл; за удачную эвакуацию +2 осколка
 const zpPs = cr => Math.max(1, Math.ceil((cr || 0) / ZP.rate));
 const zpPc = cr => Math.max(1, Math.ceil((cr || 0) / ZP.crys));
-const zpHaveS = s => invCount(s, 'pr_shard');
-function zpPay(s, n) { n = Math.max(0, n | 0); if (!n) return 0; const h = zpHaveS(s); if (h < n) throw new GameError('Не хватает Р-осколков: нужно ' + n + ', в рюкзаке ' + h + '.'); invTakeN(s, 'pr_shard', n); return n; }
+// 2026-12-18: осколки считаются и в контейнерах рюкзака (кроме закрытых на улучшение); списание — сначала из рюкзака, потом из контейнеров
+const zpCts = s => (s.inv || []).filter(c => c && c.ct && Array.isArray(c.ct.it) && !c.ct.lk);
+const zpHaveS = s => invCount(s, 'pr_shard') + zpCts(s).reduce((a, c) => a + c.ct.it.filter(i => i.key === 'pr_shard').reduce((b, i) => b + (i.n || 1), 0), 0);
+function zpPay(s, n) { n = Math.max(0, n | 0); if (!n) return 0; const h = zpHaveS(s); if (h < n) throw new GameError('Не хватает Р-осколков: нужно ' + n + ', есть ' + h + '.');
+  const fb = Math.min(n, invCount(s, 'pr_shard')); invTakeN(s, 'pr_shard', fb); let left = n - fb;
+  for (const c of zpCts(s)) { const L = c.ct.it; for (let i = L.length - 1; i >= 0 && left > 0; i--) { const it = L[i]; if (it.key !== 'pr_shard') continue; const k = Math.min(left, it.n || 1); it.n = (it.n || 1) - k; left -= k; if (it.n <= 0) L.splice(i, 1); } if (left <= 0) break; }
+  return n; }
 function zpGive(s, n) { n = Math.max(0, n | 0); if (n) addItems(s, 'pr_shard', n); return n; }
 
 const ZGI = {

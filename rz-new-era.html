@@ -1353,6 +1353,39 @@ body.zlock #nav,body.zlock #hud{display:none!important}
 .sqci{display:block;width:18px;height:18px;margin-top:auto;margin-bottom:5px}.sqci svg{width:100%;height:100%;display:block}
 .sqt .face{left:0!important}.sqci{filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 2px #000)}
 .sqsq .sqt .sqf{max-width:96px;margin:0 auto}.sqsq .sqrow{padding-bottom:4px;margin-bottom:4px}
+/* БС 4.0: боевые группы — раздел «Отряд» и бой */
+.gblk{position:relative;border:1px solid #3a3226;border-radius:8px;padding:6px 6px 7px;margin-bottom:7px;background:linear-gradient(180deg,#221d16,#17140f)}
+.gblk.g0{border-color:#5a4a2a;box-shadow:inset 3px 0 0 #d9a441}.gblk.g1{box-shadow:inset 3px 0 0 #6aa0c8}.gblk.g2{box-shadow:inset 3px 0 0 #b0506a}
+.gbh{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;column-gap:6px;padding:0 2px 5px 6px}
+.gbh small{grid-column:1/-1;font:500 10px var(--font-d);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.gbh b{font:600 15px var(--font-d);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}.gbh i{grid-column:1/-1;font-style:normal;font-size:10px;letter-spacing:.08em;color:#8c8270}
+.gbm{grid-column:3;grid-row:1;font-size:11px;color:var(--muted);white-space:nowrap}.gbm em{font-style:normal;color:var(--gold);font-weight:600}
+.gslot{position:relative;display:flex;flex-direction:column;align-items:stretch}
+.sqsq:has(.gblk){overflow-y:auto;min-height:0;scrollbar-width:thin}.gblk .sqt .sqf{max-width:74px!important}.gblk .sqn{font-size:11px}.gblk .sqpair{gap:4px}
+.ghp{display:block;text-align:center;font-size:10.5px;color:#8fd46a;margin-top:2px}.ghp.bad{color:#e0685a}
+.gmv{position:absolute;right:2px;top:2px;z-index:3;width:24px;height:24px;border-radius:5px;border:1px solid #4a4134;background:#1d1912e6;color:var(--ink);font-size:13px;line-height:1;padding:0;cursor:pointer}
+.gmv.on{background:#6b3a1e;border-color:#c0560c}
+.gto{margin-top:3px;font-size:11px;padding:3px 4px;border-radius:5px;border:1px solid #6fcf4a;background:#203018;color:#cdf3b6;cursor:pointer}
+.gslot.mv{box-shadow:0 0 0 2px #e8892b}.gslot.gtg{box-shadow:0 0 0 1px #6fcf4a88}
+.gtip{font-size:11.5px;color:#cdbb92;margin:-2px 0 6px}
+.gtot{display:flex;justify-content:space-between;align-items:baseline;padding:6px 8px;border-radius:6px;background:#1b1813;border:1px solid #2e2920;font-size:12px;color:var(--muted)}.gtot b{font:600 16px var(--font-d);color:var(--gold)}
+.bt.grp{gap:4px}.bgrp{display:flex;flex-direction:column;gap:3px;padding:3px 3px 4px;border-radius:7px;border:1px solid #ffffff14;background:#0c0a0766;transition:opacity .3s,filter .3s,border-color .3s}
+.bgh{display:flex;justify-content:space-between;align-items:center;padding:0 4px;font:600 10.5px var(--font-d);letter-spacing:.1em;text-transform:uppercase;color:#d8ccb4}.bgs{font-weight:500;color:var(--muted);letter-spacing:.04em}
+.bgrp[data-st="on"]{border-color:#d9a44188}.bgrp[data-st="on"] .bgs{color:#ffcf6a}
+.bgrp[data-st="res"]{opacity:.62}.bgrp[data-st="res"] .ab{display:none}
+.bgrp[data-st="next"]{opacity:1;border-color:#6fcf4a;box-shadow:0 0 12px #6fcf4a66}.bgrp[data-st="next"] .bgs{color:#9fe06a}
+.bgrp[data-st="dead"]{opacity:.38;filter:grayscale(1)}.bgrp[data-st="dead"] .bgs{color:#e0685a}
+.fc.pc.rsv .mini{opacity:.6}
+.bgstrip{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;z-index:7;display:flex;gap:6px;pointer-events:none}
+.bgp{display:flex;flex-direction:column;align-items:center;min-width:88px;padding:4px 10px;border-radius:6px;background:#0d0b08cc;border:1px solid #ffffff1f;font:600 11px var(--font-d);letter-spacing:.1em;text-transform:uppercase;color:#d8ccb4;transition:all .3s}
+.bgp .bgs{font:500 10px var(--font-b,inherit);letter-spacing:.02em;text-transform:none}
+.bgp[data-st="on"]{border-color:#d9a441;box-shadow:0 0 10px #d9a44155}.bgp[data-st="on"] .bgs{color:#ffcf6a}
+.bgp[data-st="next"]{border-color:#6fcf4a;box-shadow:0 0 12px #6fcf4a77}.bgp[data-st="next"] .bgs{color:#9fe06a}
+.bgp[data-st="dead"]{opacity:.45;filter:grayscale(1)}.bgp[data-st="dead"] .bgs{color:#e0685a}.bgp[data-st="res"]{opacity:.75}
+.grpban{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:10px 28px;border-radius:10px;background:radial-gradient(#1a140cdd,#0000);text-shadow:0 2px 6px #000}
+.grpban small{font:500 11px var(--font-d);letter-spacing:.2em;text-transform:uppercase;color:#cdbb92}.grpban b{font:700 30px var(--font-d);letter-spacing:.14em;text-transform:uppercase;color:#ffcf6a}.grpban span{font-size:13px;color:#e8dcc4}
+.grpban.go{animation:grpIn 2s ease forwards}@keyframes grpIn{0%{opacity:0;transform:translate(-50%,-40%) scale(.9)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+@media (max-height:500px){.gblk .sqt .sqf{max-width:50px!important}.gbh i{display:none}.gbh{padding-bottom:3px}.gbh small{font-size:9px}.ghp{font-size:9.5px;margin-top:0}.gtot{padding:4px 6px}.gtot b{font-size:13px}.gblk .sqn{font-size:9.5px}.bgstrip{bottom:96px}.bgp{min-width:70px;padding:2px 7px;font-size:10px}.grpban b{font-size:22px}.gbh b{font-size:13px}.gblk{padding:4px 4px 5px;margin-bottom:5px}}
 .sqslot>.sqt{width:100%}.sqslot{min-width:0;border-radius:6px;transition:box-shadow .1s}.sqslot.dropok,.sqmid.dropok{box-shadow:0 0 0 2px #6fcf4a,0 0 14px rgba(111,207,74,.5)}
 .sqt:not(.empty){touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}.sqslot.fix .sqt{cursor:pointer;touch-action:auto}
 .sqt *{pointer-events:none}.sqt img{-webkit-user-drag:none;user-drag:none}
@@ -2023,6 +2056,13 @@ img.emo{width:1.4em;height:1.4em;vertical-align:-.32em;display:inline-block}#chE
 @keyframes mk{0%{transform:scale(2.2);opacity:0}30%{opacity:1}100%{transform:scale(.8);opacity:0}}
 .bhead{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;justify-content:center;align-items:baseline;gap:14px;padding:46px 12px 18px;background:linear-gradient(rgba(10,8,5,.78),transparent);pointer-events:none;text-shadow:0 1px 3px #000}
 .bt{position:absolute;left:10px;top:44px;width:200px;display:flex;flex-direction:column;gap:6px;z-index:6}
+/* 2026-12-18 владелец: колонка отряда не заходит под кнопки «Авто»/«Скорость» ни на каком экране — снизу граница над панелью (108px), лишнее прокручивается */
+.bt{bottom:114px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}.bt::-webkit-scrollbar{display:none}.bt>*{flex:none}
+.bt.grp .bgrp:not([data-st="on"]):not([data-st="next"]) .pc .ab{display:none}
+.bt.grp .bgrp:not([data-st="on"]):not([data-st="next"]) .fc.pc{padding:3px 6px}
+.bt.grp .bgrp:not([data-st="on"]):not([data-st="next"]) .pc .face{width:28px;height:28px}
+.bt.grp .bgrp:not([data-st="on"]):not([data-st="next"]) .pc .cl{display:none}
+.bt.grp .bgrp[data-st="dead"] .fc.pc{display:none}.bt.grp .bgrp[data-st="dead"]{padding-bottom:3px}   /* 2026-12-18 владелец: уничтоженная группа сворачивается до заголовка — везде одинаково (миссии, битвы, любой экран) */
 .fc.pc{display:block;padding:6px 7px;background:rgba(18,15,11,.88);border:1px solid #070605;border-left:3px solid var(--fac);border-top-width:1px;border-radius:3px}
 .pc .row{display:flex;gap:7px;align-items:center}
 .pc .face{width:42px;height:42px;flex:none;border-width:1px}
@@ -3064,6 +3104,117 @@ img.pri{width:1.3em;height:1.3em;object-fit:contain;vertical-align:middle}.prbig
 .sbend b{font:700 3cqw/1 Oswald,system-ui,sans-serif;color:#ffd27a}.sbend span{font-size:1.6cqw;color:#e8e3d8}
 .sbimg img{object-fit:cover}
 .lvbx{position:relative;display:block;width:100%;height:100%;container-type:inline-size}.lvbx b{position:absolute;left:52%;top:30%;transform:translate(-50%,-50%) skewX(-12deg) rotate(-14deg);font:900 21cqw/1 Arial,sans-serif;color:#2c2a22;letter-spacing:-.04em;pointer-events:none}.fxi .fxn{position:absolute;right:0;top:0;font:700 10px/1 Arial,sans-serif;color:#fff;background:#b3261e;border-radius:6px;padding:1px 3px;font-style:normal}
+
+/* 2026-12-18 v3 по макету владельца: строка группы = два портрета + карточка (эмблема, название, БМ); колонка шире, список наёмников уже */
+.csq:has(.gblk){grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr) minmax(286px,.95fr)!important}
+.csq:has(.gblk) .sqgrid,.csq:has(.gblk) .sqgrid.sq4{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))!important;gap:8px 6px}
+.csq:has(.gblk) .sqroster .sqt .sqf{max-width:76px}.csq:has(.gblk) .sqroster .sqn{font-size:11px}
+.csq .sqmid>.pt,.csq .sqmid .pt,.csq .sqsq>.pt{font-size:17px}.csq .sqsq>.pt .mono{font-size:13px!important}
+.sqsq:has(.gblk){container-type:size;overflow-y:auto}
+.gblk{--pz:clamp(40px,min(calc((100cqh - 44px) / 3 - 8px),calc((60cqw - 14px) / 2)),116px)}
+.sqsq:has(.gblk)>.pt{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:6px;margin-bottom:0;border-bottom:1px solid #2d271f}
+.sqsq:has(.gblk)>.cap{display:none}
+.gblk{--gc:#e2ab3c;--gl:#f6cf6a;display:grid;grid-template-columns:minmax(0,1fr) 34%;align-items:center;gap:8px;padding:3px 2px 3px 0;margin:0;border:0;border-bottom:1px solid #2d271f;border-radius:0;background:none!important;box-shadow:none!important}
+.gblk.g1{--gc:#5f9fd6;--gl:#9fd0ff}.gblk.g2{--gc:#d23b3b;--gl:#ff6a5a}
+.gblk .sqpair{gap:8px;justify-items:center}
+.gblk .sqt{gap:2px}
+.gblk .sqt .sqf,.gblk .sqt.empty .sqf{width:var(--pz);max-width:none!important;border-radius:6px}
+.gblk .sqn{font:600 10.5px/1.1 var(--font-d)!important;letter-spacing:.04em;text-transform:uppercase;color:#d9cfbd}
+/* пустое место: тёмная клетка с уголками и плюсом */
+.gblk .sqt.empty .sqf{background:radial-gradient(circle at 50% 40%,#24201a,#120f0c)!important;border:1px solid #3a3328!important;box-shadow:inset 0 0 14px #000a!important}
+.gblk .sqt.empty .sqf::before{content:'';position:absolute;inset:12%;background:
+  linear-gradient(#8d8471,#8d8471) left top/10px 2px no-repeat,linear-gradient(#8d8471,#8d8471) left top/2px 10px no-repeat,
+  linear-gradient(#8d8471,#8d8471) right top/10px 2px no-repeat,linear-gradient(#8d8471,#8d8471) right top/2px 10px no-repeat,
+  linear-gradient(#8d8471,#8d8471) left bottom/10px 2px no-repeat,linear-gradient(#8d8471,#8d8471) left bottom/2px 10px no-repeat,
+  linear-gradient(#8d8471,#8d8471) right bottom/10px 2px no-repeat,linear-gradient(#8d8471,#8d8471) right bottom/2px 10px no-repeat;opacity:.7}
+.gblk .sqt.empty .sqf::after{content:'+';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:300 34px/1 var(--font-d);color:#cfc6b4;opacity:.85}
+/* карточка группы */
+.gcard{align-self:stretch;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;border-radius:7px;
+  background:linear-gradient(180deg,#25201a,#16130f);border:1px solid #352e24;box-shadow:inset 0 1px 0 #ffffff0a,0 2px 8px #0008}
+.gcard .gem{display:block;flex:none;width:calc(var(--pz) * .56)!important;height:calc(var(--pz) * .56)!important;min-width:26px;min-height:26px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gc) 55%,transparent)) drop-shadow(0 2px 2px #000)}
+.gcard .gem svg{width:100%;height:100%;display:block}
+.gcard b{font:700 clamp(11px,5cqw,16px)/1 var(--font-d);letter-spacing:.04em;text-transform:uppercase;color:var(--gl);text-shadow:0 0 10px color-mix(in srgb,var(--gc) 45%,transparent),0 2px 2px #000}
+.gcard .gbm{padding:2px 9px;border-radius:10px;background:#0e0c0a;border:1px solid #2c261e;font:600 clamp(10px,4.2cqw,13px)/1.2 var(--font-d);color:#d7ccb8;white-space:nowrap}.gcard .gbm em{font-style:normal;color:#f1e6cf}
+/* итог */
+.gtot{display:flex;align-items:center;gap:8px;margin-top:5px;padding:4px 10px;border-radius:7px;background:linear-gradient(180deg,#1d1914,#13110d);border:1px solid #352e24}
+.gtot .gsw{width:22px;height:22px;flex:none;color:#e2ab3c;filter:drop-shadow(0 0 5px #e2ab3c66)}.gtot .gsw svg{width:100%;height:100%;display:block}
+.gtot span{flex:1;font:600 11px var(--font-d);letter-spacing:.08em;text-transform:uppercase;color:#cfc4b0}.gtot b{font:700 18px var(--font-d);color:#f6cf6a}
+/* v3.1 «красивее»: карточка с цветной кромкой, свечением и уголками, портреты в рамке цвета группы, разделители-градиенты */
+.gblk{border-bottom:0!important;position:relative}
+.gblk+.gblk::before{content:'';position:absolute;left:4%;right:4%;top:0;height:1px;background:linear-gradient(90deg,transparent,#4a3f2e 20%,#6b5a3c 50%,#4a3f2e 80%,transparent)}
+.gcard{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--gc) 38%,#2b251c)!important;
+  background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--gc) 20%,transparent),transparent 65%),linear-gradient(180deg,#2a241c,#141110)!important;
+  box-shadow:inset 0 1px 0 #ffffff12,inset 0 0 18px #0009,0 3px 10px #000a,0 0 12px color-mix(in srgb,var(--gc) 14%,transparent)!important}
+.gcard::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--gc),transparent);opacity:.9}
+.gcard::after{content:'';position:absolute;inset:4px;pointer-events:none;background:
+  linear-gradient(var(--gc),var(--gc)) left top/7px 1px no-repeat,linear-gradient(var(--gc),var(--gc)) left top/1px 7px no-repeat,
+  linear-gradient(var(--gc),var(--gc)) right top/7px 1px no-repeat,linear-gradient(var(--gc),var(--gc)) right top/1px 7px no-repeat,
+  linear-gradient(var(--gc),var(--gc)) left bottom/7px 1px no-repeat,linear-gradient(var(--gc),var(--gc)) left bottom/1px 7px no-repeat,
+  linear-gradient(var(--gc),var(--gc)) right bottom/7px 1px no-repeat,linear-gradient(var(--gc),var(--gc)) right bottom/1px 7px no-repeat;opacity:.55}
+.gcard .gem img{width:100%;height:100%;object-fit:contain;display:block}
+.gcard{isolation:isolate;background:none!important;border:0!important;box-shadow:none!important;border-radius:0 7px 7px 0!important}   /* левая сторона уходит в градиент: фон, рамка и уголки — в слое .gfx с маской, текст и эмблема не тускнеют */
+.gcard>*:not(.gfx){position:relative;z-index:1}
+.gcard .gfx{position:absolute;inset:0;z-index:0;border-radius:0 7px 7px 0;border:1px solid color-mix(in srgb,var(--gc) 38%,#2b251c);border-left:0;
+  background:radial-gradient(120% 70% at 60% 0%,color-mix(in srgb,var(--gc) 22%,transparent),transparent 65%),linear-gradient(180deg,#2a241c,#141110);
+  box-shadow:inset 0 1px 0 #ffffff12,inset 0 0 18px #0009;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 45%);mask-image:linear-gradient(90deg,transparent 0,#000 45%)}
+.gcard::before,.gcard::after{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 45%);mask-image:linear-gradient(90deg,transparent 0,#000 45%);z-index:1}
+.gcard .gbm{background:linear-gradient(180deg,#0c0a08,#161310)!important;border-color:color-mix(in srgb,var(--gc) 25%,#2c261e)!important}
+.gblk .sqt:not(.empty) .sqf{border-color:#0c0907!important}
+.sqsq:has(.gblk)>.pt{border-bottom:0!important;background:linear-gradient(90deg,#6b5a3c,transparent) bottom/100% 1px no-repeat}
+.gtot{background:radial-gradient(80% 120% at 85% 50%,#e2ab3c1f,transparent 60%),linear-gradient(180deg,#221d16,#13110d)!important;border-color:#4a3f2e!important}
+@media (max-height:500px){.gblk{padding:2px 2px 2px 0;gap:6px}.gcard{gap:2px;padding:4px}.gtot{margin-top:5px;padding:4px 8px}.gtot b{font-size:15px}.sqsq:has(.gblk)>.pt{padding-bottom:3px}}
+
+
+/* 2026-12-18 v4 (снимок с телефона): БМ сверху карточки, эмблема рядом с названием; имя бойца поверх низа портрета — портреты крупнее */
+.gcard{flex-direction:column;justify-content:center;gap:4px!important;padding:4px 6px!important}
+.gcard .gnm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;max-width:100%}
+.gcard .gnm b{font-size:clamp(9.5px,4cqw,15px)!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .gem{width:calc(var(--pz) * .42)!important;height:calc(var(--pz) * .42)!important;min-width:18px;min-height:18px}
+.gblk{grid-template-columns:minmax(0,1fr) 37%!important;gap:6px!important}
+.gcard{padding:4px 3px!important}
+.gcard .gbm{order:1}   /* 2026-12-18: БМ снова под названием */
+.gblk .sqt{position:relative;gap:0!important}
+.gblk .sqn{position:absolute;left:2px;right:2px;bottom:2px;z-index:3;padding:8px 2px 2px;border-radius:0 0 5px 5px;text-align:center;font-size:9.5px!important;
+  background:linear-gradient(180deg,transparent,#000c 70%);text-shadow:0 1px 2px #000;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gblk .sqt.empty .sqn{display:none}
+.gblk{padding-top:3px!important;padding-bottom:3px!important}
+.sqsq:has(.gblk)>.pt .gtt{font:600 13px var(--font-d);color:#cfc4b0;white-space:nowrap}.sqsq:has(.gblk)>.pt .gtt b{font-size:17px;color:#f6cf6a;margin-left:3px}
+
+/* 2026-12-18 владелец: уровень и класс в «Боевом составе» — уровень в шестиграннике сверху слева, внизу одна плашка: значок класса в кружке + имя */
+.gblk .sqs{width:auto;left:0;top:0;bottom:0;right:0;pointer-events:none;z-index:5!important}
+.gblk .sqlv{left:3px!important;right:auto!important;top:3px!important;min-width:0!important;width:calc(var(--pz) * .26);height:calc(var(--pz) * .23);padding:0!important;display:flex;align-items:center;justify-content:center;
+  font:800 clamp(8.5px,calc(var(--pz) * .13),12px)/1 var(--font-m)!important;color:#2a1a04;border-radius:0!important;
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(180deg,#ffe08a,#e0a52c 55%,#b47a12)!important;box-shadow:none!important;filter:drop-shadow(0 1px 2px #000)}
+.gblk .sqci{position:absolute;left:4px;bottom:3px;margin:0!important;z-index:4;width:calc(var(--pz) * .17)!important;height:calc(var(--pz) * .17)!important;min-width:11px;min-height:11px}   /* значок класса как был, у начала ника */
+  background:radial-gradient(circle at 50% 35%,#2e2820,#0d0b09);border:1px solid #8a7652;box-shadow:0 0 0 1px #000a,0 1px 3px #000;filter:none!important}
+.gblk .sqci svg{width:100%;height:100%}
+.gblk .sqn{left:2px!important;right:2px!important;bottom:2px!important;padding:10px 4px 3px calc(var(--pz) * .17 + 6px)!important;text-align:left!important;font-size:clamp(8px,calc(var(--pz) * .115),11px)!important;letter-spacing:0!important;padding-right:2px!important;
+  background:linear-gradient(180deg,transparent,#000d 55%)!important}
+
+
+/* 2026-12-18 владелец: «Имеющиеся наёмники» в том же стиле, что и состав */
+.sqroster .sqt{--pz:78px}@media (max-height:500px){.sqroster .sqt{--pz:64px}}
+.sqroster .sqt{gap:2px}
+.sqroster .sqn{font:600 10.5px/1.1 var(--font-d)!important;letter-spacing:.04em;text-transform:uppercase;color:#d9cfbd}
+.sqroster .sqt{position:relative;gap:0!important}
+.sqroster .sqn{position:absolute;left:2px;right:2px;bottom:2px;z-index:3;padding:8px 2px 2px;border-radius:0 0 5px 5px;text-align:center;font-size:9.5px!important;
+  background:linear-gradient(180deg,transparent,#000c 70%);text-shadow:0 1px 2px #000;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sqroster .sqs{width:auto;left:0;top:0;bottom:0;right:0;pointer-events:none;z-index:5!important}
+.sqroster .sqlv{left:3px!important;right:auto!important;top:3px!important;min-width:0!important;width:calc(var(--pz) * .26);height:calc(var(--pz) * .23);padding:0!important;display:flex;align-items:center;justify-content:center;
+  font:800 clamp(8.5px,calc(var(--pz) * .13),12px)/1 var(--font-m)!important;color:#2a1a04;border-radius:0!important;
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(180deg,#ffe08a,#e0a52c 55%,#b47a12)!important;box-shadow:none!important;filter:drop-shadow(0 1px 2px #000)}
+.sqroster .sqci{position:absolute;left:4px;bottom:3px;margin:0!important;z-index:4;width:calc(var(--pz) * .17)!important;height:calc(var(--pz) * .17)!important;min-width:11px;min-height:11px}
+.sqroster .sqci svg{width:100%;height:100%}
+.sqroster .sqn{left:2px!important;right:2px!important;bottom:2px!important;padding:10px 4px 3px calc(var(--pz) * .17 + 6px)!important;text-align:left!important;font-size:clamp(8px,calc(var(--pz) * .115),11px)!important;letter-spacing:0!important;padding-right:2px!important;
+  background:linear-gradient(180deg,transparent,#000d 55%)!important}
+.sqroster .sqn{color:#e6dcc6!important}
+.gblk .face .neb img.mface,.sqroster .face .neb img.mface{--hx:45%;--hy:10%;transform:scale(2.15);transform-origin:calc((var(--hx) * 2.15 - 50%) / 1.15) calc((var(--hy) * 2.15 - 21%) / 1.15)}   /* лицо по центру между значками */
+.sqsq:has(.gblk)>.pt{margin-bottom:8px!important}   /* 2026-12-18 владелец: отступ под заголовком «Боевой состав» */
+.sqroster .sqci{left:3px!important;bottom:3px!important;width:13px!important;height:13px!important;min-width:0;min-height:0}.sqroster .sqn{padding-left:19px!important}   /* 2026-12-18: имя не прижато к значку класса */
+.csq>.panel.sqc{overflow-y:auto;min-height:0;scrollbar-width:thin;overscroll-behavior:contain}   /* 2026-12-18 владелец: персонаж целиком на экране, характеристики — прокруткой */
+.sqc .dollbox.sqdoll{transform-origin:50% 0}
+.sqc .dollbox.sqdoll .doll img.mfull{position:absolute;left:0;right:0;top:auto;bottom:9%;width:100%;height:87%!important;object-fit:contain!important;object-position:50% 100%;transform:translateX(8%)}   /* 2026-12-18 владелец: наёмник в полный рост того же размера, что и персонаж — голова не уходит в затемнение сверху */
+.bgstrip{display:none!important}   /* 2026-12-18 владелец: без плашек групп над расходкой — группы видны в колонке слева */
 </style>
 
 <div id="boot" role="status" aria-label="Подключение к серверу"><div class="bootbg"></div><div class="bootc"><img src="assets/ui/logo-id.webp" alt="Iron Divide: New Era" class="bootlogo"><div class="bootbar"><i></i></div><p>Подключение к серверу<span class="bootd"><b>.</b><b>.</b><b>.</b></span></p><small>Сервер «Исток»</small></div></div>
@@ -3943,10 +4094,13 @@ function doll(look, vb) {
 // портрет наёмника по классу и цвету (tools/ai2d/mercs.js → assets/mercs, js/merc-art.js)
 const mercImg = look => (look && look.q != null && look.cls && typeof MERC_ART !== 'undefined' && MERC_ART[look.cls + '_' + look.q] ? `assets/mercs/${MERC_ART[look.cls + '_' + look.q]}.webp?v=${MERC_ART_V}` : null);
 // фон портрета наёмника — туманность цвета его качества (сам портрет с прозрачным фоном)
+/* 2026-12-18: где голова на картинке наёмника (x%, y% картинки) — tools/ai2d/merc-head.js; портреты состава и списка центрируют лицо */
+const MERC_HEAD = {"merc_assault_0":[43.6,6.4],"merc_assault_1":[44.7,6.5],"merc_assault_2":[45.1,5.7],"merc_assault_3":[45.2,5.9],"merc_assault_4":[41.8,6.9],"merc_engineer_0":[52.5,7],"merc_engineer_1":[41.5,6.3],"merc_engineer_2":[44.9,6.8],"merc_engineer_3":[45.2,6.5],"merc_engineer_4":[42.6,6.3],"merc_heavy_0":[44.4,6.3],"merc_heavy_1":[45.4,6.8],"merc_heavy_2":[49.1,7.6],"merc_heavy_3":[42.4,6.9],"merc_heavy_4":[48.6,7.6],"merc_medic_0":[47.7,6.1],"merc_medic_1":[46.2,6.1],"merc_medic_2":[45,6],"merc_medic_3":[44.9,7.2],"merc_medic_4":[42.1,6.5],"merc_scout_0":[48.6,6.3],"merc_scout_1":[44.5,6.4],"merc_scout_2":[46.4,6.1],"merc_scout_3":[45.7,6.1],"merc_scout_4":[49.2,6.3],"merc_sniper_0":[41,6.5],"merc_sniper_1":[41.9,6.4],"merc_sniper_2":[39.3,6.3],"merc_sniper_3":[35.7,6.8],"merc_sniper_4":[37,7.2]};
+const mHeadSt = look => { const k = look && MERC_ART[look.cls + '_' + look.q], h = k && MERC_HEAD[k]; return h ? ` style="--hx:${h[0]}%;--hy:${(h[1] * 1.5).toFixed(1)}%"` : ''; };
 const nebSt = look => ` style="--qc:${QCOL[look.q] || QCOL[0]}"`;
 // иконка с гардеробом (2026-11-30): фон + лицо из облика — видна всем (профиль, рейтинг, шапка)
 const wardFace = (bg, sk, cimg) => `<span class="wfc"><img class="wbg" src="${wardBg(bg, cimg)}" alt="" draggable="false"><img class="wch" src="${wardSk(sk, cimg)}" alt="" draggable="false"></span>`;
-const face = look => (look.cimg && look.ws && WARD.skin[look.ws] ? wardFace(look.wb || 'cit', look.ws, look.cimg) : look.cimg && CMD_IMG[look.cimg] ? `<img src="${CMD_IMG[look.cimg].face}" alt="">` : look.hero && HERO_IMG[look.hero] ? `<img src="${HERO_IMG[look.hero].face}" alt="">` : mercImg(look) ? `<span class="neb"${nebSt(look)}><img class="mface" src="${mercImg(look)}" alt="" loading="lazy"></span>` : doll(look, '30 20 60 60'));
+const face = look => (look.cimg && look.ws && WARD.skin[look.ws] ? wardFace(look.wb || 'cit', look.ws, look.cimg) : look.cimg && CMD_IMG[look.cimg] ? `<img src="${CMD_IMG[look.cimg].face}" alt="">` : look.hero && HERO_IMG[look.hero] ? `<img src="${HERO_IMG[look.hero].face}" alt="">` : mercImg(look) ? `<span class="neb"${nebSt(look)}><img class="mface" src="${mercImg(look)}" alt="" loading="lazy"${mHeadSt(look)}></span>` : doll(look, '30 20 60 60'));
 
 // Side-view battle sprite facing right (enemies are mirrored with CSS).
 function spr(look, cls, en) {
@@ -3970,8 +4124,10 @@ function spr(look, cls, en) {
   return s + '</svg>';
 }
 
-const COIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#c9922a"/><circle cx="12" cy="12" r="7.5" fill="#f0c04a"/><path d="M12 7v10M9.5 9.5h4a1.6 1.6 0 0 1 0 3h-3a1.6 1.6 0 0 0 0 3h4" stroke="#8a5d12" fill="none" stroke-width="1.6"/></svg>';
-const CRATE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="15" rx="1.5" fill="#6b7f2d"/><path d="M2.5 10h19M9 5v15" stroke="#2f3b0e" stroke-width="1.6"/><rect x="3.5" y="6" width="17" height="3" fill="#92a944"/></svg>';
+/* 2026-12-18 владелец: старых значков валют не осталось — все места берут нарисованные картинки assets/ui/r_*.webp (в обёртке svg: работают и внутри колеса/шкалы) */
+const RSVG = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><image href="assets/ui/r_${k}.webp" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></svg>`;
+const COIN = RSVG('c');
+const CRATE = RSVG('s');
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#f0b43a" stroke="#a8741a" stroke-width="1"/></svg>';
 const NAVI = {
   home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
@@ -4600,6 +4756,7 @@ let curOpen = false;
     until = Date.now() + 350;
     const under = document.elementFromPoint(e.clientX, e.clientY), sl = under && under.closest('.sqslot:not(.fix):not(.lock)'), ro = under && under.closest('.sqmid');
     const id = d.id, from = d.from; reset();
+    if (GRP.on) { if (sl) return grpSave(grpPlace(from, +sl.dataset.slot, id)); if (ro && from >= 0) return grpSave(grpPlace(from, -1, id)); return; }   // БС 4.0: места групп
     const smax = squadMax(cmdF().lvl); let ids = S.squad.slice();
     if (sl) {
       const to = +sl.dataset.slot, occ = ids[to];
@@ -4709,7 +4866,7 @@ function renderHud() {
       <div class="bar en" title="Энергия ${S.energy} / ${energyMax()}${nextE}"><i style="width:${S.energy / energyMax() * 100}%"></i><span><em class="enw">Энергия </em><em class="eni">⚡</em>${S.energy} / ${energyMax()}<em class="ent">${nextEh}</em></span></div></div></div>
     <div class="tools"><button class="btn dim sm" data-act="help" aria-label="Как играть">${ico('help', 18)}</button><button class="btn dim sm" data-act="settings" aria-label="Настройки игры и графики" title="Настройки">${ico('cog', 18)}</button><button class="btn dim sm" data-act="fs" aria-label="Во весь экран">${ico('full', 18)}</button><button class="btn dim sm rzbtn rtbtn${route === 'rating' ? ' on' : ''}" data-act="go" data-id="rating" title="Центр рейтингов"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg><small>Рейтинги</small></button><button class="btn dim sm rzbtn" data-act="restOpen" title="Зона отдыха">${REST_ICO}<small>Зона отдыха</small>${restReady() ? '<i class="rdot"></i>' : ''}</button></div>`);
 }
-const GEAR = '<svg viewBox="0 0 24 24" fill="#c9b78a"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm9 5.2v-2.4l-2.3-.5a7 7 0 00-.7-1.7l1.3-2-1.7-1.7-2 1.3a7 7 0 00-1.7-.7L13.2 3h-2.4l-.5 2.3a7 7 0 00-1.7.7l-2-1.3L4.9 6.4l1.3 2a7 7 0 00-.7 1.7l-2.3.5v2.4l2.3.5c.2.6.4 1.2.7 1.7l-1.3 2 1.7 1.7 2-1.3c.5.3 1.1.5 1.7.7l.5 2.3h2.4l.5-2.3c.6-.2 1.2-.4 1.7-.7l2 1.3 1.7-1.7-1.3-2c.3-.5.5-1.1.7-1.7z"/></svg>';
+const GEAR = RSVG('p');
 let lastRoute = null;
 let mainSig = null;   // «подпись» экрана Зоны без стилей: совпала — DOM не трогаем
 let wheelHold = false;   // колесо крутится: перерисовка главной откладывается до конца прокрута (иначе награда на колесе меняется раньше времени, а колесо «прыгает»)
@@ -4970,6 +5127,7 @@ const UiCfg = {
     if (!c || typeof c !== 'object') return; UICFG.v = c.v;
     if (c.ev) { try { evCfgApply(c.ev); } catch (e) { console.warn('шкала: настройки не применились', e); } UICFG.gfx = c.ev.gfx || null; }
     if (typeof giCfgApply === 'function') { try { giCfgApply(c.gi && (Object.keys(c.gi.items || {}).length || Object.keys(c.gi.ov || {}).length) ? c.gi : null); } catch (e) { console.warn('Предметы: настройки не применились', e); } }
+    if (typeof grpCfgApply === 'function') { try { grpCfgApply(c.grp || null); } catch (e) { console.warn('Боевые группы: настройки не применились', e); } }   // БС 4.0
     if (typeof zgCfgApply === 'function') { try { zgCfgApply(Object.assign({}, c.zg || {}, { zc: c.zc || null })); } catch (e) { console.warn('Зона: настройки не применились', e); } }
     if (c.ban && c.ban.sets) UICFG.ban = c.ban; if (c.bg) UICFG.bg = c.bg; bgApply();
   }
@@ -5481,6 +5639,87 @@ function exPicker() {   /* справа: бойцы под выбранный с
   return `<h2 class="pt">Слот ${i + 1}: ${EX_WT[o.need[i]]}</h2><p class="muted" style="font-size:12.5px;margin-bottom:6px">«${esc(o.n)}» · уровень ${o.L}. Справа у бойца — сколько он прибавит к шансу.</p>
     <div class="explist">${list || `<p class="muted">Нет наёмников с оружием «${EX_WT[o.need[i]]}». Наймите в «Найме».</p>`}</div>${cur ? `<button class="btn dim full" data-act="exPick" data-id="" style="margin-top:6px">Убрать из слота</button>` : ''}`;
 }
+/* ===== Боевые группы (БС 4.0, 2026-12-18): раздел «Отряд» — три группы по два места; в бою — состояние групп ===== */
+let grpMove = null;   // место, из которого переносим нажатием (Android: без перетаскивания)
+function grpSl() { const N = grpSlots(), g = (S.sqg || []).slice(0, N).map(x => (x && S.squad.includes(x) ? x : '')); while (g.length < N) g.push(''); for (const id of S.squad) if (!g.includes(id)) { const k = g.indexOf(''); if (k >= 0) g[k] = id; } return g; }
+/* перенос: from — место (≥ 0) или −1 (боец из списка наёмников id); to — место или −1 (убрать из отряда). Возвращает новые места или текст ошибки */
+function grpPlace(from, to, id) {
+  const g = grpSl(), smax = squadMax(cmdF().lvl);
+  if (to < 0) { if (from < 0) return null; if (g[from] === 'cmd') return 'Командир всегда идёт в бой — его можно только переставить в другую группу.'; g[from] = ''; return g; }
+  if (from >= 0) { if (from === to) return null; const t = g[to]; g[to] = g[from]; g[from] = t; return g; }
+  if (!id || g.includes(id)) return null;
+  if (g[to]) { if (g[to] === 'cmd') return 'Командира нельзя убрать из отряда.'; g[to] = id; return g; }
+  if (g.filter(Boolean).length >= smax) return 'В отряде уже ' + smax + ' бойца' + (smax < SQUAD_MAX ? ' — ещё два места откроются на ' + SQUAD_LVL + ' уровне.' : '.');
+  g[to] = id; return g;
+}
+async function grpSave(g) {
+  if (typeof g === 'string') { toast(g, true); return; } if (!g) return;
+  if (S.active) { toast('Идёт бой — состав групп менять нельзя.', true); return; }
+  grpMove = null; await doAct('setGroups', { slots: g });
+}
+/* эмблемы групп (2026-12-18, макет владельца): крылатый клинок, щит с башней, шлем */
+const GRP_EM = [
+  '<svg viewBox="0 0 48 48"><defs><linearGradient id="gemA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c47f1c"/></linearGradient></defs><g fill="url(#gemA)" stroke="#4a2c08" stroke-width="1.2" stroke-linejoin="round"><path d="M22 20 C15 15 8 15 3 18 C8 19 10 21 11 23 C7 23 5 25 4 27 C9 26 12 27 14 29 C11 30 10 32 10 34 C14 32 18 31 22 31Z"/><path d="M26 20 C33 15 40 15 45 18 C40 19 38 21 37 23 C41 23 43 25 44 27 C39 26 36 27 34 29 C37 30 38 32 38 34 C34 32 30 31 26 31Z"/><path d="M24 3 L27 9 L27 34 L24 40 L21 34 L21 9Z"/><path d="M17 33 H31 V36 H17Z"/><path d="M22.5 36 H25.5 V43 H22.5Z"/><circle cx="24" cy="45" r="2"/></g></svg>',
+  '<svg viewBox="0 0 48 48"><defs><linearGradient id="gemB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f2fb"/><stop offset="1" stop-color="#7f93a8"/></linearGradient><linearGradient id="gemB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c79b8"/><stop offset="1" stop-color="#15365e"/></linearGradient></defs><path d="M24 3 L42 9 V22 C42 33 34 41 24 45 C14 41 6 33 6 22 V9Z" fill="url(#gemB)" stroke="#1d2a38" stroke-width="1.4"/><path d="M24 7 L38 12 V22 C38 31 32 37.5 24 41 C16 37.5 10 31 10 22 V12Z" fill="url(#gemB2)"/><g fill="#eef4fa" stroke="#1d2a38" stroke-width=".8"><path d="M17 17 H20 V19 H22 V17 H26 V19 H28 V17 H31 V22 H29 V34 H19 V22 H17Z"/></g><path d="M22 34 V29 A2 2 0 0 1 26 29 V34Z" fill="#15365e"/><rect x="23" y="23" width="2" height="3" fill="#15365e"/></svg>',
+  '<svg viewBox="0 0 48 48"><defs><linearGradient id="gemC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a66"/><stop offset="1" stop-color="#8e1414"/></linearGradient></defs><path d="M24 2 C27 4 30 6 31 9 C29 8 27 8 25 9 Z" fill="#c21d1d" stroke="#3a0606" stroke-width="1"/><path d="M24 7 C33 7 39 13 39 22 V33 L33 41 H28 V30 L31 27 V22 H17 V27 L20 30 V41 H15 L9 33 V22 C9 13 15 7 24 7Z" fill="url(#gemC)" stroke="#3a0606" stroke-width="1.4" stroke-linejoin="round"/><path d="M17 22 H31 V27 L28 30 V41 H20 V30 L17 27Z" fill="#1a0606"/><path d="M14 18 C17 14 31 14 34 18" fill="none" stroke="#ffb3a6" stroke-width="1.2" opacity=".6"/></svg>'];
+const GRP_SW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 L3 6 V3 h3 l11.5 11.5"/><path d="M13 19 l6-6"/><path d="M16 16 l4 4"/><path d="M19 21 l2-2"/><path d="M9.5 6.5 L18 3 h3 v3 l-3.5 8.5"/><path d="M5 14 l4 4"/><path d="M7 17 l-3 3"/><path d="M3 19 l2 2"/></svg>';
+
+/* 2026-12-18 владелец: центральный блок «Отряда» — кукла с экипировкой целиком в видимой части панели (масштаб), характеристики ниже — прокруткой */
+function sqDollFit() {
+  const c = document.querySelector('.csq>.panel.sqc'), d = c && c.querySelector('.dollbox.sqdoll'); if (!d) return;
+  d.style.transform = ''; d.style.marginBottom = '';
+  const H = d.offsetHeight; if (!H) return;
+  const top = d.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop, cs = getComputedStyle(c), avail = c.clientHeight - top - parseFloat(cs.paddingBottom || 0) - 4;
+  const k = Math.max(0.55, Math.min(1, avail / H)); if (k < 0.995) { d.style.transform = `scale(${k.toFixed(3)})`; d.style.marginBottom = `${-Math.round(H * (1 - k))}px`; }
+}
+(() => { let q = 0; const go = () => { if (!q) q = requestAnimationFrame(() => { q = 0; try { sqDollFit(); } catch (e) {} }); };
+  const start = () => { const app = document.getElementById('app') || document.body; new MutationObserver(go).observe(app, { childList: true, subtree: true }); addEventListener('resize', go); go(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); })();
+let grpTot = 0;
+function grpCol(smax) {
+  const g = grpSl(), mv = grpMove, now = Date.now(), pick = selF && selF !== 'cmd' && !S.squad.includes(selF) && S.fighters.some(f => f.id === selF) ? selF : null, cnt = g.filter(Boolean).length;
+  let tot = 0;
+  const blocks = [0, 1, 2].map(gi => {
+    let bm = 0;
+    const cells = [0, 1].map(j => {
+      const i = gi * 2 + j, f = g[i] && S.fighters.find(x => x.id === g[i]); if (f) bm += fstats(f, S.faction).power;
+      const tgt = !f && pick && cnt < smax;   /* 2026-12-18 владелец: замена бойцов не нужна — только поставить в пустое место */
+      return `<div class="sqslot gslot${mv === i ? ' mv' : ''}${tgt ? ' gtg' : ''}" data-slot="${i}"${tgt ? ` data-act="grpTo" data-id="${i}"` : ''}>${f ? sqTile(f, { on: f.id === selF, noMark: 1 }) : sqEmpty(false)}
+        </div>`;   /* 2026-12-18 владелец: без надписи «Поставить» — пустое место с «+» само принимает выбранного бойца */
+    }).join('');
+    tot += bm;
+    return `<div class="gblk g${GRP_SK[gi]}"><div class="sqpair">${cells}</div><div class="gcard"><span class="gfx" aria-hidden="true"></span><span class="gbm">БМ <em>${fmt(bm)}</em></span><div class="gnm"><i class="gem"><img src="assets/ui/grp_em${GRP_SK[gi]}.webp" alt="" draggable="false" onerror="this.replaceWith(document.createRange().createContextualFragment(GRP_EM[${GRP_SK[gi]}]))"></i><b>${GRP_NAME[gi]}</b></div></div></div>`;
+  }).join('');
+  const hint = pick && cnt < smax ? '<p class="gtip">Выбран боец из списка — нажмите «Поставить» у свободного места.</p>' : '';
+  grpTot = tot; return blocks;   /* 2026-12-18 владелец: общий БМ — в заголовке вместо «N/6», без подсказок */
+}
+/* ---- бой: состояние групп своего отряда ---- */
+function grpKey(b) { const L = battle && battle.info && battle.info.live; return L && L.me && b.grp && b.grp.Q[L.me] ? L.me : 'A'; }
+function grpBt(b, list, card) {   // левая колонка боя: карточки по группам
+  const q = b.grp && b.grp.Q[grpKey(b)]; if (!q) return null;
+  const byId = Object.fromEntries(list.map(f => [f.id, f])), used = new Set();
+  const parts = q.g.map((L, gi) => { const fs = L.map(id => byId[id]).filter(Boolean); fs.forEach(f => used.add(f.id)); if (!fs.length) return '';
+    return `<div class="bgrp" data-bg="${gi}"><div class="bgh"><b>${GRP_NAME[q.n ? q.n[gi] : gi] || 'Группа ' + (gi + 1)}</b><span class="bgs"></span></div>${fs.map(card).join('')}</div>`; }).join('');
+  return parts;   // 2026-12-18 владелец: союзников (других игроков, помощников, гарнизон) в колонке не показываем — только свои группы
+}
+function grpStrip(b) {
+  const q = b.grp && b.grp.Q[grpKey(b)]; if (!q) return '';
+  return `<div class="bgstrip" id="bgstrip">${q.g.map((L, gi) => L.length ? `<div class="bgp" data-bg="${gi}"><b>${GRP_NAME[q.n ? q.n[gi] : gi]}</b><span class="bgs"></span></div>` : '').join('')}</div><div class="grpban" id="grpban" hidden></div>`;
+}
+function grpHud() {
+  const b = battle && battle.b; if (!b || !b.grp) return; const q = b.grp.Q[grpKey(b)]; if (!q) return;
+  const nx = q.g.findIndex((L, i) => i > q.i && L.length);
+  q.g.forEach((L, gi) => {
+    if (!L.length) return;
+    const fs = L.map(id => b.f.find(x => x.id === id)), dead = fs.every(f => !f.alive && !f.dorm);
+    const st = gi === q.i ? (dead ? (q.wait ? 'dead' : 'dead') : 'on') : gi < q.i || dead ? 'dead' : q.wait && gi === nx ? 'next' : 'res';
+    const lab = { on: 'В бою', res: 'Резерв', dead: 'Уничтожена', next: 'Выходит…' }[st];
+    document.querySelectorAll('[data-bg="' + gi + '"]').forEach(el => { if (el.dataset.st !== st) { el.dataset.st = st; const s = el.querySelector('.bgs'); if (s) s.textContent = lab; } });
+  });
+  if (battle.grpI == null) battle.grpI = q.i;
+  if (q.i !== battle.grpI || !battle.grpSc) { battle.grpSc = 1; const bt = document.querySelector('#battle .bt'), on = bt && bt.querySelector('.bgrp[data-bg="' + q.i + '"]'); if (bt && on) bt.scrollTop = Math.max(0, on.offsetTop - 4); }   // группа в бою — всегда видна
+  if (q.i !== battle.grpI) { battle.grpI = q.i; const bn = $('#grpban'); if (bn) { bn.innerHTML = `<small>Группа 0${q.i + 1}</small><b>${GRP_NAME[q.n ? q.n[q.i] : q.i]}</b><span>вступает в бой</span>`; bn.hidden = false; bn.classList.remove('go'); void bn.offsetWidth; bn.classList.add('go'); clearTimeout(battle.grpT); battle.grpT = setTimeout(() => { bn.hidden = true; }, 2000); } }
+}
 /* «Отряд»: вкладки сбоку, как в «Лагере» (просьба игрока 2026-11-16) */
 const SQT = [['squad', 'Наёмники', 'people'], ['dev', 'Развитие', 'up'], ['hire', 'Найм', 'hire'], ['exp', 'Экспедиции', 'compass']];
 const sqWrap = body => `<div class="mwrap"><nav class="vtabs dense" aria-label="Разделы отряда">${SQT.map(([id, n, ic]) => `<button class="vt${sqTab === id ? ' on' : ''}" data-act="sqTab" data-id="${id}" ${sqTab === id ? 'aria-current="true"' : ''}>${ico(ic, 24)}<span>${n}</span></button>`).join('')}</nav><div class="mcont">${body}</div></div>`;
@@ -5496,14 +5735,14 @@ function viewSquad() {
   const power = S.squad.reduce((a, id) => a + fstats(FI(id), S.faction).power, 0);
   if (!S.fighters.some(f => f.id === selF)) selF = 'cmd';
   const GN = ['Альфа', 'Браво', 'Чарли'];
-  const squadCol = [0, 1, 2].map(r => `<div class="sqrow"><div class="sqpair">${[0, 1].map(j => { const i = r * 2 + j, f = i < smax && S.fighters.find(x => x.id === S.squad[i]); return `<div class="sqslot${i === 0 ? ' fix' : ''}${i >= smax ? ' lock' : ''}" data-slot="${i}">${f ? sqTile(f, { on: f.id === selF, noMark: 1 }) : sqEmpty(i >= smax)}</div>`; }).join('')}</div></div>`).join('');
+  const GM = GRP.on, squadCol = GM ? grpCol(smax) : [0, 1, 2].map(r => `<div class="sqrow"><div class="sqpair">${[0, 1].map(j => { const i = r * 2 + j, f = i < smax && S.fighters.find(x => x.id === S.squad[i]); return `<div class="sqslot${i === 0 ? ' fix' : ''}${i >= smax ? ' lock' : ''}" data-slot="${i}">${f ? sqTile(f, { on: f.id === selF, noMark: 1 }) : sqEmpty(i >= smax)}</div>`; }).join('')}</div></div>`).join('');
   const tabs = '';
   let mid, right;
   if (sqTab !== 'hire') {
     const mercs = S.fighters.slice(1), rest = mercs.filter(f => !S.squad.includes(f.id));
     const cells = rest.map(f => sqTile(f, { on: f.id === selF, noMark: 1 })).join('') + Array.from({ length: Math.max(0, cap - mercs.length) }, () => sqEmpty(false)).join('');
     if (sqTab === 'dev') mid = mdevPanel(FI(selF), mercs);
-    else mid = `<h2 class="pt" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Имеющиеся наёмники <span class="mono muted" style="font-size:14px">${mercs.length} / ${cap}</span>${healAllBtn(true, 'sm', 'margin-left:auto')}</h2><div class="sqgrid sqroster">${cells}</div>${mercs.length ? (rest.length ? '<p class="muted" style="margin-top:8px;font-size:12px">Перетащите бойца в слот отряда справа. Чтобы убрать — перетащите обратно сюда.</p>' : '<p class="muted" style="margin-top:8px;font-size:12px">Все наёмники в отряде. Перетащите бойца сюда, чтобы убрать его.</p>') : '<p class="muted" style="margin-top:10px">Наёмников пока нет. Нанимайте их во вкладке «Найм».</p>'}`;
+    else mid = `<h2 class="pt" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Имеющиеся наёмники <span class="mono muted" style="font-size:14px">${mercs.length} / ${cap}</span>${healAllBtn(true, 'sm', 'margin-left:auto')}</h2><div class="sqgrid sqroster">${cells}</div>${mercs.length ? (rest.length ? (GRP.on ? '' : '<p class="muted" style="margin-top:8px;font-size:12px">Перетащите бойца в слот отряда справа. Чтобы убрать — перетащите обратно сюда.</p>') : '<p class="muted" style="margin-top:8px;font-size:12px">Все наёмники в отряде. Перетащите бойца сюда, чтобы убрать его.</p>') : '<p class="muted" style="margin-top:10px">Наёмников пока нет. Нанимайте их во вкладке «Найм».</p>'}`;
     const f = FI(selF), st = fstats(f, S.faction), hurt = f.hurt > now, inSq = S.squad.includes(f.id), isCmd = f.id === 'cmd', hc = HEAL_COST, need = xpReqOf(f, f.lvl);
     const xpw = f.lvl >= lvlMaxOf(f) ? 100 : Math.min(100, f.xp / need * 100);
     const fq = f.q != null && !f.hero && !isCmd ? f.q : null;
@@ -5543,7 +5782,7 @@ function viewSquad() {
       <p class="sqab" style="display:block"><b style="color:var(--ink)">${cl.ab}.</b> ${cl.abText}</p>
       <p class="muted sqab" style="display:block">Очков за уровень: <b style="color:var(--ink)">${MQ.lvlPts[o.q]}</b> · база ×<b style="color:var(--ink)">${String(MDEV.qMul[o.q]).replace(".", ",")}</b> · тренировки до ранга <b style="color:var(--ink)">${MDEV.rankMax[o.q]}</b> · потолок специализации <b style="color:var(--ink)">${MQ.spMax[o.q]}</b></p>
       <div class="sqprm">${prm}</div>${hirePvHtml(pv, 'на ' + hl + ' уровне, со стартовым оружием')}`;
-      return sqWrap(`<div class="cols csq"><div class="panel sqmid">${tabs}${mid}</div><div class="panel sqc">${right}</div><div class="panel sqsq"><h2 class="pt">Отряд <span class="mono muted" style="font-size:14px">· сила ${power}</span></h2>${squadCol}<p class="cap" style="margin-top:8px">${S.squad.length} / ${smax}${smax < SQUAD_MAX ? ` · ещё 2 слота на ${SQUAD_LVL} уровне` : ''}</p></div></div>`);
+      return sqWrap(`<div class="cols csq"><div class="panel sqmid">${tabs}${mid}</div><div class="panel sqc">${right}</div><div class="panel sqsq">${GM ? `<h2 class="pt">Боевой состав <span class="gtt">БМ <b>${fmt(grpTot)}</b></span></h2>` : `<h2 class="pt">Отряд <span class="mono muted" style="font-size:14px">· сила ${power}</span></h2>`}${squadCol}<p class="cap" style="margin-top:8px">${S.squad.length} / ${smax}${smax < SQUAD_MAX ? ` · ещё 2 слота на ${SQUAD_LVL} уровне` : ''}</p></div></div>`);
     }
     const isH = true, key = selH.slice(2);
     const h = isH ? HEROES[key] : null, k = isH ? h.cls : key, cl = CLASSES[k];
@@ -5559,7 +5798,7 @@ function viewSquad() {
       <p class="sqab" style="margin-top:8px;display:block"><b style="color:var(--ink)">${cl.ab}.</b> ${(isH && h.abText) || cl.abText}</p>${isH ? `<p class="muted sqab" style="display:block">${h.desc} ${h.extra || ''}${h.wt ? ` <b style="color:var(--ink)">Оружие: только ${WT_RU[h.wt]}.</b>` : ''}</p>` : ''}
       <div class="sqprm">${prm}</div>${hirePvHtml(pv, 'на ' + pvL + ' уровне, в стартовом снаряжении')}`;
   }
-  const sqP = `<div class="panel sqsq"><h2 class="pt">Отряд <span class="mono muted" style="font-size:14px">· сила ${power}</span></h2>${squadCol}<p class="cap" style="margin-top:8px">${S.squad.length} / ${smax}${smax < SQUAD_MAX ? ` · ещё 2 слота на ${SQUAD_LVL} уровне` : ''}</p></div>`;
+  const sqP = `<div class="panel sqsq">${GM ? `<h2 class="pt">Боевой состав <span class="gtt">БМ <b>${fmt(grpTot)}</b></span></h2>` : `<h2 class="pt">Отряд <span class="mono muted" style="font-size:14px">· сила ${power}</span></h2>`}${squadCol}<p class="cap" style="margin-top:8px">${S.squad.length} / ${smax}${smax < SQUAD_MAX ? ` · ещё 2 слота на ${SQUAD_LVL} уровне` : ''}</p></div>`;
   /* «Развитие»: персонаж, отряд, а справа — блок развития (просьба игрока 2026-11-16) */
   if (sqTab === 'dev') return sqWrap(`<div class="cols csq dev"><div class="panel sqc">${right}</div>${sqP}<div class="panel sqdev">${mid}</div></div>`);
   return sqWrap(`<div class="cols csq"><div class="panel sqmid">${tabs}${mid}</div><div class="panel sqc">${right}</div>${sqP}</div>`);
@@ -6791,7 +7030,7 @@ const slotSym = i => `<svg viewBox="0 0 48 48" aria-hidden="true">${SLOT_ICO[SLO
 const FW_COL = { c: '#c98a1e', up: '#2f8a3a', ch: '#7a3fb0', s: '#5f7d2c', p: '#4a6a8a', bx: '#2c6aa8', dr: '#a83a52', up2: '#2f8a3a', zero: '#3a3a3a', red: '#b0301e', nx: '#1f8ab0', jp: '#d2a23a' };
 const FW_ICO = { c: () => COIN, s: () => CRATE, p: () => GEAR, ch: () => CHIP_SVG, nx: () => RI.nx, up: () => '<svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z" fill="#d9ffcf"/></svg>', up2: () => '<svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z" fill="#d9ffcf"/></svg>',
   zero: () => '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#ff8a7a" stroke-width="3.5" stroke-linecap="round"/></svg>', bx: () => itemSvg('box_cons'), dr: () => itemSvg('box_drink'), red: () => itemSvg('sch_rb'), jp: () => '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 1-5 4.8 1.2 7L12 18l-6.2 3.3 1.2-7-5-4.8 7-1z" fill="#fff1a8" stroke="#7a4a08"/></svg>' };
-const CHIP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#b0301e" stroke="#5a1206" stroke-width="1.2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2.2"/><circle cx="12" cy="12" r="3.6" fill="#ffd27a"/></svg>';
+const CHIP_SVG = RSVG('chip');
 const chipsH = n => `<span class="chipv">${CHIP_SVG}<b>${fmt(n || 0)}</b></span>`;
 /* колесо удачи (как в Riot): 8 секторов, сверху — «+1»; 7 призов лежат на секторах и меняются после выигрыша */
 const fwFreeNow = () => (S.fwFree || 0) <= Date.now();   // раз в 3 часа — бесплатно
@@ -7245,6 +7484,7 @@ const RI = {
   // искра праздника (валюта новогодней Зоны): золотой огонёк с четырёхлучевой звёздочкой
   spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 3.6 2.5 5.4 6 6.5-3.5 1.1-5.1 2.9-6 6.5-.9-3.6-2.5-5.4-6-6.5 3.5-1.1 5.1-2.9 6-6.5z" fill="#ffd257" stroke="#ff9a1f" stroke-width="1" stroke-linejoin="round"/><path d="M18.5 15.5c.4 1.5 1 2.2 2.5 2.7-1.5.5-2.1 1.2-2.5 2.8-.4-1.6-1-2.3-2.5-2.8 1.5-.5 2.1-1.2 2.5-2.7z" fill="#fff1b8"/><circle cx="12" cy="9" r="1.6" fill="#fff8de"/></svg>'
 };
+for (const k of ['wood', 'coal', 'iron', 'chips', 'nx', 'flk']) RI[k] = RSVG(k);   // 2026-12-18: и ресурсы лагеря/Nexus/снежинки — нарисованные
 const ri = k => `<span class="ri">${RI[k]}</span>`;
 // «Состав Р» (2026-11-28): иконки из ChatGPT
 /* простые плоские значки для верхней панели — в стиле Nexus/монеты */
@@ -7701,9 +7941,9 @@ const FEST_GRP = ["snow","santa"];
 const btlK = () => (route === 'missions' ? 'grp' : bTab), bTabG = () => { if (bTab === 'sb') { bTab = 'pvp'; bSel.pvp = 'sb'; } return bTab; };   // была отдельная вкладка «Сильнейшие» — теперь карточка в «Битвах»
 const BTL_ART_V = 3;   /* Битвы 2.0: карточки Смена / Три высоты / Узел связи */
 const PVP_LIST = [
-  { id: 'duel', name: 'Дуэль', sub: 'Командир на командира', img: 'duel', text: 'Ваш командир против командира другого игрока вашего уровня — с его настоящим снаряжением и параметрами. Отряды не участвуют. Умения и расходники — в ваших руках.' },
+  { id: 'duel', name: 'Дуэль', sub: 'Отряд на отряд', img: 'duel', text: 'Ваш отряд против отряда другого игрока вашего уровня — с его настоящим снаряжением и параметрами. Отряд выходит группами по 2: Бастион, затем Вангард и Немезида. Умения и расходники — в ваших руках.' },
   { id: 'sb', name: 'Битва сильнейших', sub: 'Раз в 5 часов · 14–30 игроков', img: 'strongest', text: '' },
-  { id: 'sk', name: 'Стычка', sub: 'От 2 на 2 до 5 на 5', img: 'skirmish', text: 'Командиры игроков сходятся команда на команду. Без отряда — только командиры: вы и союзники против таких же игроков. С отрядом — ваш отряд против отряда другого игрока того же размера.' },
+  { id: 'sk', name: 'Стычка', sub: 'От 2 на 2 до 5 на 5', img: 'skirmish', text: 'Команда на команду: каждый игрок выходит своим отрядом, группами по 2, и идёт своей дорогой к своему противнику.' },
   { id: 'duo', name: 'Смена', sub: '2 на 2 · по одному на поле', img: 'duo', nw: 1, text: 'Двое на двое, но на поле — по одному командиру с каждой стороны. Пал боец — его сменяет напарник. Побеждает пара, чей командир останется последним.' },
   { id: 'cap', name: 'Три высоты', sub: '3 на 3 · захват точек', img: 'cap', nw: 1, text: 'На карте три высоты. Ведите своего командира кнопками «К высоте» или нажатием на землю, встаньте в круг и удержите его — высота станет вашей и начнёт приносить очки. Побеждает команда, первой набравшая 60 очков или перебившая соперников. Время вышло — побеждает тот, у кого больше очков; поровну — ничья.' }
 ];
@@ -7736,14 +7976,13 @@ function viewBattles(asFest) {
   const isSk = sel.id === 'sk', duel = sel.id === 'duel', nwN = sel.id === 'duo' ? 2 : sel.id === 'cap' ? 3 : 0, gd = COOP_IDS.includes(sel.id), noClan = sel.clan && !S.clan;
   const rw = bTab === 'pvp' ? pvpReward(L, isSk ? pvpN : nwN || 1, duel) : gd ? coopRewardOf(sel.id, L) : null, F = bTab === 'fest' && !gd ? FEST[sel.id] : null;
   const opts = isSk ? `<div class="seg" role="group" aria-label="Размер">${PVP_SIZES.map(k => `<button data-act="pvpN" data-id="${k}" aria-pressed="${pvpN === k}">${k} на ${k}</button>`).join('')}</div>
-    <div class="seg" role="group" aria-label="Отряд" style="margin-top:6px"><button data-act="pvpSq" data-id="0" aria-pressed="${!pvpSq}">Без отряда</button><button data-act="pvpSq" data-id="1" aria-pressed="${pvpSq}">С отрядом</button></div>
-    <p class="muted" style="font-size:12px;margin:6px 0 0">${pvpSq ? `В бой идут бойцы вашего отряда (${Math.min(S.squad.length, pvpN)} из ${pvpN}), недостающих добавят союзниками.` : `Вы и ${pvpN - 1} союзн${pvpN - 1 === 1 ? 'ик' : 'ика'} против ${pvpN} командиров.`}</p>` : '';
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Вы и ${pvpN - 1} союзн${pvpN - 1 === 1 ? 'ик' : 'ика'} против ${pvpN} игроков — каждый своим отрядом, группами по 2.</p>` : '';   /* 2026-12-18 владелец: кнопки «Без отряда / С отрядом» убраны — всегда отрядом */
   const reward = rw ? `${rwH({ c: rw.c, s: rw.s })} · опыт ${rw.xp}${gd ? '' : ` · рейтинг +${duel ? 12 : 6 + 2 * (nwN || pvpN)}`}` : F ? `${rwH({ flk: F.flk, c: Math.round(30 + 12 * L) })}${sel.id === 'snow' ? ' · новогодний подарок' : ''}` : '';
   const fwon = F ? festWins(S, sel.id) : 0, fdone = !!F && fwon >= FEST_DAY;   // лимит праздничных битв: FEST_DAY побед в день
   const can = !hurt && S.energy >= 1 && !festOff && !fdone && !noClan;
   const right = `<div class="panel"><h2 class="pt">${esc(sel.name)}</h2>
     ${LQ ? lobbyBox() : `<div class="stimg" style="cursor:default"><img src="assets/battles/${sel.img}.webp?v=${BTL_ART_V}" alt="" onerror="this.remove()"><span class="stlab">${esc(sel.sub)}</span>${rwCapped(sel.id) ? NOCAP : ''}</div>`}
-    <p class="muted" style="font-size:13px;line-height:1.5;margin:8px 0">${esc(sel.text)}</p>${opts}
+    ${opts ? '<div style="margin-top:8px">' + opts + '</div>' : ''}<p class="muted" style="font-size:13px;line-height:1.5;margin:8px 0">${esc(sel.text)}</p>
     <dl class="attr" style="margin:10px 0"><dt>Награда за победу</dt><dd>${reward}</dd><dt>Энергия</dt><dd>1</dd>${F ? `<dt>Побед сегодня</dt><dd>${fwon} / ${FEST_DAY}</dd>` : BTL_DAY[sel.id] ? `<dt>Побед с наградой сегодня</dt><dd>${Math.min(btlWins(sel.id), BTL_DAY[sel.id])} / ${BTL_DAY[sel.id]}</dd>` : ''}</dl>
     ${BTL_DAY[sel.id] && rwCapped(sel.id) ? '<p class="banner" style="margin-bottom:8px">Награды на сегодня закончились: бой доступен, но без награды и рейтинга. Лимит обновится завтра.</p>' : ''}
     ${hurt ? '<p class="banner" style="margin-bottom:8px">В отряде есть раненые — вылечите их.</p>' + healAllBtn(false, 'full', 'margin-bottom:8px') : ''}
@@ -8523,7 +8762,7 @@ function openBattle(info, sacc) {
   el.innerHTML = `${keep ? '<div id="stageslot"></div>' : `<div class="stage gwait" id="stage">${bloadHTML()}${b.f.map(unit).join('')}</div>`}
     <div class="bhead"><h1>${esc(info.title)}</h1>${info.spect ? '<div class="sbscore" id="sbInfo"></div>' : '<span class="lab mono" id="btick"></span>'}</div>
     <div class="bfx" id="bfx" role="list" aria-label="Эффекты на отряде"><div class="bfxr" id="bfxr"></div><button class="bfxm" id="bfxm" data-act="fxMore" hidden></button></div>
-    <div class="bt${nA > 4 ? ' six' : ''}">${b.f.filter(f => f.side === 'A' && (!info.spect || (info.live && !info.live.watch && f.own === info.live.me))).map(card).join('')}</div><div class="blog" id="blog"></div>
+    <div class="bt${nA > 4 ? ' six' : ''}${b.grp ? ' grp' : ''}">${(L => (b.grp && grpBt(b, L, card)) || L.map(card).join(''))(b.f.filter(f => f.side === 'A' && (!info.spect || (info.live && !info.live.watch && f.own === info.live.me))))}</div>${b.grp ? grpStrip(b) : ''}<div class="blog" id="blog"></div>
     ${info.live || info.room ? `<div class="bctabs" role="tablist"><button data-act="bcTab" data-id="log" class="on" role="tab">Журнал</button><button data-act="bcTab" data-id="chat" role="tab">Чат<b id="bcN" hidden></b></button></div><div class="blog bchat" id="bchat" hidden></div><div class="sbsay"><input id="sbSayIn" maxlength="140" placeholder="Написать в бой…" autocomplete="off"><button class="btn sm" data-act="sbSay" aria-label="Отправить">➤</button></div>` : ''}${info.spect && (!info.live || info.live.watch) ? `<div class="bbar sbbar" id="sbbar"><div class="bl"><span class="tag">${info.live ? 'прямой эфир' : 'запись боя'}</span></div><div class="bl"><button class="btn dim" data-act="sbExit">Выйти</button></div></div>` : ''}<div class="bbar" id="bbar"${info.spect && (!info.live || info.live.watch) ? ' hidden' : ''}><div class="bl"><button class="btn dim" data-act="auto" id="autoBtn">Авто: вкл</button><button class="btn dim" data-act="speed" id="speedBtn">Скорость ×${battle.speed}</button></div>
       <div class="items">${slots}</div><div class="ipop" id="ipop" hidden></div><div class="bl"><button class="btn dim" data-act="retreat" id="retBtn">Отступить</button></div></div><div id="bres"></div>`;
   el.hidden = false; el.classList.toggle('sbmode', !!info.spect);
@@ -8644,7 +8883,7 @@ function updateBattle() {
     const hh = battle.hpHold[f.id], held = hh && hh.until > performance.now(), vAlive = f.alive || (battle.deadHold[f.id] || 0) > performance.now(), vHp = held ? Math.min(f.maxHp, f.hp + hh.add) : f.hp;
     const u = $('#u-' + f.id); if (u) { u.classList.toggle('dead', !vAlive); u.classList.toggle('dorm', !!f.dorm || (!!f.rat && !vAlive)); u.classList.toggle('stim', f.stimUntil > b.tick); u.classList.toggle('ammo', f.ammoUntil > b.tick); $('.hpf', u).style.width = (vHp / f.maxHp * 100) + '%'; }
     const c = $('#fc-' + f.id); if (!c) continue;
-    c.classList.toggle('dead', !f.alive);
+    c.classList.toggle('dead', !f.alive && !f.dorm); c.classList.toggle('rsv', !!f.dorm);   // БС 4.0: резерв группы — не павший
     $('.hpf', c).style.width = (f.hp / f.maxHp * 100) + '%';
     $('.shf', c).style.width = Math.min(100, f.shield / f.maxHp * 100) + '%';
     /* полоса заряда умения убрана (2026-11-14): заряд показывает кнопка умения */
@@ -8652,8 +8891,9 @@ function updateBattle() {
     const ab = $('.ab', c), pending = battle.cmds.some(x => x.t === b.tick && x.id === f.id), spent = !Core.abLeft(f), ready = f.alive && f.charge >= f.cd && !spent, q = f.queued || pending;
     ab.disabled = !ready || q || b.over;
     ab.classList.toggle('ready', ready && !q); ab.classList.toggle('queued', q && f.alive);
-    ab.textContent = !f.alive ? '—' : spent ? 'Умение исчерпано' : q ? 'Готовится…' : (ready ? CLASSES[f.cls].ab : `Заряд ${Math.min(f.charge, f.cd)}/${f.cd}`) + ' · ' + (Core.AB_LIM - (f.abN | 0)) + '/' + Core.AB_LIM;
+    ab.textContent = f.dorm ? 'В резерве' : !f.alive ? '—' : spent ? 'Умение исчерпано' : q ? 'Готовится…' : (ready ? CLASSES[f.cls].ab : `Заряд ${Math.min(f.charge, f.cd)}/${f.cd}`) + ' · ' + (Core.AB_LIM - (f.abN | 0)) + '/' + Core.AB_LIM;
   }
+  grpHud();
   const leftOf = k => b.cons[k] - b.used[k] - battle.cmds.filter(x => x.use === k && x.t === b.tick).length;
   // перезарядка: тёмный сектор убывает по часовой, в центре — секунды до готовности
   const cdPaint = (el, k) => { const cd = consCdLeft(b, k), cc = (b.cdu || {})[consCdKey(k)], tot = (cc ? cc.until - cc.from : ITEMS[k].cd) || 1, on = cd > 0; el.classList.toggle('cd', on); el.style.setProperty('--cd', on ? (cd / tot * 360).toFixed(1) + 'deg' : '0deg'); $('.cdt', el).textContent = on ? Math.ceil(cd * 0.2) : ''; return on; };
@@ -8838,6 +9078,7 @@ const Live = {
     const V = { f: F, ev: flip ? [] : cb.ev, _n: 0, map: cb.map, nests: cb.nests, fest: cb.fest, live: true,
       get tick() { return cb.tick; }, get over() { return cb.over; }, get winner() { return flip && cb.winner ? (cb.winner === 'A' ? 'E' : 'A') : cb.winner; }, get timeout() { return cb.timeout; },
       get cons() { return cb.consO[me]; }, get used() { return cb.usedO[me]; }, get cdu() { return cb.cduO[me]; }, get auto() { return cb.autoO[me] !== false; }, set auto(v) {},
+      get grp() { const G = cb.grp; if (!G || !flip) return G; const Q = {}; for (const k in G.Q) { const q = G.Q[k]; Q[k] = Object.assign({}, q, { side: q.side === 'A' ? 'E' : 'A', g: q.g.map(L => L.map(fl)) }); } return Object.assign({}, G, { Q }); },   /* БС 4.0: группы в живом бою (для стороны E — зеркальные номера) */
       get gdmg() { return cb.gdmg; }, get hold() { return cb.hold; }, get aggro() { return fl(cb.aggro); }, get strm() { return cb.strm; },   /* поток врагов «Охраны Деда Мороза» */
       get orders() { return cb.orders; }, get cap() { const c = cb.cap, sw = s => (s ? (s === 'A' ? 'E' : 'A') : null); if (!c || !flip) return c; return { pts: c.pts.map(p => Object.assign({}, p, { own: sw(p.own), by: sw(p.by) })), sc: { A: c.sc.E, E: c.sc.A }, goal: c.goal }; } };   /* Битвы 2.0: «Захват точки» — для стороны E зеркально */
     V.pull = () => { if (!flip) return; for (; V._n < cb.ev.length; V._n++) { const e = cb.ev[V._n]; V.ev.push(Object.assign({}, e, 's' in e ? { s: fl(e.s) } : {}, 'd' in e ? { d: fl(e.d) } : {})); } };
@@ -9121,6 +9362,8 @@ const H = {
   resetGo: async () => { const r = await doAct('resetParams'); if (r) { modal = null; renderModal(); toast('Пересборка: свободных очков ' + r.pts + '.'); } },
   selF: d => { selF = d.id; render(); },
   sqSel: d => { selF = d.id; render(); },
+  grpMv: d => { grpMove = grpMove === +d.id ? null : +d.id; render(); },   // БС 4.0: перенос нажатием
+  grpTo: d => { const to = +d.id; if (grpMove != null) return grpSave(grpPlace(grpMove, to)); return grpSave(grpPlace(-1, to, selF)); },
   sqTab: d => { sqTab = d.id; devSlot = null; devSwap = false; render(); },
   exSlot: d => { exSel = { id: d.id, i: +d.i }; modal = { type: 'expick' }; renderModal(); },
   exHelp: () => { exSel = null; modal = { type: 'expick' }; renderModal(); },

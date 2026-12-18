@@ -49,8 +49,11 @@ function matOf(color) {
 export const ENV_IDS = ['Barrel_01', 'barrel_03', 'old_military_crate', 'wooden_crate_02', 'old_tyre', 'concrete_road_barrier_02', 'covered_car', 'dead_tree_trunk_02', 'namaqualand_boulder_05', 'namaqualand_boulder_02', 'namaqualand_cliff_01',
   'Barrel_02', 'street_lamp_01', 'portable_generator', 'propane_tank', 'utility_box_01', 'metal_jerrycan', 'large_iron_gate', 'quiver_tree_01', 'namaqualand_cliff_02', 'security_light',
   'fence_panel', 'fence_post', 'wood_barrel', 'moss_rock_a', 'moss_rock_b',
-  'veg_bush', 'veg_reeds'];   // деревья Meshy (veg_pine/birch/deadtree + _lo) отключены 2026-12-02: после упрощения кроны «в треугольниках»   // _lo — дальние/телефон   // растительность: Meshy по картинкам ChatGPT (2026-12-02)
+  'veg_bush', 'veg_reeds', 'veg_maple', 'veg_maple_lo', 'veg_shrub2', 'veg_shrub2_lo', 'veg_oak', 'veg_oak_lo', 'veg_fir', 'veg_fir_lo', 'veg_dry', 'veg_dry_lo'];   // 2026-12-18: осенний клён и куст (Meshy, сразу лёгкие: 4,3k/1,5k и 2,5k треугольников — без упрощения, не «треугольники»)   // деревья Meshy (veg_pine/birch/deadtree + _lo) отключены 2026-12-02: после упрощения кроны «в треугольниках»   // _lo — дальние/телефон   // растительность: Meshy по картинкам ChatGPT (2026-12-02)
 /* регионы mapgen: 1 пригород/деревни, 2 промзона/порт, 3 пустыня, 4 лес/джунгли, 6 горы/дамба, 7 снег, 8 мегаполис, 9 «Омега», 10 укреплённая база, 12 столица */
+/* 2026-12-18: ручная карта выбирает дерево и куст — look.tree ('maple'|'oak'|'fir'|'dry') и look.shrub ('shrub2'|'shrubg'); look.maple — прежний ключ (клён) */
+const vegTree = (look, E) => { const k = look.tree ? 'veg_' + look.tree : look.maple ? 'veg_maple' : null; return k && E && E[k] ? k : null; };
+const vegShrub = (look, E) => { const k = 'veg_' + (look.shrub || 'shrub2'); return E && E[k] ? k : null; };
 const ENV_FENCE = { 2: 1, 9: 1, 10: 1, 12: 1 }, ENV_FENCE_LM = { checkpoint: 1, fort: 1, citadel: 1, fortress: 1, bunker: 1, tankfarm: 1, reactor: 1, radar: 1, hangar: 1, crane: 1 };
 const ENV_LAMPS = { 1: 1, 2: 1, 8: 1, 9: 1, 12: 1 };
 const ENV_CLUTTER = {   // мелочи у стен зданий по месту действия
@@ -208,18 +211,21 @@ function envCliff(E, o, y, R, snow) {
    Одна сетка на вид модели в роще (слитые копии) — чтобы роща могла становиться полупрозрачной. null — моделей нет */
 const _vm = new THREE.Matrix4();
 function envForest(E, o, y, R, look, mob) {
-  if (!E.veg_pine) return null;
+  const MAP = vegTree(look, E);   // ручные карты: рощи из своего дерева (клён, дуб, ель, сухое)
+  if (!E.veg_pine && !MAP) return null;
   const r = o.r || 3, n = Math.max(3, Math.round(r * (mob ? 0.9 : 1.2))), acc = new Map();
   const put = (k, x, z, h, ry) => { if (mob && E[k + '_lo']) k += '_lo'; const M = E[k]; if (!M) return; const s = h / Math.max(0.2, M.size.y);
     _vm.compose(_ev.set(x, -0.05, z), _eq.setFromAxisAngle(_eY, ry), _es.set(s * (0.9 + R() * 0.2), s, s * (0.9 + R() * 0.2)));
     M.parts.forEach((p, i) => { const g = p.g.clone(); g.applyMatrix4(_vm.clone().multiply(p.mw)); const key = k + ':' + i; (acc.get(key) || acc.set(key, { m: p.m, g: [] }).get(key)).g.push(g); }); };
   for (let i = 0; i < n; i++) {
     const a = R() * 6.28, dd = Math.sqrt(R()) * r * 0.7, x = Math.cos(a) * dd, z = Math.sin(a) * dd, u = R();
-    if (look.decid && u < look.decid && E.veg_birch) put('veg_birch', x, z, 7 + R() * 3, R() * 6.28);
+    if (MAP) put(MAP, x, z, (look.treeH || 7.5) + R() * 4, R() * 6.28);
+    else if (look.decid && u < look.decid && E.veg_birch) put('veg_birch', x, z, 7 + R() * 3, R() * 6.28);
     else if (u > 0.93 && E.veg_deadtree) put('veg_deadtree', x, z, 6 + R() * 2, R() * 6.28);
     else put('veg_pine', x, z, 8.5 + R() * 5, R() * 6.28);
   }
-  if (E.veg_bush) for (let i = 0; i < (mob ? 2 : 4); i++) { const a = R() * 6.28, dd = r * (0.3 + R() * 0.45); put('veg_bush', Math.cos(a) * dd, Math.sin(a) * dd, 1.3 + R() * 0.7, R() * 6.28); }   // подлесок — закрывает обзор
+  const BK = MAP && vegShrub(look, E) ? vegShrub(look, E) : 'veg_bush';
+  if (E[BK] && !(look.weather === 'snow' && !look.shrub)) for (let i = 0; i < (mob ? 2 : 4); i++) { const a = R() * 6.28, dd = r * (0.3 + R() * 0.45); put(BK, Math.cos(a) * dd, Math.sin(a) * dd, 1.3 + R() * 0.7, R() * 6.28); }   // подлесок — закрывает обзор
   const out = [];
   for (const [key, { m, g }] of acc) { const mm = new THREE.Mesh(mergeGeometries(g), m); mm.name = 'forest:' + key; g.forEach(x => x.dispose()); mm.position.set(o.x, y, o.z); mm.castShadow = mm.receiveShadow = true; mm.updateMatrixWorld(true); out.push(mm); }
   return out;
@@ -4222,7 +4228,7 @@ export function buildWorld(scene, M, opt) {
     if (o.t === 'mount') continue;   // гора — это рельеф земли
     if (o.t === 'gate') { gateRef = buildGate(scene, o, y, ang, VC); continue; }
     if (o.t === 'millhill') { hillRef = buildMillHill(scene, o, y, VC, rng((o.v || 1) * 71 + 5), look, M, flowT, mob); tall.push({ m: hillRef.m, box: new THREE.Box3().setFromObject(hillRef.m) }); continue; }   // ворота, которые ломают выстрелами (правила: боец fx 'gate')
-    if (ENV && o.t === 'forest' && look.weather !== 'snow') { const ms = envForest(ENV, o, y, rng((o.v || 1) * 31 + 7), look, mob); if (ms) { for (const m of ms) { scene.add(m); tall.push({ m, box: new THREE.Box3().setFromObject(m) }); } continue; } }
+    if (ENV && o.t === 'forest' && (look.weather !== 'snow' || vegTree(look, ENV))) { const ms = envForest(ENV, o, y, rng((o.v || 1) * 31 + 7), look, mob); if (ms) { for (const m of ms) { scene.add(m); tall.push({ m, box: new THREE.Box3().setFromObject(m) }); } continue; } }
     const { P, height } = buildObstacle(o, rng((o.v || 1) * 31 + 7), look);
     if (o.t === 'damwall' && o.spill) buildSpill(scene, o, y, ang, flowT, fireUps, mob);
     if (!o.h || o.t === 'fence' || o.t === 'palisade') { for (const gg of P.g) { gg.applyMatrix4(new THREE.Matrix4().makeRotationY(ang).setPosition(o.x, y, o.z)); low.g.push(gg); } continue; }
@@ -4273,6 +4279,11 @@ export function buildWorld(scene, M, opt) {
       else bush(bushes, RG, x, H(x, z) - 0.1, z, 0.7 + RG() * 0.6); k++;
     }
     const bm = bushes.mesh(VC); if (bm) { bm.castShadow = !mob; scene.add(bm); }
+    /* 2026-12-18: ручная карта с M.scrub — осенние кусты по всему полю (одним InstancedMesh; не у дорог и не вплотную к укрытиям; ниже пояса — обзор не закрывают) */
+    const SB0 = vegShrub(look, ENV); if (M.scrub && EB && SB0 && !opt.vlow && (!SNW || look.shrub)) { const RS = rng((M.seed | 0) + 1717), nS = Math.round(M.scrub * (opt.lite ? 0.5 : 1));
+      for (let t = 0, k = 0; t < nS * 8 && k < nS; t++) { const x = B.x0 + RS() * (B.x1 - B.x0), z = B.z0 + RS() * (B.z1 - B.z0), dr = dRoad(x, z); if (dr < 3.2) continue;
+        const Z = zoneAt(x, z, dr); if (Z[0] > 0.3 || Z[4] < 1.6) continue; if (M.river && H.riverD(x, z) < M.river.w / 2 + 1) continue;
+        const SK = (mob || opt.lite) && ENV[SB0 + '_lo'] ? SB0 + '_lo' : SB0; EB.decor = mob; EB.add(SK, new THREE.Matrix4().makeTranslation(x, H(x, z) - 0.05, z), 0, 0, 0, RS() * 6.28, (() => { const w = (1.6 + RS() * 1.0) / ENV[SK].size.x; return { x: w, y: w * 2.2, z: w * 1.3 }; })()); EB.decor = false; k++; } }   /* модель плоская — вытягиваем вверх, ~1,2 м высоты */
     upGrassRef = null;
     const nG = opt.vlow || SNW || look.noGrass ? 0 : opt.lite ? (mob ? 1800 : 3000) : mob ? 4500 : opt.med ? 8000 : 14000;
     upGrass = buildGrass(scene, nG, () => {
@@ -4799,6 +4810,7 @@ export function buildWorld(scene, M, opt) {
   }
   // за краем: лес и скалы (одна сетка)
   const EB2 = ENV && ENV.veg_pine && ENV.veg_birch && ENV.veg_deadtree && look.weather !== 'snow' ? new EnvBatch(ENV) : null;
+  const EBM = vegTree(look, ENV) && (look.weather !== 'snow' || look.tree) ? new EnvBatch(ENV) : null, EBT = vegTree(look, ENV);
   const edge = new Parts(), pineP ={ 3: 0, 11: 0, 5: 0.12, 8: 0.25, 12: 0.2, 2: 0.35, 9: 0.35, 10: 0.4 }[M.region] ?? 0.6;   // в пустыне и среди вулканов — только скалы
   for (let i = 0; i < (mob ? 50 : 110); i++) {
     const side = (R() * 4) | 0, t = R(), x = side < 2 ? B.x0 + t * (B.x1 - B.x0) : side === 2 ? B.x0 - 3 - R() * 16 : B.x1 + 3 + R() * 16, z = side === 0 ? B.z0 - 3 - R() * 16 : side === 1 ? B.z1 + 3 + R() * 12 : B.z0 + t * (B.z1 - B.z0);
@@ -4812,6 +4824,10 @@ export function buildWorld(scene, M, opt) {
     if (look.city) {   // город: за краем — не валуны, а мелкий бетонный бой и обломки плит
       edge.use('concrete'); edge.rock(R, 1.4 + R() * 1.6, 0.5 + R() * 0.8, 1.2 + R() * 1.4, x, y + 0.2, z, R() < 0.5 ? '#7a766e' : '#8a847a');
       if (R() < 0.35) edge.add(new THREE.BoxGeometry(2 + R() * 2, 0.22, 1.5 + R() * 1.5), '#7a7670', x + 1, y + 0.4, z, R() * 3, (R() - 0.5) * 0.5, (R() - 0.5) * 0.5); continue; }
+    if (EBM) {   // 2026-12-18 осенние карты: за краем — клёны (одной пачкой, без теней) и валуны
+      if (R() < 0.7) { if (!wetE) { const k = ENV[EBT + '_lo'] ? EBT + '_lo' : EBT; EBM.add(k, new THREE.Matrix4().makeTranslation(x, y - 0.1, z), 0, 0, 0, R() * 6.28, ((look.treeH || 7.5) + 0.5 + R() * 5) / ENV[k].size.y); } }
+      else edge.rock(R, 3 + R() * 3, 2 + R() * 3, 3 + R() * 2, x, y + 1, z, C(look.ground[1]).lerp(C('#6d6a62'), 0.5).getStyle()); continue;
+    }
     if (EB2) {   // модели деревьев (Meshy): берёзы, сосны, сухие — в пустыне и на пустошах только сухие среди скал
       const u = R(), at = (k, h) => (k = ENV[k + '_lo'] ? k + '_lo' : k, EB2.add(k, new THREE.Matrix4().makeTranslation(x, y - 0.1, z), 0, 0, 0, R() * 6.28, h / ENV[k].size.y));
       if (look.decid && u < look.decid * 0.6) { if (!wetE) at('veg_birch', 7 + R() * 4); continue; }
@@ -4824,7 +4840,8 @@ export function buildWorld(scene, M, opt) {
     else edge.rock(R, 3 + R() * 3, 2 + R() * 3, 3 + R() * 2, x, y + 1, z, C(look.ground[1]).lerp(C('#6d6a62'), 0.5).getStyle());
   }
   const em = edge.mesh(VC); if (em) { em.castShadow = false; scene.add(em); }
-  if (EB2) { EB2.decor = false; for (const k of Object.keys(EB2.L)) EB2.noShadow.add(k); EB2.flush(scene); }   // деревья за краем — без теней (дешевле)
+  if (EB2) { EB2.decor = false; for (const k of Object.keys(EB2.L)) EB2.noShadow.add(k); EB2.flush(scene); }
+  if (EBM) { for (const k of Object.keys(EBM.L)) EBM.noShadow.add(k); EBM.flush(scene); }   // деревья за краем — без теней (дешевле)
   return { H, tall, FADE, VC, update, gate: gateRef, lights: LCTX.list };
 }
 

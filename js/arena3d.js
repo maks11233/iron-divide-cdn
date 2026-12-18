@@ -572,12 +572,15 @@ function layout() {
 /* что держать в кадре: живой отряд (+ немного вперёд на марше) и поднятых по тревоге врагов рядом с ним */
 function camFocus() {
   const b = R.ctx.battle(); if (!b || !b.mo) return { x: 10, z: 0, w: VIEW_W };
-  const P = []; for (const f of b.b.f) if (f.side === 'A' && (f.alive || !b.b.f.some(o => o.side === 'A' && o.alive)) && b.mo[f.id]) P.push(b.mo[f.id]);
-  const ax = P.reduce((s, m) => s + m.wx, 0) / (P.length || 1);
+  /* 2026-12-18: стычка — отряды на разных полосах; камера держит свой отряд и его противника, а не всю сторону (иначе отъезжала за край прорисовки) */
+  const LN = b.b.pvl && b.b.f.some(f => f.side === 'A' && (b.live && !b.live.watch ? f.own === b.live.me : f.pk === 'Ame'));
+  const MY = f => !LN || (b.live && !b.live.watch ? f.own === b.live.me : f.pk === 'Ame');
+  const P = []; for (const f of b.b.f) if (f.side === 'A' && MY(f) && (f.alive || !b.b.f.some(o => o.side === 'A' && MY(o) && o.alive)) && b.mo[f.id]) P.push(b.mo[f.id]);
+  const ax = P.reduce((s, m) => s + m.wx, 0) / (P.length || 1), az = P.reduce((s, m) => s + m.wz, 0) / (P.length || 1);
   let x0 = Math.min(...P.map(m => m.wx)), x1 = Math.max(...P.map(m => m.wx)), z0 = Math.min(...P.map(m => m.wz)), z1 = Math.max(...P.map(m => m.wz)), eng = false;
-  for (const f of b.b.f) { const m = b.mo[f.id]; if (f.alive && f.side === 'E' && f.active && m && Math.abs(m.wx - ax) < 60) { x0 = Math.min(x0, m.wx); x1 = Math.max(x1, m.wx); z0 = Math.min(z0, m.wz); z1 = Math.max(z1, m.wz); eng = true; } }
+  for (const f of b.b.f) { const m = b.mo[f.id]; if (f.alive && f.side === 'E' && f.active && m && Math.abs(m.wx - ax) < 60 && (!LN || Math.abs(m.wz - az) < 30)) { x0 = Math.min(x0, m.wx); x1 = Math.max(x1, m.wx); z0 = Math.min(z0, m.wz); z1 = Math.max(z1, m.wz); eng = true; } }
   if (!eng) {   // на марше — видно, куда идём (по направлению движения)
-    let vx = 0, vz = 0; for (const f of b.b.f) if (f.alive && f.side === 'A') { vx += f.vx || 0; vz += f.vz || 0; }
+    let vx = 0, vz = 0; for (const f of b.b.f) if (f.alive && f.side === 'A' && MY(f)) { vx += f.vx || 0; vz += f.vz || 0; }
     const l = Math.hypot(vx, vz); if (l > 0.01) { const tx = ax + vx / l * 12, tz = P.reduce((s, m) => s + m.wz, 0) / (P.length || 1) + vz / l * 12; x0 = Math.min(x0, tx); x1 = Math.max(x1, tx); z0 = Math.min(z0, tz); z1 = Math.max(z1, tz); }
   }
   return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: Math.max(VIEW_W, (x1 - x0) * 1.3 + 8, (z1 - z0) * 2 + 8) };
@@ -890,6 +893,15 @@ function updateUnits(now, dt) {
     if (over && f.side === 'A' && U.fa) y += Math.abs(Math.sin(now / 190 + (m.ph || 0))) * 11 * S;
     const spd = Math.hypot(m.vx || 0, m.vy || 0);
     if (m.moving && U.fa && spd > 40) { const fs2 = Math.floor((m.step || 0) / 2); if (fs2 !== U.fs) { U.fs = fs2; fxP('t', _v.set(x, 0.05 + gh, z), -(m.vx || 0) * 0.12, -4, 0, 0.45, 9, 22, 0.32, 0, false, 0, 2.2); } }
+    /* 2026-12-18 БС 4.0: выход следующей группы — не появление из воздуха: дымовая завеса, бойцы выбегают из-за неё (6 м от тыла) на позицию */
+    if (f.dorm) U.wasD = 1;
+    else if (U.wasD) { U.wasD = 0; U.enT = now; let ex = 0, ez = 0, best = 1e9;
+      for (const o of b.b.f) { if (o.side === f.side || !o.alive || o.dorm) continue; const mo = b.mo[o.id]; if (!mo) continue; const d = Math.hypot(mo.wx - x, mo.wz - z); if (d < best) { best = d; ex = mo.wx; ez = mo.wz; } }
+      let dx = x - ex, dz = z - ez, l = Math.hypot(dx, dz); if (best > 1e8 || l < 0.01) { dx = 0; dz = 1; l = 1; } U.enD = [dx / l, dz / l];
+      for (let k = 0; k < 14; k++) { const r = Math.random() * 1.6, a = Math.random() * 6.283; fxP('t', _v.set(x + U.enD[0] * 2.5 + Math.cos(a) * r, 0.15 + gh, z + U.enD[1] * 2.5 + Math.sin(a) * r), (Math.random() - 0.5) * 30, 6 + Math.random() * 10, (Math.random() - 0.5) * 30, 2.2 + Math.random(), 30, 110, 0.55, 0, false, 0, 1.2); } }
+    if (U.enT) { const k = clamp((now - U.enT) / 1300, 0, 1); if (k >= 1) U.enT = 0; else { const e = 1 - k, ee = e * e * (3 - 2 * e), off = 6 * ee; x += U.enD[0] * off; z += U.enD[1] * off; U.enRun = 1;
+        if (Math.floor(now / 140) !== U.enFs) { U.enFs = Math.floor(now / 140); fxP('t', _v.set(x, 0.05 + gh, z), 0, -4, 0, 0.5, 9, 24, 0.35, 0, false, 0, 2.2); } } }
+    if (!U.enT) U.enRun = 0;
     U.root.position.set(x, y + gh, z);
     liftRing(U, x, z, gh);
     U.root.visible = p > 0 || age > -0.5;
@@ -911,13 +923,14 @@ function updateUnits(now, dt) {
       // куда смотреть
       let ty = U.yaw;
       if (U.aim && now < U.aimUntil) ty = Math.atan2(U.aim.x - x, U.aim.z - z);
+      else if (U.enRun && U.enD) ty = Math.atan2(-U.enD[0], -U.enD[1]);   // выбегает к позиции — лицом вперёд
       else if (m.d >= 0) { const a = m.d * PI4; ty = Math.atan2(Math.cos(a), Math.sin(a)); }
       let df = ty - U.yaw; df = Math.atan2(Math.sin(df), Math.cos(df)); U.yaw += df * Math.min(1, dt * 10); U.model.rotation.y = U.yaw;
       // реакция на попадание — не клип (у моделей Meshy он крутит корпус), а вздрагивание поверх текущей позы (см. ниже)
-      const want = !U.fa ? 'death' : now < U.shootEnd ? 'shoot' : m.moving ? 'walk' : U.M.ai || !U.acts.hit ? 'idle' : now < U.hitUntil ? 'hit' : 'idle';
+      const want = !U.fa ? 'death' : now < U.shootEnd ? 'shoot' : m.moving || U.enRun ? 'walk' : U.M.ai || !U.acts.hit ? 'idle' : now < U.hitUntil ? 'hit' : 'idle';
       if (want !== U.anim) play(U, want);
       if (U.anim === 'walk') {   // темп шагов = реальная скорость / родная скорость анимации (в метрах с учётом масштаба модели)
-        const nat = (U.M.walkNat || 0) * s, real = spd / 25;   // m.vx/vy — «пиксели» = м/с × 25
+        const nat = (U.M.walkNat || 0) * s, real = (U.enRun ? 115 : spd) / 25;   // m.vx/vy — «пиксели» = м/с × 25
         U.acts.walk.timeScale = U.acts.walk.getClip().rzSpeed * (nat > 0.05 ? clamp(real / nat, 0.3, U.M.clips.attack ? 9 : 3) :   /* снеговик: медленная «тяжёлая» ходьба (цикл 5,5 с) — ноги ускоряются сильнее, иначе скользит */ clamp(spd / 55, 0.6, 1.6));
       }
       for (const [b, q] of U.rest) b.quaternion.copy(q);

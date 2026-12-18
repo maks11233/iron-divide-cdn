@@ -1100,7 +1100,7 @@ function zoneAfterBattle(s, a, b, now) {
     let n = b.used[k]; if (n) { run.used[k] = (run.used[k] || 0) + n; run.res[k] = Math.max(0, (run.res[k] || 0) - n); }
     if (n > 0) batTake(s, k, n);
   }
-  b.f.forEach((x, i) => { if (x.side === 'A') run.hp[a.allies[i].fid] = x.alive ? Math.max(0.01, Math.round(x.hp / x.maxHp * 1000) / 1000) : 0; });
+  b.f.forEach((x, i) => { if (x.side === 'A') run.hp[a.allies[i].fid] = x.alive || x.gres ? Math.max(0.01, Math.round(x.hp / x.maxHp * 1000) / 1000) : 0; });
   const fell = zRevive(run, now);   // 2026-12-10: павшие не выбывают до конца похода — встают после боя
   run.fights++; const rw = { c: 0, s: 0, p: 0, xp: 0, zone: { map: run.map, fight: F.name, won, loot: [] } };
   const alive = run.squad.some(id => run.hp[id] > 0);

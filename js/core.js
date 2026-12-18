@@ -705,9 +705,9 @@ const nyNeed = gk => (NY_GEAR[gk] && NY_GEAR[gk].need) || NY_SCALE.need;
 // комплект «Полярник»: слот → [префикс ключа, название, картинка]. Бронежилет — прежний ключ nya<ур.> (у кого уже есть — остаётся)
 const NY_SET = { head: ['nyah', 'Шлем «Полярник»', 'a02_head'], body: ['nya', 'Бронежилет «Полярник»', 'a02_body'], legs: ['nyal', 'Брюки «Полярник»', 'a02_legs'], feet: ['nyaf', 'Ботинки «Полярник»', 'a02_feet'], vest: ['nyav', 'Разгрузка «Полярник»', 'v09'] };
 const NY_ARSENAL = { pt: ['nywp', 'Пистолет «Фантом»', 'pistol', { crit: 5 }], rf: ['nyw', 'Штурмовая «Зарница»', 'rifle', { crit: 3, acc: 2 }], mg: ['nywm', 'Пулемёт «Цербер»', 'lmg', { pierce: 5 }], sn: ['nyws', 'Снайперская «Сапсан»', 'sniper', { crit: 6 }], rp: ['nywr', 'Гранатомёт «Вулкан»', 'rpg', { pierce: 6 }] };
-const NY_GEAR_LV = [5, 15, 25, 35, 45, 55];
+const NY_GEAR_LV = [5, 15, 25, 35, 45, 55, 60];   // ЗБТ 2026-12-18: + версия 60 (на 56–60 давало 55 — «под ваш уровень» не выполнялось)
 (function () {
-  const RM = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+  const RM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
   const make = (key, name, slot, wt, art, bonus) => NY_GEAR_LV.forEach((L, i) => {
     let b = null; for (const d of Object.values(ITEMS)) if (d.slot === slot && !d.merc && !d.noShop && d.lvl <= L && (!wt || d.wt === wt) && (!b || d.lvl > b.lvl)) b = d;
     if (!b) for (const d of Object.values(ITEMS)) if (d.slot === slot && !d.merc && !d.noShop && (!wt || d.wt === wt) && (!b || d.lvl < b.lvl)) b = d;   // такого типа на этом уровне ещё нет — самый ранний
@@ -1605,8 +1605,11 @@ function moveAll(b) {
     }
     else {   // вперёд по дороге, держа строй: не отрываться от отряда больше чем на 6 м
       f.si = Math.max(f.si || 0, pathIdx(M, f.x, f.z, f.si));
-      if (f.side === 'A' && !f.sym) { const sq = b.f.filter(o => o.alive && o.side === 'A'), avg = sq.reduce((s, o) => s + (o.si || 0), 0) / sq.length; if (f.si > avg + 6) continue;
-        if (tanks && tanks.length) { const lead = Math.max(...tanks.map(o => o.si || 0)); if (f.si > lead - TANK_BACK) continue; } }   // по дороге — за танком
+      /* ЗБТ 2026-12-18 (жалоба: «щит бежит вперёд, отряд стоит»): отметка на дороге (si) у бойца, идущего к врагу, не обновлялась —
+         отряд считал танк позади себя и ждал. Теперь отметка по текущему месту бойца */
+      const siNow = o => (o.si = Math.max(o.si || 0, pathIdx(M, o.x, o.z, o.si || 0)));
+      if (f.side === 'A' && !f.sym) { const sq = b.f.filter(o => o.alive && o.side === 'A'), avg = sq.reduce((s, o) => s + siNow(o), 0) / sq.length; if (f.si > avg + 6) continue;
+        if (tanks && tanks.length) { const lead = Math.max(...tanks.map(siNow)); if (f.si > lead - TANK_BACK) continue; } }   // по дороге — за танком
       const p = M.path[Math.min(M.path.length - 1, f.si + 10)]; gx = p.x; gz = p.z;
       if (f.side === 'A' && !f.sym && f.si >= M.path.length - 12) {   // тропа пройдена, а враги остались: зачистка — к ближайшему
         let nd = 1e9; for (const o of foes) { const d = dist2(o, f); if (d < nd) { nd = d; gx = o.x; gz = o.z; } }
@@ -2660,7 +2663,14 @@ function dropFor(s, d) {
   const L = s.fighters && s.fighters[0] ? s.fighters[0].lvl : 1, near = pool.filter(k => ITEMS[k].lvl <= L + 2 && ITEMS[k].lvl >= L - 10);   // по уровню командира, если есть что
   // нет вещей под уровень (редкость выше, чем бывает на этом уровне) — ближайшие по уровню снизу/сверху, а не любые: иначе игроку 21 ур. падало золото 60 ур. (исправлено 2026-11-24)
   let P = near; if (!P.length) { const lo = pool.filter(k => ITEMS[k].lvl <= L + 2); if (!lo.length && d.tier > 1) return dropFor(s, Object.assign({}, d, { tier: d.tier - 1 }));   /* такой редкости на этом уровне нет — редкостью ниже */ P = lo.length ? lo : pool; }
-  if (!P.length) return null; return P[Math.floor(rnd(s) * P.length)];
+  if (!P.length) return null;
+  /* ЗБТ 2026-12-18 (владелец: «много одинаковых наград»): выбор с весами, ценнее не становится — тот же список, та же редкость.
+     Реже то, что уже есть (в рюкзаке, на бойцах, выпадало недавно); оружие тех типов, что носят бойцы отряда, — чаще */
+  const own = {}; for (const it of s.inv || []) own[it.key] = (own[it.key] || 0) + (it.n || 1);
+  const wts = new Set(); for (const f of s.fighters || []) { const w = f.eq && f.eq.weapon; if (w && ITEMS[w.key]) { own[w.key] = (own[w.key] || 0) + 1; wts.add(ITEMS[w.key].wt); } for (const sl in f.eq || {}) if (sl !== 'weapon' && f.eq[sl]) own[f.eq[sl].key] = (own[f.eq[sl].key] || 0) + 1; }
+  const rec = Array.isArray(s.rdrop) ? s.rdrop : [], wOf = k => { const n = own[k] || 0, D = ITEMS[k]; let w = n >= 2 ? 0.12 : n === 1 ? 0.4 : 1; if (rec.includes(k)) w *= 0.3; if (D.slot === 'weapon' && D.wt) w *= wts.has(D.wt) ? 1.8 : 0.7; return w; };
+  const W = P.map(wOf), tot = W.reduce((a, b) => a + b, 0); let x = rnd(s) * tot, i = 0; while (i < P.length - 1 && x >= W[i]) { x -= W[i]; i++; }
+  const k = P[i]; s.rdrop = [k].concat(rec.filter(y => y !== k)).slice(0, 8); return k;
 }
 function pushLog(s, now, m) { s.log.unshift({ t: now, m }); if (s.log.length > 20) s.log.length = 20; }
 

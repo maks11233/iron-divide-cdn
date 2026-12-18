@@ -8510,10 +8510,10 @@ function openBattle(info, sacc) {
   battle.keys = BAT_ITEMS.filter(k => (b.cons[k] || 0) > 0);
   battle.fams = BFAM.filter(fm => battle.keys.some(k => bfamOf(k) === fm));
   battle.sel = {}; const remembered = consSelLoad();
-  for (const fm of battle.fams) { const ks = battle.keys.filter(k => bfamOf(k) === fm); battle.sel[fm] = ks.includes(remembered[fm]) ? remembered[fm] : ks[0]; }
-  /* выбранный предмет кончился совсем (нет в запасе) — только тогда выбор сбрасывается (2026-12-16, владелец) */
+  for (const fm of battle.fams) { const ks = battle.keys.filter(k => bfamOf(k) === fm); battle.sel[fm] = ks.includes(remembered[fm]) ? remembered[fm] : ks[0]; }  /* выбранный предмет кончился совсем (нет в запасе) — только тогда выбор сбрасывается (2026-12-16, владелец) */
   { let ch = 0; for (const fm in remembered) { const k = remembered[fm]; if (k && ITEMS[k] && !((b.cons[k] || 0) > 0) && !(S && S.inv && S.inv.some(i => i.key === k && i.n > 0))) { delete remembered[fm]; ch = 1; } } if (ch) try { localStorage.setItem('rz-cons-sel', JSON.stringify(remembered)); } catch (e) {} }
   const SNOWF = info.map && info.map.fest === 'snow'; if (SNOWF && battle.keys.includes('ny_snw')) battle.sel.gren = 'ny_snw';   // снеговик: сразу снежки из горок
+  battle.want = Object.assign({}, battle.sel);   // выбор игрока — к нему возвращаемся после временной замены (ЗБТ 2026-12-18)
   // у каждой группы — стрелка: раскрывает всю имеющуюся расходку этой группы рядом над кнопкой
   const slots = battle.fams.map((fm, i) => { const ks = battle.keys.filter(k => bfamOf(k) === fm), k = battle.sel[fm], d = ITEMS[k];
     return `<div class="iw ifam" data-fam="${fm}"><button class="ifx" data-act="famOpen" data-id="${fm}" aria-label="${BFAM_NAME[fm]}: показать все (${ks.length})" aria-expanded="false">▲</button>
@@ -8663,8 +8663,9 @@ function updateBattle() {
     const left = leftOf(k), cd = cdPaint(el, k); $('.cnt', el).textContent = Math.max(0, left); el.disabled = left <= 0 || cd || pend(k) || b.over || battle.done;
   }
   for (const fm of battle.fams || []) {   // ячейка вида: выбранный предмет; кончился — берём следующий того же вида
-    let k = battle.sel[fm];
-    if (leftOf(k) <= 0) { const alt = battle.keys.find(x => bfamOf(x) === fm && leftOf(x) > 0); if (alt && alt !== k) { famSet(fm, alt, true); k = alt; } }   /* 2026-12-16: временно — в следующем бою снова выбранный, если он есть */
+    let k = battle.sel[fm]; const real = x => b.cons[x] - b.used[x];   /* ЗБТ 2026-12-18 (Наиль): замена — только когда предмет реально кончился; нажатие, которое не сработало (цель далеко), выбор не меняет */
+    const want = (battle.want || {})[fm]; if (want && want !== k && real(want) > 0) { famSet(fm, want, true); k = want; }   // выбранный игроком снова есть — вернуть его
+    if (real(k) <= 0) { const alt = battle.keys.find(x => bfamOf(x) === fm && real(x) > 0); if (alt && alt !== k) { famSet(fm, alt, true); k = alt; } }   /* 2026-12-16: временно — в следующем бою снова выбранный, если он есть */
     const el = $('#cf-' + fm); if (!el) continue;
     const left = leftOf(k), cd = cdPaint(el, k); $('.cnt', el).textContent = Math.max(0, left); el.disabled = left <= 0 || cd || pend(k) || b.over || battle.done;
   }
@@ -9514,7 +9515,7 @@ const H = {
     const k = battle && battle.sel[d.id]; if (k && !battle.done && !consCdLeft(battle.b, k) && !battle.cmds.some(x => x.use && x.t === battle.b.tick && consCdKey(x.use) === consCdKey(k))) { famPop(null); battle.cmds.push({ t: battle.b.tick, use: k }); updateBattle(); } },
   fxMore: () => { if (battle) { battle.fxOpen = !battle.fxOpen; updateFx(); } },
   famOpen: d => famPop(d.id),
-  famPick: d => { famSet(d.id, d.k); famPop(null); updateBattle(); },
+  famPick: d => { famSet(d.id, d.k); (battle.want || (battle.want = {}))[d.id] = d.k; famPop(null); updateBattle(); },
   auto: () => { if (!battle || battle.done) return; const last = battle.cmds.filter(c => c.auto !== undefined && c.t === battle.b.tick).pop(), on = !(last ? last.auto : battle.b.auto); battle.cmds.push({ t: battle.b.tick, auto: on }); $('#autoBtn').textContent = 'Авто: ' + (on ? 'вкл' : 'выкл'); },
   sbExit: () => { closeBattle(); },
   bcTab: d => { const chat = d.id === 'chat', lg = $('#blog'), box = $('#bchat'); if (!box || !lg) return; lg.hidden = chat; box.hidden = !chat;

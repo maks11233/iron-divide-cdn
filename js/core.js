@@ -54,6 +54,7 @@ const DIFF3 = {
     12: { r: {easy: 1,normal: 5.81,hard: 9.6,extreme: 9.79}, f: {easy: 1,normal: 4.39,hard: 7.91,extreme: 8.1} }
   },   // { глава: { r: { easy, normal, hard, extreme }, f: {...} } } — заполняется подбором (tools/diff3/fit.js)
   adapt: false,
+  ease: 0.95,   // 2026-12-18 владелец: вся игра против ИИ (кампания, миссии, битвы с ИИ, Зона) легче на 5% — здоровье и урон врагов ×0,95. Бои с игроками не трогаются
   ab: { on: true, soft: 2, slope: 0.35, healMax: 0.8 },   // сила умений: до soft — как было, выше — медленнее (slope); лечение умением — не больше healMax здоровья за раз
   /* режимы (не кампания): ключ — kind боя, для праздничных fest_<id>; { hp, dmg, arm } — множители врагов (1 — как было). Живые бои с игроками и PvP не трогаются */
   modes: { daily: { hp: 1, dmg: 1, arm: 1 },   // ежедневные — 100% у игроков, цель 98–99: не трогаем
@@ -65,6 +66,7 @@ const DIFF3 = {
     fest_santa: { hp: 1, dmg: 1, arm: 1 },                                 // «Дед Мороз»: исход пороговый (0 или 100%), без изменений
     fest_ball: { hp: 1, dmg: 1, arm: 1 } }
 };
+const easeMap = map => (DIFF3.on && DIFF3.ease > 0 && DIFF3.ease < 1 ? Object.assign({}, map, { ease: DIFF3.ease }) : map);   // бои против ИИ — легче (map.ease)
 const d3Mode = (kind, id) => DIFF3.on ? DIFF3.modes[kind === 'fest' ? 'fest_' + id : kind] || null : null;
 const d3ModeLv = (MK, L) => { if (!MK || !MK.lv) return 1; for (const [to, k] of MK.lv) if (L <= to) return k; return MK.lv[MK.lv.length - 1][1]; };   // кривая режима по уровню игрока: lv: [[до уровня, множитель здоровья и урона], ...]
 const d3Ab = v => DIFF3.ab.on && v > DIFF3.ab.soft ? DIFF3.ab.soft + (v - DIFF3.ab.soft) * DIFF3.ab.slope : v;   /* Сложность 3.0: мягкий потолок силы умений (лечение медика 195% → не больше 80%) */
@@ -1411,6 +1413,7 @@ function battleInit(allies, enemies, seed, cons, gdmg, spec) {
   const f = [];
   allies.forEach((u, i) => f.push(mkFighter(u, 'A', i)));
   enemies.forEach((u, i) => f.push(mkFighter(u, 'E', i)));
+  if (spec && spec.ease > 0 && spec.ease < 1) for (const x of f) if (x.side === 'E' && !x.own) { x.maxHp = Math.max(1, Math.round(x.maxHp * spec.ease)); x.hp = Math.max(1, Math.round(x.hp * spec.ease)); x.dmg *= spec.ease; }   /* общее облегчение боёв с ИИ (DIFF3.ease) */
   spec = spec || { region: 1, type: 1, waves: 1, seed: seed | 0, guard: false };
   const map = genMap(spec, allies.length, enemies);
   if (spec.surge) surgeArena(map, allies.length, enemies.length, spec.fence);
@@ -4646,7 +4649,7 @@ const Game = {
         const liveEco = (() => { const e = buffSum(s, now).eco; return Object.keys(e).length ? e : null; })();   // бафы к наградам (опыт/кредиты) — и в живых боях
         // живая битва (2026-11-22): общий бой всей комнаты — одинаковый у всех игроков (liveSides), свои — по хозяину p<номер>
         if (p.kind === 'cop' && p.__live) {   // групповой бой операции: энергию уже списал старт офицера (copPay)
-          const L = p.__live, me = L.me | 0, LV = copSides(L), cons = LV.map.live.cons['p' + me], title = 'Операция: ' + String((L.cop && L.cop.name) || '').slice(0, 40);
+          const L = p.__live, me = L.me | 0, LV = copSides(L); LV.map = easeMap(LV.map); const cons = LV.map.live.cons['p' + me], title = 'Операция: ' + String((L.cop && L.cop.name) || '').slice(0, 40);
           const gdmg = 30 + 9 * Math.max(...L.members.map(m => m.lvl || 1));
           s.active = { kind: 'cop', id: 'cop', title, allies: LV.allies, enemies: LV.enemies, seed: LV.seed, cons, gdmg, map: LV.map, reward: info.reward, first: false, drop: null, gain: 0, scene: info.scene, t: now,
             live: { room: L.room, me: 'p' + me, side: 'A' }, eco: liveEco };
@@ -4654,7 +4657,7 @@ const Game = {
         }
         if (p.kind === 'coop' && p.__live) {   /* Битвы 2.0, этап 3: «Охрана» — групповая миссия, все игроки одной командой */
           const L = p.__live, me = L.me | 0, MD = modeFind({ kind: 'coop', id: L.id }); if (!MD) throw new GameError('Нет такой миссии.');
-          const LV = MD.buildSides(L);
+          const LV = MD.buildSides(L); LV.map = easeMap(LV.map);
           if (s.energy < 1) throw new GameError('Не хватает энергии.');
           if (s.energy >= energyMax()) s.energyAt = now;
           s.energy -= 1;
@@ -4664,7 +4667,7 @@ const Game = {
           return { scene: info.scene, title, kind: 'coop', id: L.id, allies: LV.allies, enemies: LV.enemies, seed: LV.seed, cons, gdmg, map: LV.map, live: s.active.live };
         }
         if (p.kind === 'fest' && p.__live) {   // Битвы 2.0, этап 1: праздничная битва — один общий бой комнаты (festSides)
-          const L = p.__live, me = L.me | 0, two = L.id === 'ball', side = two && me % 2 ? 'E' : 'A', LV = festSides(L);
+          const L = p.__live, me = L.me | 0, two = L.id === 'ball', side = two && me % 2 ? 'E' : 'A', LV = festSides(L); if (!two) LV.map = easeMap(LV.map);
           if (s.energy < 1) throw new GameError('Не хватает энергии.');
           if (s.energy >= energyMax()) s.energyAt = now;
           s.energy -= 1;
@@ -4724,6 +4727,7 @@ const Game = {
         const seed = (rnd(s) * 4294967296) | 0; let map = info.map || mapSpec(p.kind, p.kind === 'mission' ? MISSION_BY_ID[p.id] : null);
         if (p.kind === 'mission' && DIFF3.on && (DIFF3.camp[info.diff] || {}).link) map = Object.assign({}, map, { link: 1 });   /* Сложность 3.0: группы врагов вступают в бой вместе */
         if (!PVK && CAMP.rev > 0) map = Object.assign({}, map, { rev: Math.round(CAMP.rev * 1000) / 1000 });
+        if (!PVK) map = easeMap(map);   // кампания, миссии, Зона, «Море волн», праздничные с ИИ
         if (GU) map = Object.assign({}, map, { grp: Object.assign({ d: GRP.delay, back: GRP.back }, GRP.emax[p.kind] ? { emax: GRP.emax[p.kind] } : {}) });   // правила групп — в бою с самого старта   // реанимация — только против компьютера
         s.active = { kind: p.kind, id: p.id, diff: info.diff || null, mlvl: info.mlvl || null, title: info.title, allies, enemies: info.enemies, seed, cons, gdmg, map, reward: info.reward, first: info.first, drop: info.drop, gain: info.gain, scene: info.scene, t: now, ou: Array.isArray(info.ou) && info.ou.length ? info.ou.slice(0, 5) : undefined, wave: info.wave || null, eco: Object.keys(BS.eco).length ? BS.eco : null, free: info.freeSnow ? { ny_snw: 999 } : null, fest: info.fest || null, raid: info.raid || null };   // eco — бафы к наградам, как были на старте боя
         return { scene: info.scene, title: info.title, kind: p.kind, id: p.id, allies, enemies: info.enemies, seed, cons, gdmg, map, wave: info.wave || null };

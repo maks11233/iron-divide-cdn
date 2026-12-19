@@ -55,6 +55,7 @@ const DIFF3 = {
   },   // { глава: { r: { easy, normal, hard, extreme }, f: {...} } } — заполняется подбором (tools/diff3/fit.js)
   adapt: false,
   ease: 0.95,   // 2026-12-18 владелец: вся игра против ИИ (кампания, миссии, битвы с ИИ, Зона) легче на 5% — здоровье и урон врагов ×0,95. Бои с игроками не трогаются
+  evaCamp: 0.7,   // 2026-12-19 владелец: уклонение врагов в кампании −30% (1 — как было)
   ab: { on: true, soft: 2, slope: 0.35, healMax: 0.8 },   // сила умений: до soft — как было, выше — медленнее (slope); лечение умением — не больше healMax здоровья за раз
   /* режимы (не кампания): ключ — kind боя, для праздничных fest_<id>; { hp, dmg, arm } — множители врагов (1 — как было). Живые бои с игроками и PvP не трогаются */
   modes: { daily: { hp: 1, dmg: 1, arm: 1 },   // ежедневные — 100% у игроков, цель 98–99: не трогаем
@@ -1414,6 +1415,7 @@ function battleInit(allies, enemies, seed, cons, gdmg, spec) {
   allies.forEach((u, i) => f.push(mkFighter(u, 'A', i)));
   enemies.forEach((u, i) => f.push(mkFighter(u, 'E', i)));
   if (spec && spec.ease > 0 && spec.ease < 1) for (const x of f) if (x.side === 'E' && !x.own) { x.maxHp = Math.max(1, Math.round(x.maxHp * spec.ease)); x.hp = Math.max(1, Math.round(x.hp * spec.ease)); x.dmg *= spec.ease; }   /* общее облегчение боёв с ИИ (DIFF3.ease) */
+  if (spec && spec.evaK > 0 && spec.evaK < 1) for (const x of f) if (x.side === 'E' && !x.own) x.eva *= spec.evaK;   // кампания: враги реже уклоняются
   spec = spec || { region: 1, type: 1, waves: 1, seed: seed | 0, guard: false };
   const map = genMap(spec, allies.length, enemies);
   if (spec.surge) surgeArena(map, allies.length, enemies.length, spec.fence);
@@ -4728,6 +4730,7 @@ const Game = {
         if (p.kind === 'mission' && DIFF3.on && (DIFF3.camp[info.diff] || {}).link) map = Object.assign({}, map, { link: 1 });   /* Сложность 3.0: группы врагов вступают в бой вместе */
         if (!PVK && CAMP.rev > 0) map = Object.assign({}, map, { rev: Math.round(CAMP.rev * 1000) / 1000 });
         if (!PVK) map = easeMap(map);   // кампания, миссии, Зона, «Море волн», праздничные с ИИ
+        if (p.kind === 'mission' && DIFF3.evaCamp > 0 && DIFF3.evaCamp < 1) map = Object.assign({}, map, { evaK: DIFF3.evaCamp });
         if (GU) map = Object.assign({}, map, { grp: Object.assign({ d: GRP.delay, back: GRP.back }, GRP.emax[p.kind] ? { emax: GRP.emax[p.kind] } : {}) });   // правила групп — в бою с самого старта   // реанимация — только против компьютера
         s.active = { kind: p.kind, id: p.id, diff: info.diff || null, mlvl: info.mlvl || null, title: info.title, allies, enemies: info.enemies, seed, cons, gdmg, map, reward: info.reward, first: info.first, drop: info.drop, gain: info.gain, scene: info.scene, t: now, ou: Array.isArray(info.ou) && info.ou.length ? info.ou.slice(0, 5) : undefined, wave: info.wave || null, eco: Object.keys(BS.eco).length ? BS.eco : null, free: info.freeSnow ? { ny_snw: 999 } : null, fest: info.fest || null, raid: info.raid || null };   // eco — бафы к наградам, как были на старте боя
         return { scene: info.scene, title: info.title, kind: p.kind, id: p.id, allies, enemies: info.enemies, seed, cons, gdmg, map, wave: info.wave || null };

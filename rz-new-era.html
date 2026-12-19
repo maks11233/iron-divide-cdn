@@ -3231,6 +3231,29 @@ img.pri{width:1.3em;height:1.3em;object-fit:contain;vertical-align:middle}.prbig
 .mdact1,.mdact2{flex-wrap:wrap}
 @container (max-width:470px){.mdgrid{grid-template-columns:1fr}.mdtr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "r r" "d d" "c c";column-gap:8px}.mdtr1{grid-area:t}.mdrk{grid-area:r}.mdtr2{grid-area:d}.mdtr3{grid-area:c}}
 @container (max-width:340px){.mdops .btn{width:100%}.mdtabs{grid-template-columns:1fr 1fr}}
+/* ===== 2026-12-19 ТЗ: центральная панель персонажа — сцена постоянного макета + две секции ===== */
+.csq>.panel.sqc{scroll-snap-type:y proximity;scrollbar-width:none;overscroll-behavior:contain;overflow-y:auto}.csq>.panel.sqc::-webkit-scrollbar{display:none}
+.sqc .sqhero{position:relative;flex:none;min-height:300px;scroll-snap-align:start;overflow:hidden}
+.sqc .sqstage{position:absolute;left:50%;top:0;width:320px;transform:translateX(-50%);transform-origin:50% 0;display:flex;flex-direction:column;gap:6px}
+.sqc .sqstage .sqhd,.sqc .sqstage .sqxp{margin:0!important;width:100%}
+.sqc .sqstage .sqhd h2.pt{font-size:26px!important;line-height:1.1}.sqc .sqstage .sqhd p{font-size:13px!important}.sqc .sqstage .sqxp{height:18px}
+.sqc .sqinfo{scroll-snap-align:start;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.sqc .sqstage .dollbox.sqdoll,.sqc .sqstage .dollbox.sqdoll.hasfull,.sqc .sqstage .dollbox.sqdoll.wbx{display:block!important;position:relative!important;width:320px!important;max-width:none!important;height:372px!important;min-height:0!important;margin:0!important;padding:0!important;flex:none!important;zoom:normal!important;transform:none!important}
+.sqc .sqstage .dollbox.sqdoll .doll{position:absolute!important;left:50%!important;top:0!important;transform:translateX(-50%)!important;width:224px!important;height:372px!important}
+.sqc .sqstage .dollbox.sqdoll .cell.sl{width:58px!important;height:58px!important}
+.sqc .sqstage .dollbox.sqdoll .cell.sl.s-tag,.sqc .sqstage .dollbox.sqdoll .cell.sl.s-vest,.sqc .sqstage .dollbox.sqdoll .cell.sl.s-weapon{left:8px!important}
+.sqc .sqstage .dollbox.sqdoll .cell.sl.s-head,.sqc .sqstage .dollbox.sqdoll .cell.sl.s-body,.sqc .sqstage .dollbox.sqdoll .cell.sl.s-legs,.sqc .sqstage .dollbox.sqdoll .cell.sl.s-feet{left:254px!important}
+.sqc .sqstage .dollbox.sqdoll .cell.sl.s-tag,.sqc .sqstage .dollbox.sqdoll .cell.sl.s-head{top:34px!important}
+.sqc .sqstage .dollbox.sqdoll .cell.sl.s-vest,.sqc .sqstage .dollbox.sqdoll .cell.sl.s-body{top:102px!important}
+.sqc .sqstage .dollbox.sqdoll .cell.sl.s-legs{top:170px!important}
+.sqc .sqstage .dollbox.sqdoll .cell.sl.s-feet{top:238px!important}
+.sqc .sqstage .dollbox.sqdoll .cell.sl.s-weapon{top:306px!important;width:128px!important;height:58px!important}
+.sqgo{align-self:center;display:inline-flex;align-items:center;gap:6px;margin:2px 0 0;padding:5px 14px 6px;border-radius:6px;border:1px solid #8a7d64;background:linear-gradient(180deg,#2a2620e6,#14120fe6);box-shadow:inset 0 1px 0 #ffffff1f,0 2px 6px #0009;color:#efe6d2;font:600 12px/1 var(--font-d,inherit);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+.sqgo i{font-style:normal;font-size:13px;line-height:1;display:inline-block;animation:sqgoA 1.6s ease-in-out infinite}.sqgo.up i{animation-name:sqgoU}
+.sqgo:hover,.sqgo:focus-visible{border-color:#d8b56a;box-shadow:inset 0 1px 0 #ffffff2a,0 0 10px #d8b56a55;outline:none}.sqgo:active{background:linear-gradient(180deg,#3a3326,#1c1914)}
+.sqgo.up{margin-bottom:2px}
+@keyframes sqgoA{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}@keyframes sqgoU{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.sqgo i{animation:none}.csq>.panel.sqc{scroll-behavior:auto}}
 </style>
 
 <div id="boot" role="status" aria-label="Подключение к серверу"><div class="bootbg"></div><div class="bootc"><img src="assets/ui/logo-id.webp" alt="Iron Divide: New Era" class="bootlogo"><div class="bootbar"><i></i></div><p>Подключение к серверу<span class="bootd"><b>.</b><b>.</b><b>.</b></span></p><small>Сервер «Исток»</small></div></div>
@@ -4729,7 +4752,7 @@ setInterval(() => { if (!S || battle) return; const o = zoneOpenBadge(); if (zon
 /* панель и меню перерисовываются каждую секунду — если разметка та же, DOM не трогаем (иначе лишний пересчёт стилей и раскладки всей страницы) */
 function setHTML(el, h) { if (!el) return; if (el.__h === h && el.firstChild) return; el.innerHTML = h; el.__h = h; }
 function renderNav() {
-  const badges = { home: S.daily.last !== dayKey(Date.now(), S.tz) ? '!' : 0, pack: cmdF().pts > 0 ? cmdF().pts : 0, camp: 0,   // значок лагеря убран (реагировал только на накопленные припасы)
+  const badges = { home: 0, pack: cmdF().pts > 0 ? cmdF().pts : 0, camp: 0,   // значок лагеря убран (реагировал только на накопленные припасы)
     clan: clanOpOn() ? '!' : 0,   // у клана идёт операция
     zone: zoneOpenBadge() ? '!' : 0 };   // Зона открыта по расписанию — как у лагеря
   const btn = id => {
@@ -5680,15 +5703,21 @@ const GRP_EM = [
   '<svg viewBox="0 0 48 48"><defs><linearGradient id="gemC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a66"/><stop offset="1" stop-color="#8e1414"/></linearGradient></defs><path d="M24 2 C27 4 30 6 31 9 C29 8 27 8 25 9 Z" fill="#c21d1d" stroke="#3a0606" stroke-width="1"/><path d="M24 7 C33 7 39 13 39 22 V33 L33 41 H28 V30 L31 27 V22 H17 V27 L20 30 V41 H15 L9 33 V22 C9 13 15 7 24 7Z" fill="url(#gemC)" stroke="#3a0606" stroke-width="1.4" stroke-linejoin="round"/><path d="M17 22 H31 V27 L28 30 V41 H20 V30 L17 27Z" fill="#1a0606"/><path d="M14 18 C17 14 31 14 34 18" fill="none" stroke="#ffb3a6" stroke-width="1.2" opacity=".6"/></svg>'];
 const GRP_SW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 L3 6 V3 h3 l11.5 11.5"/><path d="M13 19 l6-6"/><path d="M16 16 l4 4"/><path d="M19 21 l2-2"/><path d="M9.5 6.5 L18 3 h3 v3 l-3.5 8.5"/><path d="M5 14 l4 4"/><path d="M7 17 l-3 3"/><path d="M3 19 l2 2"/></svg>';
 
-/* 2026-12-18 владелец: центральный блок «Отряда» — кукла с экипировкой целиком в видимой части панели (масштаб), характеристики ниже — прокруткой */
-function sqDollFit() {
-  const c = document.querySelector('.csq>.panel.sqc'), d = c && c.querySelector('.dollbox.sqdoll'); if (!d) return;
-  d.style.transform = ''; d.style.marginBottom = '';
-  const H = d.offsetHeight; if (!H) return;
-  const top = d.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop, cs = getComputedStyle(c), avail = c.clientHeight - top - parseFloat(cs.paddingBottom || 0) - 4;
-  const k = Math.max(0.55, Math.min(1, avail / H)); if (k < 0.995) { d.style.transform = `scale(${k.toFixed(3)})`; d.style.marginBottom = `${-Math.round(H * (1 - k))}px`; }
+/* 2026-12-19 ТЗ владельца «Унификация и масштабирование интерфейса персонажа»: ник, опыт, кукла, ячейки и кнопка — одна сцена
+   постоянного макета (.sqstage, ширина 320); она масштабируется целиком под видимую часть центральной панели: k = min(ширина / W, высота / H).
+   Секция «Персонаж» (.sqhero) = 100% видимой высоты панели, «Характеристики» (.sqinfo) — ниже, прокруткой; в расчёт масштаба не входят. */
+function sqHeroFit() {
+  const c = document.querySelector('.csq>.panel.sqc'), h = c && c.querySelector('.sqhero'), g = h && h.querySelector('.sqstage'); if (!g) return;
+  const cs = getComputedStyle(c), aw = c.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0), ah = c.clientHeight - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
+  if (aw < 50 || ah < 50) return;
+  h.style.height = ah + 'px';
+  const W = g.offsetWidth, H = g.offsetHeight; if (!W || !H) return;   // размеры макета — без учёта transform
+  const k = Math.max(0.3, Math.min(aw / W, ah / H));
+  g.style.top = Math.max(0, Math.round((ah - H * k) / 2)) + 'px';
+  g.style.transform = `translateX(-50%) scale(${k.toFixed(4)})`;
 }
-(() => { let q = 0; const go = () => { if (!q) q = requestAnimationFrame(() => { q = 0; try { sqDollFit(); } catch (e) {} }); };
+(() => { let q = 0, cur = null; const go = () => { if (!q) q = requestAnimationFrame(() => { q = 0; try { const c = document.querySelector('.csq>.panel.sqc'); if (ro && c !== cur) { ro.disconnect(); if (c) ro.observe(c); cur = c; } sqHeroFit(); } catch (e) {} }); };
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(go) : null;
   const start = () => { const app = document.getElementById('app') || document.body; new MutationObserver(go).observe(app, { childList: true, subtree: true }); addEventListener('resize', go); go(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); })();
 let grpTot = 0;
@@ -5762,14 +5791,16 @@ function viewSquad() {
     const f = FI(selF), st = fstats(f, S.faction), hurt = f.hurt > now, inSq = S.squad.includes(f.id), isCmd = f.id === 'cmd', hc = HEAL_COST, need = xpReqOf(f, f.lvl);
     const xpw = f.lvl >= lvlMaxOf(f) ? 100 : Math.min(100, f.xp / need * 100);
     const fq = f.q != null && !f.hero && !isCmd ? f.q : null;
-    right = `<div class="sqhd"><div><h2 class="pt" style="margin:0${fq != null ? ';color:' + QCOL[fq] : ''}">${esc(f.name)}</h2><p class="muted" style="font-size:13px"${tipAttr('<b>' + CLASSES[f.cls].ab + '</b><br>' + ((f.hero && HEROES[f.hero].abText) || CLASSES[f.cls].abText))}>${f.hero ? 'Герой · ' : ''}${fq != null ? `<b style="color:${QCOL[fq]}">${MQ.name[fq]}</b> · ` : ''}${CLROLE[f.cls]} · ур. ${f.lvl}${f.sp && SPECS[f.sp.id] ? ' · ' + SPECS[f.sp.id].name + ' ' + f.sp.l : ''} · сила <b class="mono" style="color:var(--gold)">${st.power}</b></p></div>${hurt ? `<div class="sqheal"><span class="tag bad">Ранен: <span data-until="${f.hurt}"></span></span><button class="btn hot sm" data-act="heal" data-id="${f.id}" ${S.credits >= hc.c && S.supplies >= hc.s ? '' : 'disabled'}>Вылечить<small>${costLine(hc, S.credits, S.supplies)}</small></button></div>` : ''}</div>
+    right = `<section class="sqhero"><div class="sqstage"><div class="sqhd"><div><h2 class="pt" style="margin:0${fq != null ? ';color:' + QCOL[fq] : ''}">${esc(f.name)}</h2><p class="muted" style="font-size:13px"${tipAttr('<b>' + CLASSES[f.cls].ab + '</b><br>' + ((f.hero && HEROES[f.hero].abText) || CLASSES[f.cls].abText))}>${f.hero ? 'Герой · ' : ''}${fq != null ? `<b style="color:${QCOL[fq]}">${MQ.name[fq]}</b> · ` : ''}${CLROLE[f.cls]} · ур. ${f.lvl}${f.sp && SPECS[f.sp.id] ? ' · ' + SPECS[f.sp.id].name + ' ' + f.sp.l : ''} · сила <b class="mono" style="color:var(--gold)">${st.power}</b></p></div>${hurt ? `<div class="sqheal"><span class="tag bad">Ранен: <span data-until="${f.hurt}"></span></span><button class="btn hot sm" data-act="heal" data-id="${f.id}" ${S.credits >= hc.c && S.supplies >= hc.s ? '' : 'disabled'}>Вылечить<small>${costLine(hc, S.credits, S.supplies)}</small></button></div>` : ''}</div>
       <div class="sqxp"><i style="width:${xpw}%"></i><span>${f.lvl >= lvlMaxOf(f) ? 'Максимальный уровень' : 'Опыт ' + f.xp + ' / ' + need}</span></div>
       ${sqDoll(lookOf(f), sl => slotCell(f, sl))}
+      <button class="sqgo" data-act="sqGo" data-to="info" aria-label="К характеристикам">Характеристики <i aria-hidden="true">︾</i></button></div></section>
+      <section class="sqinfo"><button class="sqgo up" data-act="sqGo" data-to="hero" aria-label="К персонажу"><i aria-hidden="true">︽</i> К персонажу</button>
       ${statTable(f, st)}${f.hero && HZ_HERO[f.hero] ? heroArmorRow(f) : ''}
       <div class="btnrow">${isCmd ? '<span class="tag ok" style="align-self:center">Всегда в бою</span>' : `<button class="btn sm" data-act="toggleSquad" data-id="${f.id}" ${!inSq && S.squad.length >= smax ? 'disabled' : ''}>${inSq ? 'Из отряда' : 'В отряд'}</button>`}
         <button class="btn dim sm" data-act="dress" data-id="${f.id}">Снаряжение</button>
         ${isCmd ? '' : armed === 'dismiss' + f.id ? `<button class="btn hot sm" data-act="dismiss" data-id="${f.id}">Уволить?</button><button class="btn dim sm" data-act="disarm">Нет</button>` : `<button class="btn dim sm" data-act="arm" data-id="dismiss${f.id}">Уволить</button>`}</div>
-      <p class="sqab"><b style="color:var(--ink)">${CLASSES[f.cls].ab}.</b> ${(f.hero && HEROES[f.hero].abText) || CLASSES[f.cls].abText}</p>${f.hero ? `<p class="muted sqab">${HEROES[f.hero].desc}</p>` : ''}${fq != null && f.name.startsWith(MERC_ROSTER[f.cls][fq][0]) ? `<p class="muted sqab">${MERC_ROSTER[f.cls][fq][1]}</p>` : ''}`;
+      <p class="sqab"><b style="color:var(--ink)">${CLASSES[f.cls].ab}.</b> ${(f.hero && HEROES[f.hero].abText) || CLASSES[f.cls].abText}</p>${f.hero ? `<p class="muted sqab">${HEROES[f.hero].desc}</p>` : ''}${fq != null && f.name.startsWith(MERC_ROSTER[f.cls][fq][0]) ? `<p class="muted sqab">${MERC_ROSTER[f.cls][fq][1]}</p>` : ''}</section>`;
   } else {
     const hl = HIRE_LVL, A = S.ag || { offers: [], bar: 0, free: -1 }, freeRoll = A.free !== dayKey(Date.now(), S.tz);
     if (!selH || selH.startsWith('c:') || (selH.startsWith('o:') && !A.offers[+selH.slice(2)]) || (selH.startsWith('h:') && !HEROES[selH.slice(2)])) selH = A.offers.length ? 'o:0' : 'h:' + Object.keys(HEROES)[0];
@@ -9378,6 +9409,7 @@ const H = {
   resetGo: async () => { const r = await doAct('resetParams'); if (r) { modal = null; renderModal(); toast('Пересборка: свободных очков ' + r.pts + '.'); } },
   selF: d => { selF = d.id; render(); },
   sqSel: d => { selF = d.id; render(); },
+  sqGo: d => { const c = document.querySelector('.csq>.panel.sqc'), t = c && c.querySelector(d.to === 'info' ? '.sqinfo' : '.sqhero'); if (t) c.scrollTo({ top: d.to === 'info' ? t.offsetTop - parseFloat(getComputedStyle(c).paddingTop || 0) : 0, behavior: 'smooth' }); },
   grpMv: d => { grpMove = grpMove === +d.id ? null : +d.id; render(); },   // БС 4.0: перенос нажатием
   grpTo: d => { const to = +d.id; if (grpMove != null) return grpSave(grpPlace(grpMove, to)); return grpSave(grpPlace(-1, to, selF)); },
   sqTab: d => { sqTab = d.id; devSlot = null; devSwap = false; render(); },

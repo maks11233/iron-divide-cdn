@@ -3106,8 +3106,10 @@ img.pri{width:1.3em;height:1.3em;object-fit:contain;vertical-align:middle}.prbig
 .lvbx{position:relative;display:block;width:100%;height:100%;container-type:inline-size}.lvbx b{position:absolute;left:52%;top:30%;transform:translate(-50%,-50%) skewX(-12deg) rotate(-14deg);font:900 21cqw/1 Arial,sans-serif;color:#2c2a22;letter-spacing:-.04em;pointer-events:none}.fxi .fxn{position:absolute;right:0;top:0;font:700 10px/1 Arial,sans-serif;color:#fff;background:#b3261e;border-radius:6px;padding:1px 3px;font-style:normal}
 
 /* 2026-12-18 v3 по макету владельца: строка группы = два портрета + карточка (эмблема, название, БМ); колонка шире, список наёмников уже */
-.csq:has(.gblk){grid-template-columns:minmax(0,1.05fr) minmax(var(--sqcw,0px),.85fr) minmax(286px,.95fr)!important}
+.csq:has(.gblk){grid-template-columns:minmax(0,1.05fr) var(--sqcw,minmax(0,.85fr)) minmax(286px,.95fr)!important}   /* 2026-12-19: центр — ровно под полный рост персонажа (как в «Развитии»), остальное — боковым */
 .csq.dev:has(.gblk){grid-template-columns:var(--sqcw,minmax(0,.8fr)) minmax(286px,.78fr) minmax(0,1.5fr)!important}   /* «Развитие»: колонка персонажа — ровно под полный рост, лишняя ширина — правому блоку */   /* 2026-12-19: центр шире прежних пропорций только когда персонажу не хватает ширины (--sqcw ставит sqHeroFit) */   /* 2026-12-19 владелец: центр шире, боковые чуть уже */
+.cols.c3.pk3:has(.sqhero){grid-template-columns:minmax(0,.85fr) var(--sqcw,minmax(0,.92fr)) minmax(0,1.25fr)}   /* рюкзак: центр — ровно под персонажа */
+.pk3>.panel.sqc.pkc{overflow:hidden;min-height:0}.pkc .sqstage .pkrow{margin:4px 0 0;gap:6px}.pkc .sqstage .pkt{max-width:46px}
 .csq:has(.gblk) .sqgrid,.csq:has(.gblk) .sqgrid.sq4{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))!important;gap:8px 6px}
 .csq:has(.gblk) .sqroster .sqt .sqf{max-width:76px}.csq:has(.gblk) .sqroster .sqn{font-size:11px}
 .csq .sqmid>.pt,.csq .sqmid .pt,.csq .sqsq>.pt{font-size:17px}.csq .sqsq>.pt .mono{font-size:13px!important}
@@ -5458,8 +5460,10 @@ function viewPack() {   // рюкзак: под персонажем — тол�
     <div class="panel"><h2 class="pt">Параметры</h2>${isCmd ? `<p class="lab" style="margin-bottom:8px">Свободных очков: <b class="mono" style="color:var(--orange);font-size:14px">${f.pts}</b></p>` : `<p class="lab" style="margin-bottom:8px">Наёмник распределяет очки сам${cmdF().pts > 0 ? ` · <button class="lnk" data-act="selF" data-id="cmd">у командира ${cmdF().pts} свободн. очк. →</button>` : ''}</p>`}${params}
       ${isCmd ? `<button class="btn dim full" data-act="resetParams" style="margin:4px 0 14px" ${(S.nx || 0) >= RESET_COST.nx ? '' : 'disabled'}>Пересборка параметров<small>${ic(RI.nx)} ${RESET_COST.nx} Nexus · сброс всех очков</small></button>` : '<div style="height:12px"></div>'}
       <h2 class="pt">Атрибуты</h2><dl class="attr">${rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
-    <div class="panel sqc"><div class="dstat">${esc(f.name)} · ур. ${f.lvl} · Сила <b>${st.power}</b></div>
-      ${sqDoll(lookOf(f), sl => slotCell(f, sl))}${chips}</div>
+    <div class="panel sqc pkc"><section class="sqhero"><div class="sqstage">${(() => { const fq = f.q != null && !f.hero && !isCmd ? f.q : null, mx = f.lvl >= lvlMaxOf(f), need = mx ? 1 : xpReqOf(f, f.lvl), xpw = mx ? 100 : Math.min(100, f.xp / need * 100);   /* 2026-12-19 владелец: блок персонажа как в «Отряде» */
+        return `<div class="sqhd"><div><h2 class="pt" style="margin:0${fq != null ? ';color:' + QCOL[fq] : ''}">${esc(f.name)}</h2><p class="muted">${f.hero ? 'Герой · ' : ''}${fq != null ? `<b style="color:${QCOL[fq]}">${MQ.name[fq]}</b> · ` : ''}${CLROLE[f.cls]} · ур. ${f.lvl} · сила <b class="mono" style="color:var(--gold)">${st.power}</b></p></div></div>
+      <div class="sqxp"><i style="width:${xpw}%"></i><span>${mx ? 'Максимальный уровень' : 'Опыт ' + f.xp + ' / ' + need}</span></div>`; })()}
+      ${sqDoll(lookOf(f), sl => slotCell(f, sl))}${chips}</div></section></div>
     ${BagUI.panel(f)}</div>`;
 }
 
@@ -5708,7 +5712,7 @@ const GRP_SW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
    постоянного макета (.sqstage, ширина 320); она масштабируется целиком под видимую часть центральной панели: k = min(ширина / W, высота / H).
    Секция «Персонаж» (.sqhero) = 100% видимой высоты панели, «Характеристики» (.sqinfo) — ниже, прокруткой; в расчёт масштаба не входят. */
 function sqHeroFit(fresh) {
-  const c = document.querySelector('.csq>.panel.sqc'), h = c && c.querySelector('.sqhero'), g = h && h.querySelector('.sqstage'); if (!g) return;
+  const c = document.querySelector('.csq>.panel.sqc,.pk3>.panel.sqc'), h = c && c.querySelector('.sqhero'), g = h && h.querySelector('.sqstage'); if (!g) return;
   const cs = getComputedStyle(c), aw = c.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0), ah = c.clientHeight - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
   if (aw < 50 || ah < 50) return;
   const W = g.offsetWidth, H = g.offsetHeight; if (!W || !H) return;   // размеры макета — без учёта transform
@@ -5720,7 +5724,7 @@ function sqHeroFit(fresh) {
   R.setProperty('--sqk', k.toFixed(4)); R.setProperty('--sqtop', Math.max(0, Math.round((ah - H * k) / 2)) + 'px');
   if (fresh) c.scrollTop = 0;   // вход во вкладку / другой боец — всегда с персонажа
 }
-(() => { let q = 0, cur = null, last = ''; const go = () => { if (!q) { q = 1; queueMicrotask(() => { q = 0; try { const c = document.querySelector('.csq>.panel.sqc'); if (c !== cur) { if (ro) { ro.disconnect(); if (c) ro.observe(c); } cur = c; } const key = c ? route + '|' + sqTab + '|' + selF : '', fresh = !!c && key !== last; last = key; sqHeroFit(fresh); } catch (e) {} }); } };
+(() => { let q = 0, cur = null, last = ''; const go = () => { if (!q) { q = 1; queueMicrotask(() => { q = 0; try { const c = document.querySelector('.csq>.panel.sqc,.pk3>.panel.sqc'); if (c !== cur) { if (ro) { ro.disconnect(); if (c) ro.observe(c); } cur = c; } const key = c ? route + '|' + sqTab + '|' + selF : '', fresh = !!c && key !== last; last = key; sqHeroFit(fresh); } catch (e) {} }); } };
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(go) : null;
   const start = () => { const app = document.getElementById('app') || document.body; new MutationObserver(go).observe(app, { childList: true, subtree: true }); addEventListener('resize', go); go(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); })();

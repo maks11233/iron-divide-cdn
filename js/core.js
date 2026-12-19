@@ -88,13 +88,13 @@ const CLASSES = {
   scout: { name: 'Разведчик', ab: 'Бросок', abText: 'Две быстрые атаки по самому слабому врагу, по 110% урона, с шансом крита.', cd: 3, base: { acc: 5, skl: 5, spd: 10, end: 4, luck: 6 }, alloc: ['spd', 'luck', 'acc', 'skl', 'end'], hire: 1.1, starter: 'ak0' }
 };
 // оружие наёмника — только своего класса (бронник-танк — пистолет и щит)
-const MERC_WT = { assault: 'rifle', scout: 'rifle', sniper: 'sniper', medic: 'smg', engineer: 'smg', heavy: 'pistol' };
+const MERC_WT = { assault: 'lmg',   /* 2026-12-19 владелец: штурмовик-«Пулемётчик» — всегда пулемёт */ scout: 'rifle', sniper: 'sniper', medic: 'smg', engineer: 'smg', heavy: 'pistol' };
 // оружие наёмника — как на его портрете (assets/mercs, 2026-12-02): красный штурмовик «Цербер» — пулемётчик
 const MERC_WT_Q = { assault: [null, null, null, null, 'lmg'] };   // бронник — пистолет и щит (портреты бронника с пулемётом — перерисовать)
 const mercWtOf = (cls, q) => (MERC_WT_Q[cls] && MERC_WT_Q[cls][q | 0]) || MERC_WT[cls];
 const mercWt = f => mercWtOf(f.cls, f.q);
 const wtList = wt => Object.values(ITEMS).filter(d => d.slot === 'weapon' && d.wt === wt && !d.noShop && !d.heroOnly).sort((a, b) => a.lvl - b.lvl);
-function mercStarter(cls, q) { const wt = mercWtOf(cls, q); if (wt === MERC_WT[cls]) return CLASSES[cls].starter; const l = wtList(wt); return l.length ? l[0].key : CLASSES[cls].starter; }
+function mercStarter(cls, q) { const wt = mercWtOf(cls, q), st = CLASSES[cls].starter; if (ITEMS[st] && ITEMS[st].wt === wt) return st; const l = wtList(wt); return l.length ? l[0].key : st; }
 // замена чужого оружия на оружие нужного типа того же уровня (uid и усиление «+» сохраняются)
 function mercSwapKey(key, wt) { const lv = (ITEMS[key] && ITEMS[key].lvl) || 1, l = wtList(wt); let b = l[0]; for (const d of l) if (d.lvl <= lv) b = d; return b ? b.key : null; }
 const isMerc = f => f && f.id !== 'cmd' && !f.hero;
@@ -248,6 +248,8 @@ def('sv', 'Снайперка СВ-12', 'weapon', 2, 6, 1100, { dmg: 28, rate: 0
 def('ak0', 'Автомат «Дворняга»', 'weapon', 0, 1, 120, { dmg: 8, rate: 1.4, acc: 1, pierce: 1 }, 'rifle'); ITEMS.ak0.art = 'w10';   // серые стартовые: автомат и винтовка
 def('sv0', 'Винтовка «Старина»', 'weapon', 0, 1, 150, { dmg: 16, rate: 0.75, acc: 3, crit: 4, pierce: 3 }, 'sniper'); ITEMS.sv0.art = 'w07';
 def('sh', 'Пулемёт «Шторм»', 'weapon', 2, 7, 1400, { dmg: 13, rate: 2.3, crit: 2, pierce: 5 }, 'lmg');
+def('mg0', 'Пулемёт «Трещотка»', 'weapon', 0, 1, 150, { dmg: 6, rate: 1.9, crit: 1, pierce: 2 }, 'lmg'); ITEMS.mg0.art = 'wp_sh';   // 2026-12-19: стартовые пулемёты для «Пулемётчика» (урон в секунду как у ak0 / ak)
+def('mg1', 'Пулемёт «Сверчок»', 'weapon', 1, 3, 420, { dmg: 9, rate: 2.0, crit: 1, pierce: 3 }, 'lmg'); ITEMS.mg1.art = 'wp_sh';
 def('gh', 'Штурмовая «Гарпия»', 'weapon', 3, 9, 3200, { dmg: 22, rate: 1.9, acc: 4, crit: 6, pierce: 10 }, 'rifle');
 def('rpg7', 'Гранатомёт «Таран»', 'weapon', 2, 8, 1900, { dmg: 36, rate: 0.7, crit: 3, pierce: 14 }, 'rpg');
 def('bs', 'Снайперка «Барс-М»', 'weapon', 3, 11, 4800, { dmg: 44, rate: 0.9, acc: 8, crit: 14, pierce: 16 }, 'sniper');

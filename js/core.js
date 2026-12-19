@@ -2955,17 +2955,17 @@ const factCost = L => c3cost(L + 1, 'fact');
 const factCostV1 = L => { const n = L + 1; return { c: Math.round(120 * Math.pow(n, 1.6)), s: Math.round(30 * Math.pow(n, 1.5)), w: Math.round(20 * Math.pow(n, 1.4)), i: n >= 2 ? Math.round(14 * Math.pow(n, 1.4)) : 0, k: n >= 3 ? Math.round(8 * Math.pow(n, 1.4)) : 0, m: n >= 4 ? Math.round(2 * Math.pow(n, 1.3)) : 0 }; };
 const seedRng = seed => { let r = seed | 0; return () => { r = (r + 0x6D2B79F5) | 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const DAILY_THEMES = [
-  { n: 'Лесной конвой', d: 'Отбейте колонну с лесом, которую взяли в кольцо мародёры.', res: 'wood', sc: 22, reg: 4 },
-  { n: 'Угольный разрез', d: 'Выбейте банду из угольного разреза у старой дороги.', res: 'coal', sc: 31, reg: 6 },
-  { n: 'Эшелон с рудой', d: 'Перехватите состав с железной рудой раньше людей Корвина.', res: 'iron', sc: 45, reg: 2 },
-  { n: 'Склад радиодеталей', d: 'Зачистите склад электроники на окраине.', res: 'chips', sc: 56, reg: 1 },
-  { n: 'Лесопильня', d: 'Верните лесопильню у вооружённых лесорубов.', res: 'wood', sc: 26, reg: 4 },
-  { n: 'Заброшенная шахта', d: 'Очистите штольню от засевших там бойцов.', res: 'coal', sc: 38, reg: 11 },
-  { n: 'Литейный двор', d: 'Выбейте охрану из литейного двора.', res: 'iron', sc: 68, reg: 9 },
-  { n: 'Радиоцентр связи', d: 'Захватите узел связи и вывезите платы.', res: 'chips', sc: 74, reg: 10 }
+  { n: 'Лесной конвой', d: 'Отбейте колонну с лесом, которую взяли в кольцо мародёры.', res: 'wood', sc: 22, reg: 4, hand: 'd_les', t: 'morning', w: 'forestfog' },
+  { n: 'Угольный разрез', d: 'Выбейте банду из угольного разреза у старой дороги.', res: 'coal', sc: 31, reg: 6, hand: 'd_ugol', t: 'overcast', w: 'dust' },
+  { n: 'Эшелон с рудой', d: 'Перехватите состав с железной рудой раньше людей Корвина.', res: 'iron', sc: 45, reg: 2 , hand: 'd_ruda', t: 'day', w: 'clear' },
+  { n: 'Склад радиодеталей', d: 'Зачистите склад электроники на окраине.', res: 'chips', sc: 56, reg: 1, hand: 'd_radio', t: 'evening', w: 'clear' },
+  { n: 'Лесопильня', d: 'Верните лесопильню у вооружённых лесорубов.', res: 'wood', sc: 26, reg: 4, hand: 'd_saw', t: 'morning', w: 'clear' },
+  { n: 'Заброшенная шахта', d: 'Очистите штольню от засевших там бойцов.', res: 'coal', sc: 38, reg: 11, hand: 'd_mine', t: 'evening', w: 'forestfog' },
+  { n: 'Литейный двор', d: 'Выбейте охрану из литейного двора.', res: 'iron', sc: 68, reg: 9, hand: 'd_found', t: 'evening', w: 'haze' },
+  { n: 'Радиоцентр связи', d: 'Захватите узел связи и вывезите платы.', res: 'chips', sc: 74, reg: 10, hand: 'd_comm', t: 'night', w: 'rain' }
 ];
 const SUPPLY_MS = 2 * 3600000;
-const PR_DAILY = { n: 'Груз «Состава Р»', d: 'Колонна Корвина везёт в порты бочки «Состава Р». Охрана сильнее обычной. Перехватите груз — в нём Р-осколки.', res: 'chips', sc: 68, reg: 9, pr: 1 };
+const PR_DAILY = { n: 'Груз «Состава Р»', d: 'Колонна Корвина везёт в порты бочки «Состава Р». Охрана сильнее обычной. Перехватите груз — в нём Р-осколки.', res: 'chips', sc: 68, reg: 9, pr: 1, hand: 'd_pr', t: 'evening', w: 'haze' };
 /* «Ежедневные» (2026-11-25): 4 миссии на день, каждую — до 5 раз, награда снижается с каждым повтором */
 const DAY_OPS = [
   { n: 'Охота на снайпера', d: 'Найдите и уберите снайпера, держащего перевал.', sc: 31, reg: 2, cmb: ['S', 'S', 'A'], rw: { c: 1.6, p: 2 } },
@@ -2996,7 +2996,7 @@ function dailyMissions(s, now) {
     if (t.pr) rw.ps = prN;   // «Груз «Состава Р»»: только осколки и опыт
     else if (ty === 0) rw.c = Math.round(lvlC(L) * 1.2 * f); else if (ty === 1) rw.s = Math.round(lvlS(L) * 1.5 * f); else if (ty === 3) rw.p = Math.round((3 + L / 6) * f); else rw.res = { [t.res]: amt * 2 };
     return { id, kind: 'daily', name: t.n, desc: t.d, scene: t.sc, cost: t.pr ? 2 : 1, pr: !!t.pr, enemies: t.pr ? enemies.map(e => Object.assign(e, { mult: e.mult * 1.25 })) : enemies, lvl: L, reward: rw, done: !!(s.dm && s.dm.done[id]),
-      map: { region: t.reg || 1, type: [1, 1, 2, 3, 3][i], waves: 1, seed: (dk * 31 + ti * 977 + i) | 0, guard: true } };   // карта — в регионе по теме миссии
+      map: Object.assign({ region: t.reg || 1, type: [1, 1, 2, 3, 3][i], waves: 1, seed: (dk * 31 + ti * 977 + i) | 0, guard: true }, t.hand ? { hand: t.hand, tod: t.t, wx: t.w } : {}) };   // 2026-12-19: нарисованные карты снабжения (HAND d_*)   // карта — в регионе по теме миссии
   });
 }
 const EVENTS = [{ id: 'ny', name: 'Новогодняя операция', text: 'Праздничное событие: отбейте у людей Корвина украденные подарки. За победы дают снежинки. Миссии можно проходить раз в день.', cur: 'flk' }];

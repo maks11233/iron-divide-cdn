@@ -544,9 +544,9 @@ function buildObstacle(o, R, look) {
       height = s * 2.6; break;
     }
     case 'warehouse': {   // склад: бетонный цоколь, стены из профлиста (рёбра), откатные ворота, ленточные окна, двускатная крыша
-      const h = 6.5, wc = rand(['#7f8a92', '#8a9098', '#6f7a80']), rib = C(wc).multiplyScalar(0.8).getStyle();
+      const h = 6.5, wc = o.brick ? rand(['#7a402e', '#6e3a2a', '#824634']) : rand(['#7f8a92', '#8a9098', '#6f7a80']), rib = C(wc).multiplyScalar(0.8).getStyle();   // brick — кирпичный (2026-12-19)
       P.use('concrete'); P.box(w + 0.2, 0.8, d + 0.2, 0, 0, 0, '#8a867e');
-      P.use('metal'); P.box(w, h - 0.8, d, 0, 0.8, 0, wc);
+      P.use(o.brick ? 'brick' : 'metal'); P.box(w, h - 0.8, d, 0, 0.8, 0, wc);
       for (let x = -w / 2 + 0.4; x < w / 2; x += 0.8) for (const s of [-1, 1]) P.box(0.08, h - 0.8, 0.06, x, 0.8, s * (d / 2 + 0.03), rib);
       for (let z = -d / 2 + 0.4; z < d / 2; z += 0.8) for (const s of [-1, 1]) P.box(0.06, h - 0.8, 0.08, s * (w / 2 + 0.03), 0.8, z, rib);
       P.box(w * 0.3, 4.4, 0.14, -w * 0.15, 0, d / 2 + 0.08, '#3a3f44');
@@ -887,6 +887,12 @@ function buildObstacle(o, R, look) {
       const bx = -L * 0.2, bl = L * 0.56; P.use('wood'); P.box(bl, 0.12, Wd, bx, 1.0, 0, '#3a3a2c');
       for (let k = 0; k < 3; k++) for (const s2 of [-1, 1]) P.box(bl, 0.17, 0.06, bx, 1.12 + k * 0.19, s2 * (Wd / 2 - 0.03), k % 2 ? col : dk);
       for (let k = 0; k < 3; k++) P.box(0.06, 0.17, Wd, bx - bl / 2 + 0.03, 1.12 + k * 0.19, 0, k % 2 ? col : dk);
+      if (o.logs) {   /* 2026-12-19 «Снабжение»: лесовоз — коники-стойки и штабель брёвен вместо тента */
+        P.use('metal'); for (let k = 0; k < 3; k++) for (const s2 of [-1, 1]) P.box(0.12, 1.9, 0.12, bx - bl / 2 + 0.3 + k * (bl - 0.6) / 2, 1.05, s2 * (Wd / 2 - 0.05), '#2a2a24');
+        P.use('bark'); const lr = 0.26, rows = [[4, 0], [3, 1], [3, 2], [2, 3]];
+        for (const [n, r] of rows) for (let k = 0; k < n; k++) { const z = (k - (n - 1) / 2) * lr * 2.05, y = 1.36 + r * lr * 1.75, x0 = bx - 0.2 + (R() - 0.5) * 0.3, g = new THREE.CylinderGeometry(lr * (0.9 + R() * 0.2), lr, bl + 0.9, 9); g.rotateZ(Math.PI / 2); P.add(g, rand(['#6a5236', '#5e482e', '#735a3c']), x0, y, z);
+          for (const e of [-1, 1]) P.add(new THREE.CircleGeometry(lr * 0.92, 9), '#c49a62', x0 + e * ((bl + 0.9) / 2 + 0.01), y, z, e * Math.PI / 2); }
+      } else {
       P.use(o.burnt ? 'rust' : 'canvas'); const tc = o.burnt ? '#2e2822' : o.sand ? rand(['#b8a070', '#c0a878', '#ae9466']) : rand(['#6a7044', '#626a3e', '#707450']);
       P.box(bl - 0.05, 0.95, Wd * 0.99, bx, 1.66, 0, tc);
       P.add(new THREE.CylinderGeometry(Wd * 0.495, Wd * 0.495, bl - 0.05, 18, 1, false, 0, Math.PI).scale(0.45, 1, 1), tc, bx, 2.6, 0, 0, 0, Math.PI / 2);   // полукруг сверху (не сбоку), приплюснутый
@@ -895,6 +901,7 @@ function buildObstacle(o, R, look) {
         P.add(new THREE.TorusGeometry(Wd * 0.5, 0.035, 4, 14, Math.PI).scale(1, 0.45, 1), C(tc).multiplyScalar(0.8).getStyle(), x, 2.6, 0, Math.PI / 2, 0, 0);
         for (const s2 of [-1, 1]) P.box(0.05, 0.95, 0.02, x, 1.66, s2 * Wd * 0.497, C(tc).multiplyScalar(0.8).getStyle()); }
       P.box(0.03, 1.4, Wd * 0.9, bx - bl / 2 - 0.02, 1.5, 0, C(tc).multiplyScalar(0.82).getStyle());          // задний полог
+      }
       for (const s2 of [-1, 1]) { P.use('rubber'); P.box(0.04, 0.4, 0.45, bx - bl / 2 - 0.1, 0.6, s2 * (Wd / 2 - 0.2), '#1a1a18'); P.use('metal'); P.box(0.08, 0.1, 0.16, bx - bl / 2 - 0.02, 1.0, s2 * Wd * 0.4, '#8a2a20'); }   // брызговики, фонари
       // колёса: шина с протектором, диск, ступица
       for (const x of AX) for (const s2 of [-1, 1]) { const z = s2 * (Wd / 2 - 0.2);
@@ -1533,6 +1540,66 @@ function buildObstacle(o, R, look) {
         for (const s2 of [-0.35, 0.35]) P.beam([hx + 2.8, 0, s2], [hx + 1.6, hy + 0.2, s2], 0.08, '#8a7448'); for (let k = 1; k < 10; k++) { const t = k / 10; P.beam([hx + 2.8 - 1.2 * t, hy * t, -0.35], [hx + 2.8 - 1.2 * t, hy * t, 0.35], 0.05, '#7a6440'); }
         P.use('canvas'); P.add(new THREE.ConeGeometry(3.2, 1.6, 4), '#9a8250', hx, hy + 3.4, 0, Math.PI / 4); P.add(new THREE.CylinderGeometry(3.25, 3.3, 0.4, 4, 1, true), '#8a7244', hx, hy + 2.45, 0, Math.PI / 4); P.box(1.2, 0.9, 0.05, hx + 0.4, hy + 0.5, 1.75, '#b8b29a'); }
       height = H + 3; break; }
+    case 'haul': {   /* 2026-12-19 «Снабжение»: карьерный самосвал (кабина к +x): огромные колёса, кузов-ковш с козырьком над кабиной, куча угля; ржаво-жёлтый */
+      const L = w, Wd = d, col = rand(['#b08a2a', '#a8822a', '#9c7a2c']), dk = C(col).multiplyScalar(0.7).getStyle(), Rw = Math.min(1.25, Wd * 0.24);
+      P.use('metal'); P.box(L * 0.9, 0.5, Wd * 0.5, 0, Rw * 0.9, 0, '#2a2824');
+      P.box(L * 0.2, 1.3, Wd * 0.9, L * 0.38, Rw * 1.1, 0, col); P.box(L * 0.16, 1.1, Wd * 0.34, L * 0.36, Rw * 1.1 + 1.3, Wd * 0.26, col); P.box(0.05, 0.6, Wd * 0.3, L * 0.44 + 0.02, Rw * 1.1 + 1.6, Wd * 0.26, '#25303a');
+      P.box(0.12, 0.9, Wd * 0.8, L * 0.48, Rw * 1.0, 0, '#222');   // решётка
+      const bx = -L * 0.1, bl = L * 0.72, by = Rw * 1.6; P.box(bl, 0.25, Wd, bx, by, 0, dk); for (const s2 of [-1, 1]) P.box(bl, 1.6, 0.18, bx, by, s2 * (Wd / 2 - 0.09), col); P.box(0.2, 1.9, Wd, bx + bl / 2, by, 0, col); P.box(L * 0.2, 0.18, Wd, bx + bl / 2 + L * 0.08, by + 1.9, 0, col);
+      for (let k = 0; k < 4; k++) P.box(0.15, 1.5, 0.08, bx - bl / 2 + 0.6 + k * (bl - 1.2) / 3, by + 0.05, Wd / 2 + 0.02, dk);
+      if (!o.empty) { P.use('rock'); for (let k = 0; k < 14; k++) P.add(new THREE.DodecahedronGeometry(0.5 + R() * 0.5, 0), rand(['#18181a', '#222226', '#2a2a2e']), bx + (R() - 0.5) * bl * 0.85, by + 1.6 + R() * 0.5, (R() - 0.5) * Wd * 0.75); }
+      P.use('rubber'); for (const x of [L * 0.3, -L * 0.28]) for (const s2 of [-1, 1]) { P.add(new THREE.CylinderGeometry(Rw, Rw, 0.8, 18), '#1b1b19', x, Rw, s2 * (Wd / 2 - 0.35), 0, Math.PI / 2, 0); P.use('metal'); P.add(new THREE.CylinderGeometry(Rw * 0.45, Rw * 0.45, 0.84, 10), col, x, Rw, s2 * (Wd / 2 - 0.35), 0, Math.PI / 2, 0); P.use('rubber'); }
+      height = by + 2.2; break; }
+    case 'excav': {   /* 2026-12-19 «Снабжение»: карьерный экскаватор-мехлопата (стрела к +x): гусеницы, поворотный кузов с кабиной, стрела, рукоять, ковш, тросы */
+      const L = w, Wd = d, col = rand(['#b89a3a', '#a88c34']), red = '#8a2a20', dk = C(col).multiplyScalar(0.7).getStyle();
+      P.use('metal'); for (const s2 of [-1, 1]) { P.box(L * 0.55, 1.2, Wd * 0.26, -L * 0.15, 0, s2 * Wd * 0.36, '#2a2a26'); for (let k = 0; k < 9; k++) P.box(0.18, 1.25, Wd * 0.27, -L * 0.15 - L * 0.26 + k * L * 0.065, 0, s2 * Wd * 0.36, '#1e1e1c'); }
+      P.box(L * 0.2, 0.5, Wd * 0.5, -L * 0.15, 1.2, 0, '#2a2a26');
+      const hx = -L * 0.2; P.box(L * 0.5, 3.2, Wd * 0.8, hx, 1.7, 0, col); P.box(L * 0.5, 0.4, Wd * 0.8, hx, 1.7, 0, red); P.box(L * 0.52, 0.25, Wd * 0.84, hx, 4.9, 0, dk);
+      P.box(L * 0.14, 1.8, Wd * 0.3, hx + L * 0.2, 4.9, Wd * 0.22, col); P.box(0.05, 0.9, Wd * 0.26, hx + L * 0.27 + 0.02, 5.6, Wd * 0.22, '#25303a');
+      for (let k = 0; k < 4; k++) P.box(0.05, 0.6, 0.6, hx - L * 0.1 + k * 0.9, 3, Wd * 0.4 + 0.01, '#25303a');
+      P.box(0.8, 3, Wd * 0.3, hx - L * 0.26, 1.7, 0, '#333');   // противовес
+      const b0 = [hx + L * 0.18, 4.6, 0], b1 = [L * 0.45, 11, 0]; P.beam(b0, b1, 0.55, col); P.beam([b0[0], b0[1], 0.5], [b1[0], b1[1], 0.5], 0.08, '#222');
+      P.add(new THREE.CylinderGeometry(0.9, 0.9, 0.5, 14), dk, b1[0], b1[1], 0, 0, Math.PI / 2, 0);
+      const st = [hx + L * 0.3, 5.5, 0], bk = [L * 0.48, 2.6, 0]; P.beam(st, [L * 0.42, 3.6, 0], 0.4, dk); P.beam(b1, bk, 0.05, '#1a1a1a'); P.beam([hx, 5.2, 0], b1, 0.06, '#1a1a1a');
+      P.box(2.4, 2.2, 2.6, bk[0], 0.6, 0, dk); for (let k = 0; k < 5; k++) P.box(0.25, 0.5, 0.3, bk[0] + 1.25, 0.4, -1 + k * 0.5, '#2a2a26');
+      height = 12; break; }
+    case 'conveyor': {   /* 2026-12-19 «Снабжение»: наклонный ленточный транспортёр на клёпаных опорах (вдоль x, подъём к +x), уголь на ленте, будка сверху */
+      const L = w, Wd = d, h0 = o.h0 || 1.5, h1 = o.h1 || 7, col = '#7a3a24', N = Math.max(2, Math.round(L / 6));
+      P.use('metal'); const pt = t => [-L / 2 + t * L, h0 + (h1 - h0) * t];
+      for (const s2 of [-1, 1]) P.beam([pt(0)[0], pt(0)[1], s2 * Wd / 2], [pt(1)[0], pt(1)[1], s2 * Wd / 2], 0.14, col);
+      P.beam([pt(0)[0], pt(0)[1] + 0.15, 0], [pt(1)[0], pt(1)[1] + 0.15, 0], Wd * 0.4, '#202020');
+      P.use('rock'); for (let k = 0; k < Math.round(L * 1.2); k++) { const t = R(), [x, y] = pt(t); P.add(new THREE.DodecahedronGeometry(0.22 + R() * 0.18, 0), o.load || '#141416', x, y + Wd * 0.4 + 0.1, (R() - 0.5) * Wd * 0.5); }
+      P.use('metal'); for (let k = 0; k <= N; k++) { const [x, y] = pt(k / N); for (const s2 of [-1, 1]) P.beam([x, 0, s2 * Wd * 0.7], [x, y, s2 * Wd / 2], 0.12, col); if (y > 2.5) P.beam([x, 0.4, -Wd * 0.7], [x, y - 0.3, Wd * 0.7], 0.06, col); }
+      for (const s2 of [-1, 1]) P.beam([pt(0)[0], pt(0)[1] + 1, s2 * Wd / 2 + 0.1], [pt(1)[0], pt(1)[1] + 1, s2 * Wd / 2 + 0.1], 0.04, '#c8a030');   // перила
+      if (o.house) { const [x, y] = pt(1); P.use('rust'); P.box(4.5, 3.6, Wd + 2.4, x + 1.5, y - 0.6, 0, '#6a4a34'); P.box(5, 0.3, Wd + 2.8, x + 1.5, y + 3, 0, '#8a3a2a'); for (let k = 0; k < 4; k++) P.beam([x + 1.5 + (k % 2 ? 2 : -2), 0, (k < 2 ? -1 : 1) * (Wd / 2 + 1)], [x + 1.5 + (k % 2 ? 2 : -2), y - 0.6, (k < 2 ? -1 : 1) * (Wd / 2 + 1)], 0.2, col); }
+      height = h1 + (o.house ? 3.5 : 1.2); break; }
+    case 'tvpile': {   /* 2026-12-19 «Снабжение»: поддоны с коробками и старой электроникой (телевизоры, приёмники, ящики-блоки) */
+      const n = Math.max(1, Math.round(w / 1.3)); let top = 0.15;
+      P.use('wood'); for (let k = 0; k < n; k++) P.box(1.2, 0.15, d, -w / 2 + 0.65 + k * (w - 1.3) / Math.max(1, n - 1), 0, 0, '#8a6a42');
+      for (let k = 0; k < n; k++) { const x = -w / 2 + 0.65 + k * (w - 1.3) / Math.max(1, n - 1); let y = 0.15; const m = 1 + Math.floor(R() * (o.hh ? 3 : 2));
+        for (let j = 0; j < m; j++) { const kind = R(), bw = 0.9 + R() * 0.25, bh = 0.55 + R() * 0.3, bd = Math.min(d - 0.1, 0.8 + R() * 0.3);
+          if (kind < 0.4) { P.use('canvas'); P.box(bw, bh, bd, x, y, 0, rand(['#b08a5a', '#a48052', '#bc9666'])); }
+          else if (kind < 0.7) { P.use('metal'); P.box(bw, bh, bd, x, y, 0, rand(['#5a5a52', '#6a6458', '#4a4c48'])); P.box(bw * 0.7, bh * 0.6, 0.03, x, y + bh * 0.2, bd / 2 + 0.01, rand(['#2a3438', '#3a4a40'])); }
+          else { P.use('metal'); P.box(bw, bh, bd, x, y, 0, rand(['#4e5a3a', '#5a5e48', '#3e4a3a'])); for (let q2 = 0; q2 < 3; q2++) P.box(0.08, 0.08, 0.03, x - bw * 0.3 + q2 * bw * 0.3, y + bh * 0.5, bd / 2 + 0.01, '#c8b070'); }
+          y += bh; } top = Math.max(top, y); }
+      height = top; break; }
+    case 'spool': {   /* 2026-12-19 «Снабжение»: кабельная катушка на боку (r — радиус) */
+      const r = o.r || w / 2, L = Math.max(0.8, r * 0.9);
+      P.use('wood'); for (const e of [-1, 1]) P.add(new THREE.CylinderGeometry(r, r, 0.12, 18), '#9a6a3e', 0, r, e * L / 2, 0, Math.PI / 2, 0);
+      P.use('rubber'); P.add(new THREE.CylinderGeometry(r * 0.8, r * 0.8, L - 0.1, 18), rand(['#2a2a28', '#8a4a2a', '#3a4a5a']), 0, r, 0, 0, Math.PI / 2, 0);
+      height = r * 2; break; }
+    case 'logpile': {   /* 2026-12-19 «Снабжение»: штабель брёвен на лагах (длина — w, ширина — d), торцы светлые, клинья-упоры */
+      if (o.planks) {   /* штабель досок/бруса с прокладками */
+        const lay = Math.max(2, Math.round((o.hh || 1.4) / 0.32)), nb = Math.max(3, Math.round(d / 0.32)); P.use('wood');
+        for (let r = 0; r < lay; r++) { const y = r * 0.32; P.box(w, 0.2, d, 0, y + 0.12, 0, rand(['#c8a46a', '#bf9a60', '#d2ae74'])); for (let k = 0; k < nb; k += 2) P.box(w + 0.02, 0.21, 0.02, 0, y + 0.12, -d / 2 + k * d / nb, '#9a7a4a'); for (const x of [-w / 2 + 0.4, 0, w / 2 - 0.4]) P.box(0.12, 0.12, d + 0.1, x, y, 0, '#6a5034'); }
+        height = lay * 0.32 + 0.1; break; }
+      const L = w, lr = Math.min(0.34, d / 7), n0 = Math.max(2, Math.round(d / (lr * 2.1))), rows = Math.min(n0, o.hh ? Math.round(o.hh / (lr * 1.75)) : 4);
+      P.use('wood'); for (const x of [-L / 2 + 0.6, L / 2 - 0.6]) P.box(0.25, 0.2, d + 0.4, x, 0, 0, '#3a2e22');
+      P.use('bark'); let top = 0;
+      for (let r = 0; r < rows; r++) { const n = n0 - r; if (n < 1) break; for (let k = 0; k < n; k++) { const z = (k - (n - 1) / 2) * lr * 2.05, y = 0.2 + lr + r * lr * 1.75, x0 = (R() - 0.5) * 0.4, ll = L * (0.92 + R() * 0.08), g = new THREE.CylinderGeometry(lr * (0.88 + R() * 0.2), lr, ll, 9); g.rotateZ(Math.PI / 2);
+        P.add(g, rand(['#6a5236', '#5e482e', '#735a3c', '#62503a']), x0, y, z); for (const e of [-1, 1]) P.add(new THREE.CircleGeometry(lr * 0.9, 9), rand(['#c49a62', '#b88e58', '#d0a670']), x0 + e * (ll / 2 + 0.01), y, z, e * Math.PI / 2); top = y + lr; } }
+      P.use('wood'); for (const s2 of [-1, 1]) for (const x of [-L / 3, L / 3]) P.box(0.18, top, 0.18, x, 0, s2 * (d / 2 + 0.12), '#4a3a28');
+      height = top + 0.2; break; }
     case 'jlog': {   // поваленный ствол: бревно со мхом, вывороченный корневой диск с землёй, обломанные сучья, папоротники на коре
       const L = w, rr = d / 2; P.use('bark'); { const g = new THREE.CylinderGeometry(rr * 0.8, rr, L, 12, 3); g.rotateZ(Math.PI / 2); P.add(g, '#5e5040', 0, rr * 0.9, 0); }
       P.use('foliage'); for (let k = 0; k < 10; k++) P.box(1 + R() * 1.4, 0.12, rr * 1.4, -L / 2 + 1 + R() * (L - 2), rr * 1.75, (R() - 0.5) * rr, R() < 0.5 ? '#4a6a28' : '#3e5a22');
@@ -1872,6 +1939,7 @@ function buildObstacle(o, R, look) {
       P.box(w * 0.58, 0.04, d * 0.58, 0, 0.02, 0, '#030503'); for (const s of [-1, 1]) { P.box(w * 0.7, 1.1, 0.06, 0, 0.45, s * d * 0.36, '#5a4630'); P.box(0.06, 1.1, d * 0.7, s * w * 0.36, 0.45, 0, '#5a4630'); }
       height = Ht + 5.5; break; }
     case 'spoil': {   // отвал породы: конус чёрной руды с глыбами и мелочью, дощатый борт снизу
+      if (o.col) { P.use('rock'); P.add(new THREE.ConeGeometry(r, r * 0.7, 14, 2), o.col, 0, r * 0.35, 0); for (let k = 0; k < 8; k++) { const a2 = R() * 6.28, dd = r * (0.5 + R() * 0.5); P.add(new THREE.ConeGeometry(r * 0.3, r * 0.2, 9), C(o.col).multiplyScalar(0.9 + R() * 0.2).getStyle(), Math.cos(a2) * dd, r * 0.1, Math.sin(a2) * dd); } height = r * 0.7; break; }   /* 2026-12-19: куча опилок/песка своего цвета */
       P.use('rock'); P.add(new THREE.ConeGeometry(r, r * 0.85, 11, 2), '#24221f', 0, r * 0.42, 0); for (let k = 0; k < 26; k++) { const a = R() * 6.28, dd = R() * r * 0.9, hh = (1 - dd / r) * r * 0.8; P.rock(R, 0.3 + R() * 0.5, 0.25 + R() * 0.3, 0.3 + R() * 0.5, Math.cos(a) * dd, hh, Math.sin(a) * dd, R() < 0.5 ? '#2e2b27' : '#3a3630', false, 1); }
       P.use('wood'); for (let k = 0; k < 5; k++) { const a = -0.6 + k * 0.3; P.box(2.2, 0.8, 0.12, Math.cos(a + Math.PI / 2) * r * 1.02, 0.4, Math.sin(a + Math.PI / 2) * r * 1.02, '#5a4630'); }
       height = r * 0.85; break; }
@@ -3380,7 +3448,7 @@ function nightLights(scene, M, H, mob) {
     for (const d of M.props || []) if (d.k === 'gslime') { const y = H(d.x, d.z) + 0.4; LCTX.list.push({ kind: 'lantern', c: '#7aff4a', I: 16, r: 6, x: d.x, z: d.z, y }); glow(d.x, y, d.z, 0x8aff50, 0.9 * (d.r || 1.4)); }
     for (const o of M.obs || []) if (o.t === 'lobby') { for (const lx of [-6, 0, 6]) { const [x, z] = rot(o, lx, o.d / 2 - 1), y = H(o.x, o.z) + 4.5; LCTX.list.push({ kind: 'lantern', c: '#ffc070', I: 60, r: 14, x, z, y }); glow(x, y, z, 0xffc880, 1.0); } }
     for (const o of M.obs || []) if (o.t === 'upass') { const [x, z] = rot(o, 0, o.d / 2 - 1), y = H(o.x, o.z) + 1.0; LCTX.list.push({ kind: 'lantern', c: '#ffd890', I: 30, r: 8, x, z, y }); glow(x, y, z, 0xffd890, 0.8); }
-    for (const o of M.obs || []) if (o.t === 'headframe') { const y = H(o.x, o.z); LCTX.list.push({ kind: 'lamp', c: '#4aff66', I: 160, r: 16, x: o.x, z: o.z, y: y + 2.5 }); glow(o.x, y + 1.0, o.z, 0x60ff80, 4.5, 0.55);
+    for (const o of M.obs || []) if (o.t === 'headframe' && !o.dark) { const y = H(o.x, o.z); LCTX.list.push({ kind: 'lamp', c: '#4aff66', I: 160, r: 16, x: o.x, z: o.z, y: y + 2.5 }); glow(o.x, y + 1.0, o.z, 0x60ff80, 4.5, 0.55);
       const pm = new THREE.Mesh(new THREE.PlaneGeometry(o.w * 0.56, o.d * 0.56).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#127a28' })); pm.position.set(o.x, y + 0.06, o.z); pm.rotation.y = -(o.a || 0); scene.add(pm);
       const rm = new THREE.SpriteMaterial({ map: T2, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0.35, color: 0x50ff70 }); for (let k = 0; k < 3; k++) { const sp = new THREE.Sprite(rm); sp.position.set(o.x, y + 2 + k * 3, o.z); sp.scale.set(6 - k, 6 - k, 1); scene.add(sp); } }   // столб света из ствола
     for (const d of M.props || []) if (d.k === 'adit') { const [x, z] = rot(d, 1.8, 0.5), y = H(d.x, d.z) + 3.4; LCTX.list.push({ kind: 'lantern', c: '#ffc070', I: 45, r: 10, x, z, y }); glow(x, y, z, 0xffd080, 0.6); }

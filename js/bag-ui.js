@@ -10,7 +10,7 @@ function mercMark() { return '<b class="mmark" title="Броня наёмник�
 const BagUI = (() => {
   const Q = { q: '', tab: 'all', tier: '', lvl: '' };   // фильтр: вкладка прячет чужие вещи, поиск/качество/уровень — подсветка (места вещей не меняются)
   /* вкладки как в магазине (2026-11-30, просьба игрока) + «Контейнеры»; деление то же, что у магазина (TABI) */
-  const BTABS = [['all', 'Всё'], ['weapon', 'Оружие'], ['armor', 'Экипировка'], ['merc', 'Бойцам'], ['use', 'Расходники'], ['buff', 'Бафы'], ['ct', 'Контейнеры']];   // «Броня» + «Прочее» = «Экипировка» (2026-12-16)
+  const BTABS = [['all', 'Всё'], ['weapon', 'Оружие'], ['armor', 'Экипировка'], ['merc', 'Бойцам'], ['use', 'Расходники'], ['buff', 'Бафы'], ['asm', 'Сборка'], ['ct', 'Контейнеры']];   // «Сборка» — схемы, чертежи, жетоны, «Состав Р» (2026-12-19)   // «Броня» + «Прочее» = «Экипировка» (2026-12-16)
 const BTAB_SH = { armor: 'Экипир.', use: 'Расход.', ct: 'Ящики' };   // короткие подписи вкладок (полное имя — в подсказке)
 const BTAB_IC = {   // значки вкладок рюкзака (2026-12-16)
   all: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
@@ -20,8 +20,10 @@ const BTAB_IC = {   // значки вкладок рюкзака (2026-12-16)
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
   use: '<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M12 10v7M8.5 13.5h7"/>',
   buff: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+  asm: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5-5.4l-2.4 2.4-2-.6-.6-2z"/>',
   ct: '<path d="M3 8l9-4 9 4v9l-9 4-9-4zM3 8l9 4 9-4M12 12v9"/>' };
-  const tabOf = it => { const x = RZStore.isCt(it) ? 'ct' : typeof TABI === 'function' ? TABI(D(it.key)) : TAB_OF(D(it.key).slot); return x === 'gear' ? 'armor' : x; };
+  const ASM_RE = /^(sch_|tok_|pr_|bp_)/;   // сборные: схемы/чертежи, жетоны героев, «Состав Р», чертежи контейнеров
+  const tabOf = it => { const x = RZStore.isCt(it) ? 'ct' : ASM_RE.test(it.key) ? 'asm' : typeof TABI === 'function' ? TABI(D(it.key)) : TAB_OF(D(it.key).slot); return x === 'gear' ? 'armor' : x; };
   const wins = [];                                  // открытые окна: { uid, x, y, z }
   let zTop = 50, menu = null, dragS = null, lastTap = { uid: '', at: 0 }, sortBy = 'cat';
   const mob = () => window.innerWidth < 760 || window.innerHeight < 560;   // телефон: узкий экран или альбомная ориентация (низкий)

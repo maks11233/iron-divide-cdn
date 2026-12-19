@@ -4179,7 +4179,7 @@ const Game = {
         pushLog(s, now, 'P market: ' + g.name + (n > 1 ? ' ×' + n : '') + ' за ' + cost + ' Р-кристаллов.');
         return { got: g.name + (n > 1 ? ' ×' + n : '') };
       }
-      case 'prCraft': {   // P market: ящик брони героя из HZB_NEED схем
+      case 'hzCraft': {   // P market: ящик брони героя из HZB_NEED схем
         if (!HZB[p.hero]) throw new GameError('Нет такого героя.');
         const sk = 'sch_hz_' + p.hero, bk = 'box_hz_' + p.hero, have = invCount(s, sk);
         if (have < HZB_NEED) throw new GameError('Нужно ' + HZB_NEED + ' схем, есть ' + have + '.');

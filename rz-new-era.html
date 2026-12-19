@@ -8121,7 +8121,7 @@ function viewPMarket() {
   // схемы — карточками, как VIP: картинка, счётчик «есть / нужно», «Купить» → окно количества; набралось 100 — «Собрать ящик»
   const rows = Object.keys(HZB).map(h => { const sk = 'sch_hz_' + h, have = cnt(sk), done = have >= HZB_NEED;
     return `<div class="gb pmcard" aria-label="${esc(ITEMS[sk].name)}"${tipAttr('<b>' + esc(ITEMS[sk].name) + '</b><br>' + esc(ITEMS[sk].desc))}><span class="gi">${itemIcon(sk)}<b class="pmcnt${done ? ' ok' : ''}">${have}/${HZB_NEED}</b></span><small class="pmnm">${esc(HEROES[h] ? HEROES[h].name : HZB[h])}</small>`
-      + (done ? `<button class="btn sm hot" data-act="prCraft" data-id="${h}">Собрать<small>ящик</small></button>` : `<button class="btn sm" data-act="pmOpen" data-id="phz_${h}" ${pc >= 1 ? '' : 'disabled'}>Купить<small>${cl(1)}</small></button>`) + `</div>`; }).join('');
+      + (done ? `<button class="btn sm hot" data-act="hzCraft" data-id="${h}">Собрать<small>ящик</small></button>` : `<button class="btn sm" data-act="pmOpen" data-id="phz_${h}" ${pc >= 1 ? '' : 'disabled'}>Купить<small>${cl(1)}</small></button>`) + `</div>`; }).join('');
   return `<div class="cols c21"><div class="panel">${shopModes()}<h2 class="pt">P market</h2><p class="muted" style="margin-bottom:10px;font-size:13px">Здесь всё продаётся за Р-кристаллы.</p>
     <h3 class="sqsub">VIP</h3><div class="grow">${vips}</div>
     <h3 class="sqsub" style="margin-top:12px">Броня наёмников</h3><div class="grow">${PRSHOP.filter(g => g.item === 'box_mkit').map(g => `<div class="gb" aria-label="${esc(g.name)}"${tipAttr('<b>' + esc(g.name) + '</b><br>' + esc(ITEMS.box_mkit.desc))}><span class="gi">${itemIcon(g.item)}</span><button class="btn sm" data-act="prBuy" data-id="${g.id}" ${pc >= g.cost ? '' : 'disabled'}>Купить<small>${cl(g.cost)}</small></button></div>`).join('')}</div>
@@ -9470,7 +9470,7 @@ const H = {
     if (g && g.item) showBox({ name: 'Покупка: ' + ITEMS[g.item].name, got: Array(g.many ? n : 1).fill(g.item) }); else { modal = null; renderModal(); toast('Куплено: ' + r.got); } },
   pmOpen: d => { pmN = 1; modal = { type: 'pmbuy', id: d.id }; renderModal(); },
   pmQ: d => { pmN = d.set != null ? Math.max(1, +d.set) : Math.max(1, pmN + (+d.v || 0)); renderModal(); },
-  prCraft: async d => { const r = await doAct('prCraft', { hero: d.id }); if (r && r.got) toast('Собрано: ' + r.got); },
+  hzCraft: async d => { const r = await doAct('hzCraft', { hero: d.id }); if (r && r.got) toast('Собрано: ' + r.got); },
   nxBuy: async d => { const r = await doAct('nxBuy', { id: d.id }); if (r && r.got) toast('Куплено: ' + r.got); },
   payPick: d => { modal = { type: 'pay', sku: d.sku }; renderModal(); },
   payBack: () => { if (modal && modal.type === 'pay') { modal = { type: 'pay', sku: modal.sku }; renderModal(); } },

@@ -3108,7 +3108,8 @@ img.pri{width:1.3em;height:1.3em;object-fit:contain;vertical-align:middle}.prbig
 /* 2026-12-18 v3 по макету владельца: строка группы = два портрета + карточка (эмблема, название, БМ); колонка шире, список наёмников уже */
 .csq:has(.gblk){grid-template-columns:minmax(0,1.05fr) var(--sqcw,minmax(0,.85fr)) minmax(286px,.95fr)!important}   /* 2026-12-19: центр — ровно под полный рост персонажа (как в «Развитии»), остальное — боковым */
 .csq.dev:has(.gblk){grid-template-columns:var(--sqcw,minmax(0,.8fr)) minmax(286px,.78fr) minmax(0,1.5fr)!important}   /* «Развитие»: колонка персонажа — ровно под полный рост, лишняя ширина — правому блоку */   /* 2026-12-19: центр шире прежних пропорций только когда персонажу не хватает ширины (--sqcw ставит sqHeroFit) */   /* 2026-12-19 владелец: центр шире, боковые чуть уже */
-.cols.c3.pk3:has(.sqhero){grid-template-columns:minmax(0,.85fr) var(--sqcw,minmax(0,.92fr)) minmax(0,1.25fr)}   /* рюкзак: центр — ровно под персонажа */
+.cols.c3.pk3:has(.sqhero){grid-template-columns:clamp(262px,18%,300px) var(--sqcw,minmax(0,.92fr)) minmax(0,1fr)}   /* параметры — узкая колонка, остальное рюкзаку */   /* рюкзак: центр — ровно под персонажа */
+.pk3:has(.sqhero) .attr{gap:0 6px}.pk3:has(.sqhero) .attr dt{text-overflow:clip}
 .pk3>.panel.sqc.pkc{overflow:hidden;min-height:0}.pkc .sqstage .pkrow{margin:4px 0 0;gap:6px}.pkc .sqstage .pkt{max-width:46px}
 .csq:has(.gblk) .sqgrid,.csq:has(.gblk) .sqgrid.sq4{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))!important;gap:8px 6px}
 .csq:has(.gblk) .sqroster .sqt .sqf{max-width:76px}.csq:has(.gblk) .sqroster .sqn{font-size:11px}
